@@ -11,11 +11,13 @@
     "start": "node build/server.mjs",
     "test": "vitest run",
     "bank": "tsx scripts/build-bank.ts",
-    "lessons": "tsx scripts/build-lessons.ts"
+    "lessons": "tsx scripts/build-lessons.ts",
+    "words": "tsx scripts/build-words.ts"
   },
   "dependencies": {
     "@azure/communication-email": "^1.1.0",
     "@azure/cosmos": "^4.10.4",
+    "compression": "^1.8.2",
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "react": "^19.3.1",
@@ -25,6 +27,7 @@
     "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
+    "@types/compression": "^1.8.1",
     "@types/express": "^5.0.6",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^26.6.12",

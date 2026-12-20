@@ -37,6 +37,12 @@ export const Icon = {
   Lock: (p: P) => <S {...p}><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></S>,
   User: (p: P) => <S {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></S>,
   Shovel: (p: P) => <S {...p}><path d="M14 4l6 6M17 7l-7.5 7.5M5 15l4 4-2.5 2.5a2.8 2.8 0 0 1-4-4L5 15Z" /></S>,
+  Bolt: (p: P) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...p}><path d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6L13.5 2Z" /></svg>,
+  Sparkles: (p: P) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...p}><path d="M10 2.5 11.8 8l5.7 1.8-5.7 1.9L10 17.5 8.2 11.7 2.5 9.8 8.2 8 10 2.5Z" /><path d="M18.5 13.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6Z" /></svg>,
+  Heart: (p: P) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...p}><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.6 5c2.2 0 3.6 1.2 5.4 3.2C13.8 6.2 15.2 5 17.4 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21Z" /></svg>,
+  Smile: (p: P) => <S {...p}><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2" /><path d="M9 9.5h.01M15 9.5h.01" strokeWidth={3} /></S>,
+  ThumbsUp: (p: P) => <S {...p}><path d="M7 11v9H4v-9h3ZM7 11l4-7c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 6.5A2.5 2.5 0 0 1 16.8 20H7" /></S>,
+  Cross: (p: P) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden {...p}><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>,
   Refresh: (p: P) => <S {...p}><path d="M20 11A8 8 0 0 0 6 6.3L4 8M4 3v5h5M4 13a8 8 0 0 0 14 4.7l2-1.7M20 21v-5h-5" /></S>,
 };
 
@@ -51,9 +57,9 @@ export function GameGlyph({ id, className }: { id: GameId; className?: string })
           <rect x="4" y="4" width="56" height="56" rx="14" fill={c} opacity=".16" />
           <rect x="12" y="12" width="40" height="40" rx="6" fill="none" stroke={c} strokeWidth="2.5" />
           <path d="M25.3 12v40M38.6 12v40M12 25.3h40M12 38.6h40" stroke={c} strokeWidth="1.5" opacity=".6" />
-          <text x="18.6" y="23.4" fontSize="10" fontWeight="800" fill={c} textAnchor="middle" fontFamily="Inter">5</text>
-          <text x="32" y="36.7" fontSize="10" fontWeight="800" fill={c} textAnchor="middle" fontFamily="Inter">9</text>
-          <text x="45.3" y="50" fontSize="10" fontWeight="800" fill={c} textAnchor="middle" fontFamily="Inter">3</text>
+          <text x="18.6" y="23.4" fontSize="10" fontWeight="800" fill={c} textAnchor="middle" fontFamily="Geist, system-ui, sans-serif">5</text>
+          <text x="32" y="36.7" fontSize="10" fontWeight="800" fill={c} textAnchor="middle" fontFamily="Geist, system-ui, sans-serif">9</text>
+          <text x="45.3" y="50" fontSize="10" fontWeight="800" fill={c} textAnchor="middle" fontFamily="Geist, system-ui, sans-serif">3</text>
         </svg>
       );
     case 'crowns': {
@@ -72,8 +78,8 @@ export function GameGlyph({ id, className }: { id: GameId; className?: string })
         <svg viewBox="0 0 64 64" className={className} aria-hidden>
           <rect x="4" y="4" width="56" height="56" rx="14" fill={c} opacity=".16" />
           {[0, 1, 2].flatMap(r => [0, 1, 2].map(k => tile(12 + k * 14, 12 + r * 14, 12, c, 3, (r + k) % 2 ? 0.35 : 0.6)))}
-          <text x="18" y="35.5" fontSize="10" fontWeight="800" fill="#0c0f1e" textAnchor="middle" fontFamily="Inter">1</text>
-          <text x="32" y="35.5" fontSize="10" fontWeight="800" fill="#0c0f1e" textAnchor="middle" fontFamily="Inter">2</text>
+          <text x="18" y="35.5" fontSize="10" fontWeight="800" fill="#0c0f1e" textAnchor="middle" fontFamily="Geist, system-ui, sans-serif">1</text>
+          <text x="32" y="35.5" fontSize="10" fontWeight="800" fill="#0c0f1e" textAnchor="middle" fontFamily="Geist, system-ui, sans-serif">2</text>
           <path d="M43 15.5v9" stroke="#0c0f1e" strokeWidth="1.8" strokeLinecap="round" /><path d="M43.8 15.5h5.5l-1.6 2.2 1.6 2.2h-5.5Z" fill="#ff5d73" />
           <circle cx="46" cy="46" r="3.6" fill="#0c0f1e" />
         </svg>
@@ -99,6 +105,39 @@ export function GameGlyph({ id, className }: { id: GameId; className?: string })
         </svg>
       );
     }
+    case 'hunch': {
+      // two guess rows: solid = right place, ring = elsewhere, faded = absent
+      const row = (y: number, st: number[]) => st.map((s, i) => s === 2
+        ? <rect key={`${y}-${i}`} x={10 + i * 9.4} y={y} width="8" height="8" rx="2" fill={c} />
+        : s === 1 ? <rect key={`${y}-${i}`} x={10.75 + i * 9.4} y={y + 0.75} width="6.5" height="6.5" rx="1.6" fill="none" stroke={c} strokeWidth="1.5" />
+        : <rect key={`${y}-${i}`} x={10 + i * 9.4} y={y} width="8" height="8" rx="2" fill={c} opacity=".22" />);
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <rect x="4" y="4" width="56" height="56" rx="14" fill={c} opacity=".16" />
+          {row(18, [0, 1, 0, 2, 0])}{row(28, [2, 0, 1, 2, 0])}{row(38, [2, 2, 2, 2, 2])}
+        </svg>
+      );
+    }
+    case 'morph':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <rect x="4" y="4" width="56" height="56" rx="14" fill={c} opacity=".16" />
+          {[0, 1, 2].map(r => [0, 1, 2, 3].map(k => <rect key={`${r}-${k}`} x={13 + k * 10} y={15 + r * 12.5} width="8.5" height="8.5" rx="2" fill={c} opacity={k === r + 1 ? 1 : 0.35} />))}
+          <path d="M51 20v26m0 0-3.5-3.5M51 46l3.5-3.5" stroke={c} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </svg>
+      );
+    case 'tiles':
+      return (
+        <svg viewBox="0 0 64 64" className={className} aria-hidden>
+          <rect x="4" y="4" width="56" height="56" rx="14" fill={c} opacity=".16" />
+          {['W', 'O', 'R', 'D'].map((ch, i) => (
+            <g key={ch} transform={`translate(${11 + i * 11} ${i % 2 ? 26 : 22})`}>
+              <rect width="10" height="12" rx="2" fill={c} />
+              <text x="5" y="8.6" fontSize="7" fontWeight="800" fill="#1a1d2e" textAnchor="middle" fontFamily="Geist, system-ui, sans-serif">{ch}</text>
+            </g>
+          ))}
+        </svg>
+      );
     case 'crossword': {
       const pat = ['0001', '0100', '0010', '1000'];
       return (
@@ -121,5 +160,25 @@ export function BrandMark({ className }: { className?: string }) {
       <rect x="12" y="34" width="18" height="18" rx="5" fill="#3ddc97" />
       <rect x="34" y="34" width="18" height="18" rx="5" fill="#ff6b8b" />
     </svg>
+  );
+}
+
+/** Duel reactions: ids travel over the wire; the art is drawn here. */
+export const REACTIONS = [
+  { id: 'fire', label: 'On fire', Icon: Icon.Flame, color: '#ff8a3d' },
+  { id: 'bolt', label: 'Fast', Icon: Icon.Bolt, color: '#ffc94a' },
+  { id: 'wow', label: 'Wow', Icon: Icon.Sparkles, color: '#a78bfa' },
+  { id: 'heart', label: 'Nice', Icon: Icon.Heart, color: '#ff6b8b' },
+  { id: 'smile', label: 'Good game', Icon: Icon.Smile, color: '#5ab0ff' },
+  { id: 'thumb', label: 'Well played', Icon: Icon.ThumbsUp, color: '#3ddc97' },
+] as const;
+export type ReactionId = typeof REACTIONS[number]['id'];
+
+/** n of 3 stars, drawn (never typed). */
+export function Stars({ n, size = 13 }: { n: number; size?: number }) {
+  return (
+    <span className="stars-inline" aria-label={`${n} of 3 stars`}>
+      {[1, 2, 3].map(i => <Icon.Star key={i} width={size} height={size} className={i <= n ? 'on' : ''} />)}
+    </span>
   );
 }

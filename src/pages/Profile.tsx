@@ -10,7 +10,7 @@ import { fmtTime } from '../lib/format';
 const TOGGLES: [keyof Settings, string, string][] = [
   ['showMistakes', 'Show mistakes', 'Highlight wrong digits immediately (Classic only; never in Daily).'],
   ['highlightPeers', 'Highlight row, column & box', 'Shade the cells that share a unit with your selection.'],
-  ['autoCross', 'Auto-✕ in Crowns', 'Faintly mark cells ruled out by a placed crown.'],
+  ['autoCross', 'Auto-marks in Crowns', 'Faintly cross out cells ruled out by a placed crown.'],
 ];
 
 function AccountCard() {
@@ -48,6 +48,9 @@ function AccountCard() {
         <button className="btn sm" onClick={() => signOut()}><Icon.Back /> Sign out</button>
         <button className="btn sm ghost" style={{ color: 'var(--bad)' }} onClick={async () => { if (confirm('Delete your account and remove you from every leaderboard? This cannot be undone.')) await deleteAccount(); }}>Delete account</button>
       </div>
+      <p className="faint" style={{ fontSize: 12, marginTop: 28 }}>
+        Word games use the ENABLE word list (public domain) and the 12dicts lists by Alan Beale (public domain), with thanks.
+      </p>
     </div>
   );
 }
@@ -68,7 +71,7 @@ export default function Profile() {
       <div style={{ height: 16 }} />
       <div className="stats-strip">
         <div className="card stat"><div className="v">{t.solved}</div><div className="k">Puzzles solved</div></div>
-        <div className="card stat"><div className="v">{t.threeStar}</div><div className="k">Flawless (3★)</div></div>
+        <div className="card stat"><div className="v">{t.threeStar}</div><div className="k">Flawless solves</div></div>
         <div className="card stat"><div className="v">{streak.best}</div><div className="k">Best streak</div></div>
         <div className="card stat"><div className="v">{fmtTime(t.time)}</div><div className="k">Time solving</div></div>
       </div>
@@ -84,7 +87,7 @@ export default function Profile() {
               return (
                 <div key={l.id} className="toggle" style={{ padding: '7px 0' }}>
                   <span>{l.name}</span>
-                  <span className="faint" style={{ fontSize: 12.5 }}>{p.solved} solved · {p.three}★★★</span>
+                  <span className="faint" style={{ fontSize: 12.5 }}>{p.solved} solved · {p.three} flawless</span>
                   <span className="mono" style={{ minWidth: 56, textAlign: 'right' }}>{b !== undefined ? fmtTime(b) : '—'}</span>
                 </div>
               );

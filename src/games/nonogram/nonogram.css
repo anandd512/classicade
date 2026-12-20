@@ -19,9 +19,14 @@
 .ng-cell.bb5 { border-bottom: 2px solid var(--ng-line5); }
 .ng-cell.cross-hair { background: var(--ng-hair); }
 .ng-cell.fill { background: var(--ng-fill); }
-.ng-cell.cross::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--ng-cross); font-size: calc(var(--cell) * .55); font-weight: 600; }
+/* Crossed cells: a drawn X (SVG mask), so it renders identically everywhere. */
+.ng-cell.cross::after {
+  content: ''; position: absolute; inset: 22%; background: var(--ng-cross);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5l14 14M19 5L5 19' stroke='black' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
 .ng-cell.bad.fill { background: #ff5d73; }
-.ng-cell.bad.cross::after { color: #ff5d73; }
+.ng-cell.bad.cross::after { background: #ff5d73; }
 .ng-cell.h-area { box-shadow: inset 0 0 0 999px color-mix(in srgb, #a78bfa 22%, transparent); }
 .ng-cell.h-ev { box-shadow: inset 0 0 0 999px color-mix(in srgb, #a78bfa 40%, transparent); }
 .ng-cell.h-focus { outline: 2px solid var(--sdk-focus); outline-offset: -2px; z-index: 1; }

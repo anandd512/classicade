@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { GameGlyph, Icon } from './icons';
+import { GameGlyph, Icon, Stars } from './icons';
 import { LEVELS } from '../engine/types';
 import { GAMES, type GameId } from '../lib/registry';
 import { DAILY_EPOCH_KEY, dailyLevel, dateKey, dayNumber, parseKey } from '../lib/daily';
@@ -82,7 +82,7 @@ export default function DailyCalendar() {
                 <GameGlyph id={g.id} className="glyph" />
                 <div style={{ minWidth: 0 }}>
                   <b>{g.name}</b>
-                  <div className="faint" style={{ fontSize: 12.5 }}>{LEVELS[dailyLevel(g.id, sel) - 1].name}{rec ? ` · solved in ${fmtTime(rec.time)} ${'★'.repeat(rec.stars)}` : ''}</div>
+                  <div className="faint" style={{ fontSize: 12.5 }}>{LEVELS[dailyLevel(g.id, sel) - 1].name}{rec ? <> · solved in {fmtTime(rec.time)} <Stars n={rec.stars} /></> : null}</div>
                 </div>
                 <span className={'chip' + (rec ? '' : ' game')}>{rec ? 'Play again' : 'Play'} <Icon.Next /></span>
               </Link>

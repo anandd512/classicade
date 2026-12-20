@@ -1,0 +1,14 @@
+.kb { display: grid; gap: 7px; width: min(100%, 500px); margin: 16px auto 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.kb.off { opacity: .45; pointer-events: none; }
+.kb-row { display: flex; gap: 5px; justify-content: center; }
+.kb-key {
+  flex: 1 1 0; max-width: 46px; height: 54px; border: 0; border-radius: 9px; padding: 0;
+  background: var(--surface-2); color: var(--text); font-family: var(--font-ui); font-size: 15px; font-weight: 600;
+  display: grid; place-items: center; transition: background .15s, transform .08s, color .15s; box-shadow: inset 0 -1px 0 var(--line-2);
+}
+.kb-key.wide { flex: 1.55 1 0; max-width: 70px; }
+.kb-key:active { transform: scale(.94); }
+.kb-key.hit { background: var(--game); color: #101320; box-shadow: none; }
+.kb-key.near { background: transparent; box-shadow: inset 0 0 0 2px var(--game); color: var(--game-text); }
+.kb-key.miss { background: transparent; color: var(--text-3); box-shadow: inset 0 0 0 1px var(--line); }
+@media (hover: hover) { .kb-key:hover { background: var(--surface-3); } .kb-key.hit:hover { background: var(--game); } .kb-key.near:hover, .kb-key.miss:hover { background: var(--surface-2); } }

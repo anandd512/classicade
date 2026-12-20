@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { io, type Socket } from 'socket.io-client';
-import { GameGlyph, Icon } from '../components/icons';
+import { GameGlyph, Icon, REACTIONS, type ReactionId } from '../components/icons';
 import { DuelContext, type DuelBridge } from '../components/play';
 import { LEVELS, type BankEntry, type Level } from '../engine/types';
 import { ghostOf, type Ghost, type PlayableGame } from '../engine/validate';
@@ -15,15 +15,16 @@ import CrownsGame from '../games/crowns/CrownsGame';
 import MinesGame from '../games/minesweeper/MinesGame';
 import KakuroGame from '../games/kakuro/KakuroGame';
 import NonogramGame from '../games/nonogram/NonogramGame';
+import HunchGame from '../games/hunch/HunchGame';
+import MorphGame from '../games/morph/MorphGame';
 
-const BOARDS = { sudoku: SudokuGame, crowns: CrownsGame, minesweeper: MinesGame, kakuro: KakuroGame, nonogram: NonogramGame } as const;
+const BOARDS = { sudoku: SudokuGame, crowns: CrownsGame, minesweeper: MinesGame, kakuro: KakuroGame, nonogram: NonogramGame, hunch: HunchGame, morph: MorphGame } as const;
 
 // ---------------------------------------------------------------- socket + identity
 let socket: Socket | null = null;
 const getSocket = () => (socket ??= io({ transports: ['websocket', 'polling'] }));
 const pidKey = (code: string) => `classicade.duel.${code}`;
 const LIVE = GAMES.filter(g => g.available);
-const REACTIONS = ['👏', '🔥', '😅', '⚡', '🤯', '🎉'];
 
 interface Snap {
   code: string; game: PlayableGame; level: Level; state: 'lobby' | 'countdown' | 'playing' | 'finished'; round: number;
@@ -113,7 +114,7 @@ function DuelRoom({ code }: { code: string }) {
   const [oppGhost, setOppGhost] = useState<Ghost | null>(null);
   const [myGhost, setMyGhost] = useState<Ghost | null>(null);
   const [entry, setEntry] = useState<BankEntry<any> | null>(null);
-  const [floats, setFloats] = useState<{ id: number; emoji: string; x: number }[]>([]);
+  const [floats, setFloats] = useState<{ key: number; id: ReactionId; x: number }[]>([]);
   const [now, setNow] = useState(Date.now());
   const offset = useRef(0);
 
@@ -131,10 +132,11 @@ function DuelRoom({ code }: { code: string }) {
     const s = getSocket();
     const onRoom = (snap: Snap) => { offset.current = snap.serverNow - Date.now(); setRoom(snap); };
     const onProgress = ({ ghost }: { ghost: Ghost }) => setOppGhost(ghost);
-    const onReact = ({ emoji }: { emoji: string }) => {
-      const id = Math.random();
-      setFloats(f => [...f, { id, emoji, x: 20 + Math.random() * 60 }]);
-      setTimeout(() => setFloats(f => f.filter(x => x.id !== id)), 1800);
+    const onReact = ({ id }: { id: ReactionId }) => {
+      if (!REACTIONS.some(r => r.id === id)) return;
+      const key = Math.random();
+      setFloats(f => [...f, { key, id, x: 20 + Math.random() * 60 }]);
+      setTimeout(() => setFloats(f => f.filter(x => x.key !== key)), 1800);
     };
     const onConnect = () => { const p = sessionStorage.getItem(pidKey(code)); if (p) join(p); };
     s.on('duel:room', onRoom); s.on('duel:progress', onProgress); s.on('duel:react', onReact); s.on('connect', onConnect);
@@ -208,7 +210,7 @@ function DuelRoom({ code }: { code: string }) {
   const me = room.players[room.you], opp = room.players[1 - room.you];
   const link = `${location.origin}/duel/${room.code}`;
   const clock = now + offset.current;
-  const react = (emoji: string) => getSocket().emit('duel:react', { emoji });
+  const react = (id: ReactionId) => getSocket().emit('duel:react', { id });
 
   // ---- lobby
   if (room.state === 'lobby') {
@@ -275,7 +277,7 @@ function DuelRoom({ code }: { code: string }) {
         <span className="faint" style={{ fontSize: 12.5, width: 34 }}>You</span>
         <div className="bar" style={{ flex: 1, marginTop: 0 }}><i style={{ width: `${Math.round((myGhost?.progress ?? 0) * 100)}%`, background: 'var(--text-2)' }} /></div>
       </div>
-      <div className="reacts">{REACTIONS.map(e => <button key={e} onClick={() => react(e)} aria-label={`Send ${e}`}>{e}</button>)}</div>
+      <div className="reacts">{REACTIONS.map(r => <button key={r.id} onClick={() => react(r.id)} aria-label={`Send: ${r.label}`} style={{ color: r.color }}><r.Icon /></button>)}</div>
     </div>
   );
 
@@ -292,8 +294,8 @@ function DuelRoom({ code }: { code: string }) {
         <div className="bar"><i style={{ width: `${oppPct}%` }} /></div>
         <div className="bar mine"><i style={{ width: `${Math.round((myGhost?.progress ?? 0) * 100)}%` }} /></div>
       </div>
-      <button className="btn ghost sm icon" onClick={() => react('👏')} aria-label="Send applause">👏</button>
-      <button className="btn ghost sm icon" onClick={() => react('🔥')} aria-label="Send fire">🔥</button>
+      <button className="btn ghost sm icon" onClick={() => react('thumb')} aria-label="Send: well played" style={{ color: '#3ddc97' }}><Icon.ThumbsUp /></button>
+      <button className="btn ghost sm icon" onClick={() => react('fire')} aria-label="Send: on fire" style={{ color: '#ff8a3d' }}><Icon.Flame /></button>
     </div>
   );
 
@@ -307,7 +309,7 @@ function DuelRoom({ code }: { code: string }) {
         </DuelContext.Provider>
       )}
       {room.state === 'finished' && <DuelResult room={room} oppProgress={oppGhost?.progress ?? opp?.progress ?? 0} />}
-      {floats.map(f => <span key={f.id} className="float-react" style={{ left: `${f.x}%`, bottom: 80 }}>{f.emoji}</span>)}
+      {floats.map(f => { const r = REACTIONS.find(x => x.id === f.id)!; return <span key={f.key} className="float-react" style={{ left: `${f.x}%`, bottom: 80, color: r.color }}><r.Icon /></span>; })}
     </div>
   );
 }
@@ -328,7 +330,8 @@ function DuelResult({ room, oppProgress }: { room: Snap; oppProgress: number }) 
     <div className="modal-back">
       <div className="card modal" style={{ textAlign: 'center' }}>
         <div className="eyebrow">Duel · {gameById(room.game)!.name} · {LEVELS[room.level - 1].name}</div>
-        <h2 style={{ margin: '8px 0' }}>{won ? 'You win! 🏆' : `${winner.name} wins`}</h2>
+        {won && <Icon.Trophy width={40} height={40} style={{ color: '#ffc94a', marginTop: 6 }} />}
+        <h2 style={{ margin: '8px 0' }}>{won ? 'You win' : `${winner.name} wins`}</h2>
         <div className="result-stats" style={{ gridTemplateColumns: '1fr 1fr' }}>
           <div><div className="v">{won ? fmtTime(me.time ?? 0) : `${Math.round((me.progress || 0) * 100)}%`}</div><div className="k">{me.name} (you)</div></div>
           <div><div className="v">{!won ? fmtTime(opp.time ?? 0) : `${Math.round(oppProgress * 100)}%`}</div><div className="k">{opp.name}</div></div>

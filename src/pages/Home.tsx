@@ -53,7 +53,7 @@ export default function Home() {
           <div className="eyebrow">{parseKey(dateKey()).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</div>
           <h1>Classic puzzles, <em>mastered.</em></h1>
           <p className="muted" style={{ fontSize: 17, margin: 0, maxWidth: 520 }}>
-            Hand-graded logic puzzles from beginner to world-class, with a coach that teaches you the technique instead of just giving away the answer.
+            Logic puzzles and word games, hand-graded from beginner to world-class, with a coach that teaches the technique instead of giving away the answer.
           </p>
           <div className="row wrap">
             <Link to="/daily" className="btn primary" style={{ ['--game' as any]: 'var(--c-sudoku)' }}><Icon.Calendar /> Play today's set</Link>
@@ -99,7 +99,7 @@ export default function Home() {
       <div className="section-head"><h2>Your record</h2><Link to="/me" className="faint" style={{ fontSize: 13 }}>Full stats →</Link></div>
       <div className="stats-strip">
         <div className="card stat"><div className="v">{t.solved}</div><div className="k">Puzzles solved</div></div>
-        <div className="card stat"><div className="v">{t.threeStar}</div><div className="k">Flawless (3★)</div></div>
+        <div className="card stat"><div className="v">{t.threeStar}</div><div className="k">Flawless solves</div></div>
         <div className="card stat"><div className="v">{streak.current}</div><div className="k">Current streak</div></div>
         <div className="card stat"><div className="v">{streak.best}</div><div className="k">Best streak</div></div>
       </div>

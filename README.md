@@ -2,7 +2,7 @@
 
 Classic logic puzzles, from Beginner to World-Class, with a coach that teaches the technique instead of handing over the answer.
 
-Sudoku, Crowns, Minesweeper, Kakuro and Nonogram are playable in Classic mode (five graded levels), the Daily (one global set, resetting at midnight India time, with leaderboards), the Daily calendar (replay any past day as practice) and Duels (race a friend by link, watching their progress live). **Practice** has a course per game: 45 lessons, each with an explanation, a step-by-step demonstration on a real position, and drills. Playing needs a free account: an email code or Microsoft. Browsing doesn't.
+Logic: Sudoku, Crowns, Minesweeper, Kakuro and Nonogram. Words: Hunch (find the hidden word) and Morph (one letter at a time). All are playable in Classic mode (five graded levels), the Daily (one global set, resetting at midnight India time, with leaderboards), the Daily calendar (replay any past day as practice) and Duels (race a friend by link, watching their progress live). **Practice** has a course per game: 45 lessons, each with an explanation, a step-by-step demonstration on a real position, and drills. Playing needs a free account: an email code or Microsoft. Browsing doesn't.
 
 ## Run locally
 
@@ -14,6 +14,7 @@ npm run build      # client -> dist/, server -> build/server.mjs
 npm start          # run the production build
 npm run bank       # regenerate the curated puzzle banks (public/bank/*.json)
 npm run lessons    # re-harvest Practice demonstrations and drills from the banks
+npm run words      # rebuild public/words from the word lists in data/words
 ```
 
 No setup is needed locally. Accounts and leaderboards are kept in memory, and no email is sent: **the sign-in code appears on the sign-in screen** (and in the server console). See `.env.example` to test against real Azure services.
@@ -29,5 +30,7 @@ No setup is needed locally. Accounts and leaderboards are kept in memory, and no
 | `src/lib/course.ts`, `src/learn/` | Course content (one lesson per solver technique), the demonstration player and drills. Positions come from `scripts/build-lessons.ts`. |
 | `server/` | Express + Socket.IO: auth (`auth/`), daily submissions and leaderboards (`daily.ts`), duel rooms (`duel.ts`) and storage (`store.ts`, Cosmos DB or memory). |
 | `infra/`, `.github/workflows/` | Azure resources (Bicep) and the deploy pipeline. |
+
+Word lists: ENABLE and 12dicts (both public domain), see [data/words/CREDITS.md](data/words/CREDITS.md).
 
 Deployment: [docs/deploy.md](docs/deploy.md). Product plan: [docs/ROADMAP.md](docs/ROADMAP.md).

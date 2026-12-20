@@ -88,7 +88,7 @@ export function CrownsLessonBoard(props: {
           if (props.targets?.has(i)) cls += ' target';
           return (
             <div key={i} className={cls} style={{ background: REGION_COLORS[g] }} onClick={() => props.onCell?.(i)} role="gridcell" aria-label={`R${r + 1}C${c + 1}`}>
-              {m === 2 ? <Icon.Crown className={'crown' + (props.good?.has(i) ? ' good' : '')} /> : m === 1 ? <span className="cross">✕</span> : props.targets?.has(i) ? <span className="cross tgt">✕</span> : null}
+              {m === 2 ? <Icon.Crown className={'crown' + (props.good?.has(i) ? ' good' : '')} /> : m === 1 ? <Icon.Cross className="cross" /> : props.targets?.has(i) ? <Icon.Cross className="cross tgt" /> : null}
             </div>
           );
         })}

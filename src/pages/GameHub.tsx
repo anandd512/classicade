@@ -9,6 +9,7 @@ import { fmtTime } from '../lib/format';
 import { dailyLevel, dateKey } from '../lib/daily';
 import { useAuth } from '../lib/api';
 import { openSignIn } from '../components/SignIn';
+import { courseFor } from '../lib/course';
 
 export default function GameHub() {
   const { game } = useParams() as { game: GameId };
@@ -68,10 +69,10 @@ export default function GameHub() {
               <p>{dailyDone ? `Solved in ${fmtTime(dailyDone.time)}. See you tomorrow.` : `Today: ${LEVELS[dailyLevel(game, today) - 1].name}. Same puzzle for everyone.`}</p>
               <span className="chip" style={{ width: 'fit-content' }}><Icon.Flame style={{ color: '#ff8a3d' }} /> {gameStreak(d, game)} day streak</span>
             </Link>
-            <Link to={`/learn/${game}`} className="card mode">
+            {courseFor(game) && <Link to={`/learn/${game}`} className="card mode">
               <div className="ic"><Icon.Book /></div><h3>Practice</h3>
               <p>A guided course: every technique explained, demonstrated, then drilled.</p>
-            </Link>
+            </Link>}
             <Link to="/duel" className="card mode">
               <div className="ic"><Icon.Swords /></div><h3>Duel</h3>
               <p>Race a friend on the same puzzle via a room link, watching each other's progress live.</p>

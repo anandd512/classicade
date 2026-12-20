@@ -15,6 +15,9 @@
   --c-crowns: #a78bfa;
   --c-crossword: #5ab0ff;
   --c-minesweeper: #3ddc97;
+  --c-hunch: #f472b6;
+  --c-morph: #a3e635;
+  --c-tiles: #f4d35e;
 
   --good: #3ddc97; --bad: #ff5d73; --warn: #ffb547;
   --game: #8b9cff;
@@ -621,3 +624,61 @@ html.in-game, html.in-game body { overscroll-behavior-y: none; }
 .ng-cell.tgt-fill { box-shadow: inset 0 0 0 3px #3ddc97; }
 .ng-cell.tgt-cross { box-shadow: inset 0 0 0 3px #ff5d73; }
 .ng-cell.wrong { background: #ff5d73; animation: shake .35s; }
+
+/* Shared by the word games (loaded globally so any game can be opened first). */
+@keyframes hn-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.hn-toast {
+  position: absolute; top: -6px; z-index: 5; padding: 8px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  background: var(--text); color: var(--bg); animation: rise .2s var(--ease);
+}
+
+/* ============================================================ design system v2
+   Minimal and premium: an editorial serif for display, a precise grotesk for UI, flat surfaces
+   with hairline borders, and depth reserved for boards and dialogs. */
+:root {
+  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Geist', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
+}
+:root, :root[data-theme='dark'] {
+  --bg-glow: none; --bg: #0b0d17; --surface: #12152a; --surface-2: #181c35; --surface-3: #232a4c;
+  --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .13);
+  --shadow-card: none;
+}
+:root[data-theme='light'] {
+  --bg-glow: none; --bg: #f7f5f0; --surface: #ffffff; --surface-2: #f2efe8; --surface-3: #e6e1d6;
+  --line: rgba(20, 24, 40, .08); --line-2: rgba(20, 24, 40, .14);
+  --shadow-card: 0 1px 2px rgba(20, 24, 40, .05);
+}
+body { background: var(--bg); letter-spacing: -.003em; font-feature-settings: 'ss01', 'cv11'; }
+h1, h2, h3 { font-weight: 400; letter-spacing: -.02em; }
+h1 { line-height: 1.04; }
+.brand { font-weight: 400; font-size: 24px; letter-spacing: -.015em; }
+.card { box-shadow: var(--shadow-card); }
+.game-card::after, .daily-card::before { display: none; }
+.game-card:hover, .daily-row:hover, .mode:not(.locked):hover { transform: translateY(-2px); }
+.btn { font-weight: 550; }
+.btn.primary { box-shadow: none; }
+.btn.primary:hover { filter: brightness(1.06); }
+.eyebrow { font-size: 11px; letter-spacing: .13em; font-weight: 600; }
+.hero h1 { font-size: clamp(42px, 6.4vw, 72px); }
+.hero h1 em { font-style: italic; font-weight: 400; }
+.section-head h2 { font-size: 32px; }
+.hub-head h1, .lesson-head h1 { font-size: clamp(36px, 5.4vw, 56px); }
+.modal h2 { font-size: 38px; }
+.stat .v { font-weight: 400; font-size: 40px; line-height: 1.1; }
+.coach .tech { font-weight: 400; font-size: 26px; }
+.rule b { font-weight: 400; font-size: 28px; }
+.lb-row .rk { font-weight: 400; font-size: 22px; }
+.timer, .mono, .result-stats .v { font-family: var(--font-mono); }
+.topbar { background: color-mix(in srgb, var(--bg) 84%, transparent); }
+.game-card h3 { font-size: 26px; }
+.daily-head h2 { font-size: 30px; }
+
+.stars-inline { display: inline-flex; gap: 1px; vertical-align: -2px; }
+.stars-inline svg { color: var(--surface-3); }
+.stars-inline svg.on { color: #ffc94a; }
+.reacts button { display: grid; place-items: center; }
+.reacts button svg { width: 20px; height: 20px; }
+.float-react { width: 48px; height: 48px; }
+.float-react svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .35)); }

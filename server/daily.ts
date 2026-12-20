@@ -17,6 +17,7 @@
 import express, { type Request, type Response } from 'express';
 import { addDays, dateKey } from '../src/lib/daily';
 import { isSolved } from '../src/engine/validate';
+import { wordCheck } from './words';
 import { dailyEntry, isPlayable, PLAYABLE } from './bank';
 import { signToken, verifyToken } from './auth/session';
 import { noStore, rateLimit, sameOriginJson } from './http';
@@ -67,7 +68,7 @@ export function createDailyRouter({ store, auth }: { store: Store; auth: Auth })
     if (!isPlayable(game) || time === null || hints === null || mistakes === null) return res.status(400).json({ error: 'Invalid submission.' });
     if (day !== dateKey()) return res.status(409).json({ error: "That daily has ended. Today's set is waiting." });
     const entry = dailyEntry(game, day);
-    if (!isSolved(game, entry.puzzle, state)) return res.status(422).json({ error: "That board isn't solved." });
+    if (!isSolved(game, entry.puzzle, state, wordCheck())) return res.status(422).json({ error: "That board isn't solved." });
 
     const t = verifyToken<{ game: string; day: string; startedAt: number }>(token, 'daily');
     const serverElapsed = t && t.game === game && t.day === day ? Date.now() - t.startedAt : -1;

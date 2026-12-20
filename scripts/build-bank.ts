@@ -7,7 +7,7 @@
  *     picked round-robin, so a level never becomes "the same trick fifty times".
  * Usage: npm run bank [-- sudoku|crowns|minesweeper] [--count N]
  */
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { makeRng } from '../src/engine/rng';
 import type { Grade, Level } from '../src/engine/types';
 import { generatePuzzle } from '../src/engine/sudoku/sudoku';
@@ -15,6 +15,15 @@ import { generateCrowns, encodeRegions } from '../src/engine/crowns/crowns';
 import { generateMines } from '../src/engine/minesweeper/minesweeper';
 import { generateKakuro } from '../src/engine/kakuro/kakuro';
 import { generateNonogram } from '../src/engine/nonogram/nonogram';
+import { answerPools, generateHunch } from '../src/engine/hunch/hunch';
+import { generateMorph, morphGraphs, MORPH_LEVELS } from '../src/engine/morph/morph';
+import { isClean } from '../src/engine/words/blocklist';
+
+const readWords = (f: string) => readFileSync(`data/words/${f}`, 'utf8').split('\n').map(w => w.trim()).filter(Boolean);
+const ESL = readWords('3esl.txt'), TWO = readWords('2of12.txt');
+const HUNCH_POOLS = answerPools(ESL, TWO);
+const MORPH_GRAPHS = morphGraphs(ESL);
+const MORPH_ENDS = (n: number) => ESL.filter(w => w.length === n && isClean(w));
 
 const args = process.argv.slice(2);
 const only = args.filter(a => !a.startsWith('--') && !/^\d+$/.test(a));
@@ -45,6 +54,14 @@ const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; le
       const r = generateKakuro(makeRng(seed), level);
       return r && { puzzle: r.puzzle, grade: r.grade };
     },
+  },
+  hunch: {
+    perLevel: 200, oversample: 1, levelCounts: { 4: 150, 5: 150 },
+    gen: (seed, level) => generateHunch(makeRng(seed), level, HUNCH_POOLS),
+  },
+  morph: {
+    perLevel: 200, oversample: 1, levelCounts: { 4: 150, 5: 150 },
+    gen: (seed, level) => generateMorph(makeRng(seed), level, MORPH_GRAPHS[MORPH_LEVELS[level].length], MORPH_ENDS(MORPH_LEVELS[level].length)),
   },
   nonogram: {
     perLevel: 150, oversample: 2, levelCounts: { 4: 100, 5: 100 },
@@ -79,11 +96,16 @@ for (const [game, cfg] of Object.entries(GAMES)) {
     const perLevel = PER_LEVEL || cfg.levelCounts?.[level] || cfg.perLevel;
     const t = Date.now();
     const cands: { seed: string; puzzle: unknown; grade: Grade }[] = [];
+    const seen = new Set<string>();
     let tries = 0;
     while (cands.length < Math.ceil(perLevel * cfg.oversample) && tries < perLevel * 4000) {
       const seed = `${game}-${level}-${tries++}`;
       const r = cfg.gen(seed, level);
-      if (r) cands.push({ seed, ...r });
+      if (!r) continue;
+      const sig = JSON.stringify(r.puzzle);
+      if (seen.has(sig)) continue;
+      seen.add(sig);
+      cands.push({ seed, ...r });
     }
     const picked = curate(cands, perLevel);
     picked.forEach((c, i) => bank.push({ id: `${game[0]}${level}-${String(i + 1).padStart(3, '0')}`, level, grade: c.grade, puzzle: c.puzzle }));

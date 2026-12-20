@@ -7,6 +7,7 @@ import express from 'express';
 import http from 'node:http';
 import path from 'node:path';
 import { Server } from 'socket.io';
+import compression from 'compression';
 import { isProduction } from './config';
 import { createDefaultStore } from './store';
 import { createAuth } from './auth';
@@ -20,6 +21,8 @@ const io = new Server(server, { serveClient: false });
 // Behind App Service's front end: trust X-Forwarded-* for req.ip and req.protocol.
 if (isProduction) app.set('trust proxy', 1);
 app.disable('x-powered-by');
+// gzip/brotli-friendly compression: the word list drops from 1.7 MB to ~400 KB on the wire.
+app.use(compression());
 app.use((_req, res, next) => {
   res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'X-Frame-Options': 'DENY' });
   next();

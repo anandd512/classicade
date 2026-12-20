@@ -61,7 +61,24 @@ Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hi
   - Drag-to-paint, line locking, clue dimming and a picture reveal.
 - **Both games:** five levels, Daily, calendar archive, Duel ghosts and Practice courses (Kakuro 9 lessons, Nonogram 5).
 
-### Phase 2d: More
+### Phase 3a: Word games and design refresh ✅
+- **Word data:** ENABLE (validity) and 12dicts (common words), both public domain, plus a blocklist so the app never chooses an offensive word.
+- **Hunch:** guess the hidden word.
+  - Original feedback (solid, ring, faded) that never relies on colour alone.
+  - Difficulty comes from word structure (trap families, repeats, rare letters), never obscurity.
+  - Hard mode at the top level.
+  - A coach that picks the most informative guess.
+- **Morph:** turn one word into another, one letter at a time.
+  - Every puzzle has a par.
+  - Ladders are built on common words.
+  - Hints find the shortest path from wherever you are.
+- **Design refresh:**
+  - Instrument Serif, Geist and Geist Mono.
+  - Flat surfaces with hairline borders.
+  - SVG assets everywhere: no emoji or symbol glyphs remain in the UI.
+
+### Phase 3b: Crossword
+### Phase 3c: Tiles (tile-placement word game)
 - **Cloud sync of Classic progress** (dailies already sync) and move-log replay for stronger anti-cheat.
 - **Practice:** a course per game ordered by technique tier. Each lesson has:
   - an explanation;

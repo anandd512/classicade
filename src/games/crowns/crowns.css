@@ -13,7 +13,7 @@
 .crw-cell .crown { width: 58%; height: 58%; color: #1a1d2e; animation: popin .28s var(--spring); }
 .crw-cell.bad .crown { color: #e2344f; animation: shake .35s; }
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
-.crw-cell .cross { color: rgba(26, 29, 46, .55); font-size: calc(var(--size) / var(--n) * .32); font-weight: 700; }
+.crw-cell .cross { color: rgba(26, 29, 46, .55); width: 38%; height: 38%; }
 .crw-cell .cross.auto { color: rgba(26, 29, 46, .22); }
 .crw-cell.h-area { filter: saturate(1.4) brightness(1.04); outline: 3px solid rgba(91, 61, 245, .55); outline-offset: -3px; z-index: 1; }
 .crw-cell.h-ev { outline: 3px dashed #5b3df5; outline-offset: -4px; z-index: 1; }

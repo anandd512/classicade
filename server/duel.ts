@@ -7,7 +7,7 @@
  *   duel:ready   {ready}
  *   duel:progress {ghost}                  relayed to the opponent (throttled by clients)
  *   duel:solved  {state, penalties}        server checks the board; first valid solve wins
- *   duel:react   {emoji}
+ *   duel:react   {id}            one of the reaction ids (art is drawn client-side)
  *   duel:rematch
  *   duel:leave
  * Server → client: duel:room (snapshot, personalised with `you`), duel:progress, duel:react.
@@ -19,6 +19,7 @@ import type { Server, Socket } from 'socket.io';
 import type { Level } from '../src/engine/types';
 import { isSolved, type PlayableGame } from '../src/engine/validate';
 import { entryById, isPlayable, randomEntry } from './bank';
+import { wordCheck } from './words';
 import { cleanDisplayName } from './auth/users';
 import type { Auth } from './auth';
 import type { Store } from './store';
@@ -27,7 +28,7 @@ import type express from 'express';
 const COUNTDOWN_MS = 3500;
 const PENALTY_MS = 30_000;
 const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
-const EMOJIS = new Set(['👏', '🔥', '😅', '⚡', '🤯', '🎉']);
+const REACTION_IDS = new Set(['fire', 'bolt', 'wow', 'heart', 'smile', 'thumb']);
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 interface Player {
@@ -167,7 +168,7 @@ export function attachDuel(io: Server, app: express.Express, { auth, store }: { 
       const p = room.players[seat];
       if (p.time !== null) return ack(cb)({ ok: true });
       const entry = room.puzzleId ? entryById(room.game, room.puzzleId) : null;
-      if (!entry || !isSolved(room.game, entry.puzzle, payload?.state)) return ack(cb)({ error: "That board isn't solved." });
+      if (!entry || !isSolved(room.game, entry.puzzle, payload?.state, wordCheck())) return ack(cb)({ error: "That board isn't solved." });
       const penalties = Math.max(0, Math.min(50, Number.isInteger(payload?.penalties) ? payload.penalties : 0));
       p.time = Date.now() - room.startAt + penalties * PENALTY_MS;
       p.progress = 1;
@@ -178,8 +179,8 @@ export function attachDuel(io: Server, app: express.Express, { auth, store }: { 
     });
 
     socket.on('duel:react', payload => {
-      if (!current || !EMOJIS.has(payload?.emoji)) return;
-      io.to(`duel:${current.room.code}`).emit('duel:react', { seat: current.seat, emoji: payload.emoji });
+      if (!current || !REACTION_IDS.has(payload?.id)) return;
+      io.to(`duel:${current.room.code}`).emit('duel:react', { seat: current.seat, id: payload.id });
     });
 
     socket.on('duel:rematch', (_p, cb) => {

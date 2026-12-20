@@ -10,8 +10,13 @@ import { computeNumbers } from './minesweeper/minesweeper';
 import type { MinesPuzzle } from './minesweeper/minesweeper';
 import type { KakuroPuzzle } from './kakuro/kakuro';
 import type { NonogramPuzzle } from './nonogram/nonogram';
+import { hardModeProblem, scoreGuess, type HunchPuzzle } from './hunch/hunch';
+import { oneApart, type MorphPuzzle } from './morph/morph';
 
-export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram';
+/** Word games check typed words against the dictionary when one is available (the server). */
+export interface WordCheck { isWord: (w: string) => boolean }
+
+export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram' | 'hunch' | 'morph';
 
 export interface SudokuBank { givens: string; solution: string }
 export interface CrownsBank { n: number; regions: string; solution: number[] }
@@ -20,9 +25,31 @@ const isIntArray = (v: unknown, len: number): v is number[] =>
   Array.isArray(v) && v.length === len && v.every(x => Number.isInteger(x));
 
 /** True only for a fully, correctly solved board. Defensive: `state` is untrusted input. */
-export function isSolved(game: PlayableGame, puzzle: unknown, state: unknown): boolean {
+export function isSolved(game: PlayableGame, puzzle: unknown, state: unknown, words?: WordCheck): boolean {
   const s = state as Record<string, unknown> | null;
   if (!s || typeof s !== 'object') return false;
+  const strings = (v: unknown, max: number): v is string[] => Array.isArray(v) && v.length <= max && v.every(x => typeof x === 'string' && /^[a-z]{2,15}$/.test(x));
+  if (game === 'hunch') {
+    const p = puzzle as HunchPuzzle;
+    if (!strings(s.guesses, p.maxGuesses) || !s.guesses.length) return false;
+    const gs = s.guesses as string[];
+    if (gs[gs.length - 1] !== p.answer || gs.some(g => g.length !== p.length || (words && g !== p.answer && !words.isWord(g)))) return false;
+    if (p.hard) for (let k = 1; k < gs.length; k++) {
+      const turns = gs.slice(0, k).map(g => ({ guess: g, marks: scoreGuess(g, p.answer) }));
+      if (hardModeProblem(gs[k], turns)) return false;
+    }
+    return true;
+  }
+  if (game === 'morph') {
+    const p = puzzle as MorphPuzzle;
+    if (!strings(s.steps, 60) || !s.steps.length) return false;
+    let prev = p.start;
+    for (const w of s.steps as string[]) {
+      if (!oneApart(prev, w) || (words && w !== p.end && !words.isWord(w))) return false;
+      prev = w;
+    }
+    return prev === p.end;
+  }
   if (game === 'sudoku') {
     const p = puzzle as SudokuBank;
     const sol = parseGrid(p.solution);
@@ -77,6 +104,29 @@ export function ghostOf(game: PlayableGame, puzzle: unknown, state: unknown): Gh
     // One strip per row: lit once that row holds a crown. Positions are never shared.
     const cells: number[] = Array.from({ length: n }, (_, r) => (marks.slice(r * n, r * n + n).includes(2) ? 1 : 0));
     return { progress: cells.reduce((a, b) => a + b, 0) / n, cols: 1, rows: n, cells };
+  }
+  if (game === 'hunch') {
+    const p = puzzle as HunchPuzzle;
+    const gs = ((state ?? {}) as { guesses?: string[] }).guesses ?? [];
+    // The colour pattern of each guess, never the letters.
+    const cells: number[] = [];
+    for (let r = 0; r < p.maxGuesses; r++) {
+      const g = gs[r];
+      const marks = g ? scoreGuess(g, p.answer) : null;
+      for (let i = 0; i < p.length; i++) cells.push(!marks ? 0 : marks[i] === 2 ? 1 : marks[i] === 1 ? 0.5 : 0.12);
+    }
+    const best = gs.reduce((a, g) => Math.max(a, scoreGuess(g, p.answer).filter(m => m === 2).length), 0);
+    return { progress: best / p.length, cols: p.length, rows: p.maxGuesses, cells };
+  }
+  if (game === 'morph') {
+    const p = puzzle as MorphPuzzle;
+    const steps = ((state ?? {}) as { steps?: string[] }).steps ?? [];
+    const cur = steps.length ? steps[steps.length - 1] : p.start;
+    const match = [...cur].filter((c, i) => c === p.end[i]).length;
+    const rows = Math.max(p.par, steps.length);
+    const cells: number[] = [];
+    for (let r = 0; r < rows; r++) for (let i = 0; i < p.end.length; i++) cells.push(steps[r] ? (steps[r][i] === p.end[i] ? 1 : 0.3) : 0);
+    return { progress: cur === p.end ? 1 : Math.min(0.95, match / p.end.length), cols: p.end.length, rows, cells };
   }
   if (game === 'kakuro') {
     const p = puzzle as KakuroPuzzle;

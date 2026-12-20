@@ -1,6 +1,6 @@
 import type { Level } from '../engine/types';
 
-export type GameId = 'sudoku' | 'kakuro' | 'nonogram' | 'crowns' | 'crossword' | 'minesweeper';
+export type GameId = 'sudoku' | 'kakuro' | 'nonogram' | 'crowns' | 'crossword' | 'minesweeper' | 'hunch' | 'morph' | 'tiles';
 
 export interface GameMeta {
   id: GameId;
@@ -77,9 +77,39 @@ export const GAMES: GameMeta[] = [
     },
   },
   {
+    id: 'hunch', name: 'Hunch', color: 'var(--c-hunch)', available: true,
+    tagline: 'Find the hidden word. Every guess tells you more.',
+    rules: ['Guess the hidden word. Every guess must be a real word.', 'A solid tile is the right letter in the right place. A ringed tile is in the word, somewhere else. A faded tile isn\'t in the word.', 'Find it within six guesses.'],
+    levels: {
+      1: '4 letters. Friendly words.',
+      2: '5 letters. Distinct, common letters.',
+      3: '5 letters. Trap families and repeats.',
+      4: '6 letters.',
+      5: '6 letters, hard mode: every clue must be used.',
+    },
+  },
+  {
+    id: 'morph', name: 'Morph', color: 'var(--c-morph)', available: true,
+    tagline: 'Turn one word into another, one letter at a time.',
+    rules: ['Change exactly one letter each step.', 'Every step must be a real word.', 'Reach the target in as few steps as you can. Par is the shortest route.'],
+    levels: {
+      1: '3 letters. 3–4 steps.',
+      2: '4 letters. 4–5 steps.',
+      3: '4 letters. 6–8 steps.',
+      4: '5 letters. 5–7 steps.',
+      5: '5 letters. 8–12 steps.',
+    },
+  },
+  {
     id: 'crossword', name: 'Crossword', color: 'var(--c-crossword)', available: false, phase: 'Phase 3',
     tagline: 'Hand-crafted minis and full-size grids with fair clues.',
     rules: ['Fill the grid from the clues.'],
+    levels: { 1: '', 2: '', 3: '', 4: '', 5: '' },
+  },
+  {
+    id: 'tiles', name: 'Tiles', color: 'var(--c-tiles)', available: false, phase: 'Coming soon',
+    tagline: 'Build words on the board from a rack of letter tiles.',
+    rules: ['Place tiles to form words across or down.'],
     levels: { 1: '', 2: '', 3: '', 4: '', 5: '' },
   },
 ];

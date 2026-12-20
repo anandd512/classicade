@@ -1,0 +1,22 @@
+.mp-wrap { position: relative; display: grid; justify-items: center; width: 100%; }
+.mp-head { display: flex; gap: 8px; margin-bottom: 14px; }
+.mp-head .chip.over { color: var(--warn); }
+.mp-ladder { --tile: min(14vw, 56px); display: grid; gap: 8px; justify-items: center; }
+.mp-row { display: grid; grid-template-columns: repeat(var(--n), var(--tile)); gap: 7px; position: relative; }
+.mp-row.shake { animation: hn-shake .4s; }
+.mp-tile {
+  width: var(--tile); height: var(--tile); border-radius: 12px; border: 0; padding: 0;
+  display: grid; place-items: center; font-family: var(--font-ui); font-weight: 700; font-size: calc(var(--tile) * .45);
+  background: var(--surface-2); color: var(--text); transition: background .15s, box-shadow .15s, transform .12s;
+}
+.mp-tile:disabled { cursor: default; }
+.mp-tile.match { background: color-mix(in srgb, var(--game) 26%, var(--surface-2)); color: var(--game-text); }
+.mp-row.start .mp-tile { background: var(--surface-3); }
+.mp-row.end .mp-tile { background: transparent; box-shadow: inset 0 0 0 2px var(--game); color: var(--game-text); }
+.mp-row.draft .mp-tile { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-2); cursor: pointer; }
+.mp-row.draft .mp-tile.match { background: color-mix(in srgb, var(--game) 20%, var(--surface)); }
+.mp-row.draft .mp-tile.sel { box-shadow: inset 0 0 0 3px var(--game); transform: translateY(-2px); }
+.mp-row.draft .mp-tile.changed { color: var(--game-text); }
+.mp-gap { display: grid; gap: 6px; justify-items: center; padding: 2px 0; }
+.mp-gap i { width: 4px; height: 4px; border-radius: 50%; background: var(--text-3); opacity: .6; }
+.mp-toast { top: 30px; }

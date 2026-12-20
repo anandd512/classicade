@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import DailyCalendar from '../components/DailyCalendar';
-import { GameGlyph, Icon } from '../components/icons';
+import { GameGlyph, Icon, Stars } from '../components/icons';
 import { GAMES } from '../lib/registry';
 import { useEffect, useState } from 'react';
 import { addDays, dailyLevel, dateKey, dayNumber, msUntilNextDaily, parseKey, WEEKDAY } from '../lib/daily';
@@ -62,7 +62,7 @@ export default function Daily() {
                   {rec && <Icon.Check width={18} style={{ color: g.color }} />}
                 </div>
                 <div className="faint" style={{ fontSize: 12.5 }}>
-                  {!g.available ? g.phase : rec ? `Solved · ${fmtTime(rec.time)} · ${'★'.repeat(rec.stars)}` : `${lvl.name} · ${gameStreak(d, g.id)}🔥`}
+                  {!g.available ? g.phase : rec ? <>Solved · {fmtTime(rec.time)} · <Stars n={rec.stars} /></> : <>{lvl.name} · <Icon.Flame width={12} height={12} style={{ color: '#ff8a3d', verticalAlign: -1 }} /> {gameStreak(d, g.id)}</>}
                 </div>
               </div>
             </Link>

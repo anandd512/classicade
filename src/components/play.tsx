@@ -297,9 +297,10 @@ function ResultModal({ game, entry, mode, result, day }: { game: GameId; entry: 
   const title = result.stars === 3 ? 'Flawless.' : result.stars === 2 ? 'Well solved.' : 'Solved!';
 
   const share = async () => {
-    const stars = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
     const head = mode === 'daily' || mode === 'archive' ? `Classicade Daily #${dayNumber(day ?? dateKey())} · ${meta.name}` : `Classicade · ${meta.name} ${lvl.name}`;
-    const text = `${head}\n${stars}  ${fmtTime(result.time)}${result.hints ? `  💡${result.hints}` : ''}${result.outcome.streak > 1 ? `  🔥${result.outcome.streak}` : ''}\n${location.origin}`;
+    const parts = [`${result.stars}/3 stars`, fmtTime(result.time), result.hints ? `${result.hints} hint${result.hints > 1 ? 's' : ''}` : 'no hints'];
+    if (result.outcome.streak > 1) parts.push(`${result.outcome.streak}-day streak`);
+    const text = `${head}\n${parts.join(' · ')}\n${location.origin}`;
     try {
       if (navigator.share) await navigator.share({ text });
       else { await navigator.clipboard.writeText(text); setToast('Result copied. Paste it anywhere.'); setTimeout(() => setToast(''), 2200); }
@@ -341,7 +342,7 @@ function ResultModal({ game, entry, mode, result, day }: { game: GameId; entry: 
           )}
           <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none' }}>
             <div className="eyebrow">Key technique</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 700, margin: '4px 0' }}>{key}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 400, margin: '4px 0' }}>{key}</div>
             <div className="muted" style={{ fontSize: 13 }}>{techniqueBlurb(game, key)}</div>
           </div>
           <div className="row" style={{ marginTop: 18, justifyContent: 'space-between' }}>

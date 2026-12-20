@@ -128,7 +128,7 @@ export default function CrownsGame({ entry, mode, dailyKey }: { entry: BankEntry
         return (
           <div key={i} data-i={i} className={cls} style={{ background: REGION_COLORS[g] }} role="gridcell"
             aria-label={`Row ${r + 1} column ${c + 1}, ${m === 2 ? 'crown' : m === 1 ? 'crossed' : 'empty'}`}>
-            {m === 2 ? <Icon.Crown className="crown" /> : m === 1 ? <span className="cross">✕</span> : implied.has(i) ? <span className="cross auto">✕</span> : null}
+            {m === 2 ? <Icon.Crown className="crown" /> : m === 1 ? <Icon.Cross className="cross" /> : implied.has(i) ? <Icon.Cross className="cross auto" /> : null}
           </div>
         );
       })}
@@ -142,7 +142,7 @@ export default function CrownsGame({ entry, mode, dailyKey }: { entry: BankEntry
       </div>
       <div className="sdk-tools" style={{ gridTemplateColumns: `repeat(${session.hintsAllowed ? 3 : 2}, 1fr)` }}>
         <button className="tool" onClick={undo} disabled={hist.i === 0}><Icon.Undo /><span>Undo</span></button>
-        <button className="tool" onClick={() => { ladder.close(); commit({ marks: cur.marks.map(m => (m === 1 ? 0 : m)) }); }}><Icon.Eraser /><span>Clear ✕</span></button>
+        <button className="tool" onClick={() => { ladder.close(); commit({ marks: cur.marks.map(m => (m === 1 ? 0 : m)) }); }}><Icon.Eraser /><span>Clear marks</span></button>
         {session.hintsAllowed && <button className="tool hint" onClick={ladder.open}><Icon.Bulb /><span>Hint</span></button>}
       </div>
     </div>
@@ -151,9 +151,9 @@ export default function CrownsGame({ entry, mode, dailyKey }: { entry: BankEntry
   const side = (
     <div className="card panel">
       <h4>How to play</h4>
-      <p className="muted" style={{ fontSize: 13, margin: '0 0 10px' }}>Tap once for ✕, twice for a crown. Drag across cells to mark many ✕ at once.</p>
+      <p className="muted" style={{ fontSize: 13, margin: '0 0 10px' }}>Tap once to mark a cell empty, twice for a crown. Drag across cells to mark many at once.</p>
       <div className="toggle">
-        <span>Auto-✕ around crowns</span>
+        <span>Auto-mark around crowns</span>
         <button className={'switch' + (settings.autoCross ? ' on' : '')} onClick={() => setSetting('autoCross', !settings.autoCross)} aria-pressed={settings.autoCross} aria-label="Auto cross" />
       </div>
     </div>

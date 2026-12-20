@@ -10,6 +10,8 @@ import CrownsGame from '../games/crowns/CrownsGame';
 import MinesGame from '../games/minesweeper/MinesGame';
 import KakuroGame from '../games/kakuro/KakuroGame';
 import NonogramGame from '../games/nonogram/NonogramGame';
+import HunchGame from '../games/hunch/HunchGame';
+import MorphGame from '../games/morph/MorphGame';
 import { RequireSignIn } from '../components/SignIn';
 
 /** Every game needs an account. */
@@ -48,5 +50,7 @@ function Play() {
   if (game === 'minesweeper') return <MinesGame key={k} {...props} />;
   if (game === 'kakuro') return <KakuroGame key={k} {...props} />;
   if (game === 'nonogram') return <NonogramGame key={k} {...props} />;
+  if (game === 'hunch') return <HunchGame key={k} {...props} />;
+  if (game === 'morph') return <MorphGame key={k} {...props} />;
   return null;
 }

@@ -1,0 +1,30 @@
+/* Hunch: original feedback language that doesn't rely on colour alone.
+   solid fill = right place · ring = elsewhere in the word · faded = not in the word */
+.hn-wrap { position: relative; display: grid; justify-items: center; width: 100%; }
+.hn-board { --tile: min(15vw, 62px, calc((100dvh - 470px) / 6)); display: grid; gap: 7px; }
+@media (min-width: 961px) { .hn-board { --tile: min(62px, calc((100dvh - 330px) / 6)); } }
+.hn-row { display: grid; grid-template-columns: repeat(var(--len), var(--tile)); gap: 7px; }
+.hn-row.shake { animation: hn-shake .4s; }
+@keyframes hn-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.hn-tile {
+  width: var(--tile); height: var(--tile); border-radius: 12px; display: grid; place-items: center;
+  font-family: var(--font-ui); font-weight: 700; font-size: calc(var(--tile) * .46); letter-spacing: .02em; color: var(--text);
+  background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-2); transition: box-shadow .12s, transform .12s;
+}
+.hn-tile.filled { box-shadow: inset 0 0 0 2px var(--text-3); animation: hn-pop .12s var(--ease); }
+@keyframes hn-pop { from { transform: scale(.9); } }
+.hn-tile.hit { background: var(--game); color: #12091a; box-shadow: none; }
+.hn-tile.near { background: transparent; color: var(--game-text); box-shadow: inset 0 0 0 3px var(--game); }
+.hn-tile.miss { background: var(--surface-2); color: var(--text-3); box-shadow: none; }
+.hn-tile.flip { animation: hn-flip .5s var(--ease) both; animation-delay: calc(var(--i) * 140ms); }
+@keyframes hn-flip { 0% { transform: rotateX(0); } 50% { transform: rotateX(90deg); } 100% { transform: rotateX(0); } }
+.hn-toast {
+  position: absolute; top: -6px; z-index: 5; padding: 8px 14px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  background: var(--text); color: var(--bg); animation: rise .2s var(--ease);
+}
+.hn-lost { margin-top: 16px; padding: 16px 20px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+.hn-answer { display: flex; gap: 6px; }
+.hn-answer span { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--game); color: #12091a; font-weight: 700; font-size: 18px; }
+.hn-legend { display: grid; gap: 8px; font-size: 13.5px; color: var(--text-2); }
+.hn-legend span { display: flex; align-items: center; gap: 10px; }
+.hn-legend .hn-tile { --tile: 28px; font-size: 13px; font-style: normal; border-radius: 7px; animation: none; }
