@@ -1,0 +1,78 @@
+/**
+ * Builds the curated puzzle banks in public/bank/. Every puzzle is:
+ *  1. generated from a fixed seed (reproducible),
+ *  2. proven unique,
+ *  3. solved by a human-technique solver and graded on the techniques it needs,
+ *  4. curated for variety: candidates are bucketed by their hardest technique and
+ *     picked round-robin, so a level never becomes "the same trick fifty times".
+ * Usage: npm run bank [-- sudoku|crowns|minesweeper] [--count N]
+ */
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { makeRng } from '../src/engine/rng';
+import type { Grade, Level } from '../src/engine/types';
+import { generatePuzzle } from '../src/engine/sudoku/sudoku';
+import { generateCrowns, encodeRegions } from '../src/engine/crowns/crowns';
+import { generateMines } from '../src/engine/minesweeper/minesweeper';
+
+const args = process.argv.slice(2);
+const only = args.filter(a => !a.startsWith('--') && !/^\d+$/.test(a));
+const countArg = args.indexOf('--count');
+const PER_LEVEL = countArg >= 0 ? +args[countArg + 1] : 0;
+
+type Gen = (seed: string, level: Level) => { puzzle: unknown; grade: Grade } | null;
+
+const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number }> = {
+  sudoku: {
+    perLevel: 150, oversample: 2,
+    gen: (seed, level) => {
+      const r = generatePuzzle(makeRng(seed), level);
+      return r && { puzzle: { givens: r.puzzle, solution: r.solution }, grade: r.grade };
+    },
+  },
+  crowns: {
+    perLevel: 150, oversample: 2,
+    gen: (seed, level) => {
+      const r = generateCrowns(makeRng(seed), level);
+      return r && { puzzle: { n: r.puzzle.n, regions: encodeRegions(r.puzzle.regions), solution: r.puzzle.solution }, grade: r.grade };
+    },
+  },
+  minesweeper: {
+    perLevel: 100, oversample: 2,
+    gen: (seed, level) => {
+      const r = generateMines(makeRng(seed), level);
+      return r && { puzzle: r.puzzle, grade: r.grade };
+    },
+  },
+};
+
+function curate<T extends { grade: Grade }>(cands: T[], want: number): T[] {
+  const buckets = new Map<string, T[]>();
+  for (const c of cands) { const k = c.grade.hardest; if (!buckets.has(k)) buckets.set(k, []); buckets.get(k)!.push(c); }
+  for (const b of buckets.values()) b.sort((a, b) => b.grade.score - a.grade.score);
+  const out: T[] = [];
+  while (out.length < want && [...buckets.values()].some(b => b.length)) for (const b of buckets.values()) if (b.length && out.length < want) out.push(b.shift()!);
+  return out;
+}
+
+mkdirSync('public/bank', { recursive: true });
+for (const [game, cfg] of Object.entries(GAMES)) {
+  if (only.length && !only.includes(game)) continue;
+  const perLevel = PER_LEVEL || cfg.perLevel;
+  const bank: unknown[] = [];
+  for (const level of [1, 2, 3, 4, 5] as Level[]) {
+    const t = Date.now();
+    const cands: { seed: string; puzzle: unknown; grade: Grade }[] = [];
+    let tries = 0;
+    while (cands.length < perLevel * cfg.oversample && tries < perLevel * 400) {
+      const seed = `${game}-${level}-${tries++}`;
+      const r = cfg.gen(seed, level);
+      if (r) cands.push({ seed, ...r });
+    }
+    const picked = curate(cands, perLevel);
+    picked.forEach((c, i) => bank.push({ id: `${game[0]}${level}-${String(i + 1).padStart(3, '0')}`, level, grade: c.grade, puzzle: c.puzzle }));
+    const mix: Record<string, number> = {};
+    for (const p of picked) mix[p.grade.hardest] = (mix[p.grade.hardest] ?? 0) + 1;
+    console.log(`${game} L${level}: ${picked.length} curated from ${cands.length} (${tries} tries, ${((Date.now() - t) / 1000).toFixed(1)}s)`, mix);
+  }
+  writeFileSync(`public/bank/${game}.json`, JSON.stringify(bank));
+}

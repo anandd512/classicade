@@ -1,0 +1,40 @@
+# Classicade: product plan
+
+## Principles
+1. **Every puzzle is graded by the logic it requires.** Each game has a human-technique solver. A puzzle's level is set by the hardest technique a human needs, plus size and search load. Puzzles are never graded by clue count alone.
+2. **Hints teach.** Hints come as a three-rung ladder: *where to look* → *which technique* → *the exact move*. A wrong entry is always caught first.
+3. **Fair competition.** Daily and Duel puzzles are identical for everyone. Minesweeper boards are proven no-guess with a fixed start, and Daily never reveals mistakes.
+4. **Local-first.** Play works offline and instantly. Accounts sync on top.
+
+## Level design (puzzlemaster notes)
+| Level | Sudoku | Crowns | Minesweeper |
+|---|---|---|---|
+| Beginner | Hidden singles only, 36+ givens | 5–6, last-cell logic | 9×9/10, counting only |
+| Casual | Naked singles, ~27–32 givens | 7×7, claims and overreach | 12×12/22, first patterns |
+| Skilled | Locked candidates, pairs, triples | 8×8, overreach-heavy | 16×16/40, 1-2/1-1 patterns |
+| Expert | X-Wing, XY/XYZ-Wing, Swordfish, colouring | 9×9, pair/triple locks | 30×16/99, patterns and counting |
+| World-Class | Forcing chains, minimal grids | 10–11, deep locks and what-ifs | 30×20/130, frontier logic and endgames |
+
+Banks are curated round-robin across each level's *key technique*, so a level is a varied diet rather than one trick repeated. Daily difficulty ramps Mon→Sun (Casual → World-Class), the way newspaper puzzle editors schedule it.
+
+## Phases
+### Phase 1: Foundation ✅
+Design system (dark/light), Home, Game hubs, level ladder, Daily set with streaks, Profile/stats/settings, save/resume, share results.
+Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hint coach.
+
+### Phase 2: Social and learning
+- **Backend:** accounts (guest → Google/Apple/email), cloud sync, server-pinned daily schedule (UTC), and move-log replay validation for anti-cheat.
+- **Leaderboards:** daily winner per game, all-time per game, and a cross-game "Crown of the day" (sum of normalised daily ranks).
+- **Duel:** `/duel/:code` room links, a WebSocket room, a countdown start, and the opponent's progress shown live as a *ghost*: Sudoku heat-map of filled cells (never digits), Crowns crown count, Minesweeper % cleared. Plus emotes and rematch.
+- **Practice:** a course per game ordered by technique tier. Each lesson has:
+  - an explanation;
+  - an animated demonstration, built by replaying the solver's own `Step` objects on a curated board (so every demo is exact and generated, not hand-animated);
+  - 5 drill puzzles that *require* that technique (bank entries filtered by technique profile);
+  - a mastery check.
+- **New games:** Kakuro (sum-combination solver), Nonogram (line solver plus probing grader, curated pixel art).
+
+### Phase 3: Crossword
+Original clue database, 5×5 daily mini plus weekend full-size, and a difficulty model from clue type and crossing density.
+
+### Phase 4: Market polish
+PWA (installable, offline), sound and haptics, achievements and seasonal events, accessibility audit (screen-reader grid navigation, colour-blind region patterns for Crowns), i18n, analytics funnel, premium tier, and store wrappers.
