@@ -161,7 +161,7 @@ export default function SudokuGame({ entry, mode, dailyKey }: { entry: BankEntry
     <div className="card panel">
       <h4>Tools</h4>
       <button className="btn sm" onClick={autoNotes} style={{ width: '100%' }}><Icon.Pencil /> Fill all candidates</button>
-      <p className="faint" style={{ fontSize: 12, margin: '10px 0 0' }}>
+      <p className="faint mouse-only" style={{ fontSize: 12, margin: '10px 0 0' }}>
         Keys: 1–9 place · Shift+digit note · N notes · H hint · arrows move · Ctrl+Z undo
       </p>
     </div>

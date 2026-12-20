@@ -42,8 +42,8 @@
 }
 .tool svg { width: 22px; height: 22px; }
 .tool:hover { background: var(--surface); color: var(--text); }
-.tool.on { background: color-mix(in srgb, var(--game) 18%, transparent); color: var(--game); border-color: color-mix(in srgb, var(--game) 40%, transparent); }
-.tool.hint { color: var(--game); }
+.tool.on { background: color-mix(in srgb, var(--game) 18%, transparent); color: var(--game-text); border-color: color-mix(in srgb, var(--game) 40%, transparent); }
+.tool.hint { color: var(--game-text); }
 .tool:disabled { opacity: .35; }
 .sdk-pad { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
 .key {

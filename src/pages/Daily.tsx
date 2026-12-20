@@ -31,7 +31,7 @@ export default function Daily() {
       </section>
 
       <div className="card panel" style={{ padding: 20 }}>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
+        <div className="streak-card">
           <span className={'streak' + (streak.current ? '' : ' cold')} style={{ fontSize: 22, fontFamily: 'var(--font-display)' }}><Icon.Flame style={{ width: 26, height: 26 }} /> {streak.current}-day streak</span>
           <span className="faint" style={{ fontSize: 13 }}>Best: {streak.best} · next set in <span className="mono">{hh}:{String(mm).padStart(2, '0')}:{String(ss).padStart(2, '0')}</span></span>
         </div>

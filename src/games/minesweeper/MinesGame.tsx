@@ -165,7 +165,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
         <button className={tool === 'dig' ? 'on' : ''} onClick={() => setTool('dig')} aria-pressed={tool === 'dig'}><Icon.Shovel /> Dig</button>
         <button className={tool === 'flag' ? 'on' : ''} onClick={() => setTool('flag')} aria-pressed={tool === 'flag'}><Icon.Flag /> Flag</button>
       </div>
-      {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game)' }}><Icon.Bulb /> Hint</button>}
+      {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Hint</button>}
     </div>
   );
 
@@ -173,9 +173,10 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
     <div className="card panel">
       <h4>Controls</h4>
       <p className="muted" style={{ fontSize: 13, margin: 0 }}>
-        Click to dig · right-click or long-press to flag · click a satisfied number to open its neighbours · F toggles tool · H hint.
+        <span className="mouse-only">Click to dig · right-click to flag · click a satisfied number to open its neighbours · F toggles tool · H hint.</span>
+        <span className="touch-only">Tap to dig · long-press (or switch to Flag) to flag · tap a satisfied number to open all its neighbours.</span>
       </p>
-      {!started && <p style={{ fontSize: 13, marginBottom: 0, color: 'var(--game)' }}>Start on the ringed cell. It's a guaranteed opening.</p>}
+      {!started && <p style={{ fontSize: 13, marginBottom: 0, color: 'var(--game-text)' }}>Start on the ringed cell. It's a guaranteed opening.</p>}
     </div>
   );
 

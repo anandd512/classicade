@@ -63,7 +63,7 @@
 :root, :root[data-theme='dark'] {
   --sdk-bg: #1b2140; --sdk-line: rgba(255, 255, 255, .09); --sdk-thick: #6d78a8;
   --sdk-given: #eef0fa; --sdk-user: #9cbcff; --sdk-note: #a3aac8;
-  --sdk-peer: #232a4d; --sdk-same: #3d3519; --sdk-sel: #5e4c1c;
+  --sdk-peer: #283160; --sdk-same: #4a3f17; --sdk-sel: #6f5719;
   --sdk-bad: #ff8b99; --sdk-bad-bg: #4b2230;
   --sdk-area: #2c2a55; --sdk-ev: #3d3478; --sdk-focus-bg: #15402f; --sdk-focus: #3ddc97;
   --sdk-note-hl-bg: #6b5418; --sdk-note-hl: #fff3d6; --sdk-hover: #2a325a;
@@ -82,6 +82,11 @@
   --ms-open: #eef0f7;
   --n1: #1f56e0; --n2: #0b7a44; --n3: #c81e3a; --n4: #5b2fc0; --n5: #a03a20; --n6: #0b6f6f; --n7: #1a1d2e; --n8: #5c627e;
 }
+
+/* Accent colour as *text*. Bright game colours are fine on dark, but on light paper they
+   need a deeper shade of the same hue to stay readable (fills keep the bright colour). */
+* { --game-text: var(--game); }
+:root[data-theme='light'] * { --game-text: color-mix(in srgb, var(--game) 58%, #1a1d2e); }
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
@@ -158,7 +163,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
   border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line);
   font-size: 12.5px; font-weight: 600; color: var(--text-2); white-space: nowrap;
 }
-.chip.game { color: var(--game); background: color-mix(in srgb, var(--game) 14%, transparent); border-color: color-mix(in srgb, var(--game) 30%, transparent); }
+.chip.game { color: var(--game-text); background: color-mix(in srgb, var(--game) 14%, transparent); border-color: color-mix(in srgb, var(--game) 30%, transparent); }
 .chip svg { width: 14px; height: 14px; }
 
 .card {
@@ -178,6 +183,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
 .hero h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.05; }
 .hero h1 em { font-style: italic; color: var(--c-sudoku); font-weight: 500; }
+:root[data-theme='light'] .hero h1 em { color: #c77a00; }
 .hero-copy { display: flex; flex-direction: column; justify-content: center; gap: 16px; }
 .daily-card { padding: 22px; position: relative; overflow: hidden; }
 .daily-card::before {
@@ -194,12 +200,12 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 }
 .daily-tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--game) 50%, transparent); }
 .daily-tile .glyph { width: 34px; height: 34px; }
-.daily-tile .label { font-size: 12px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.daily-tile .label { font-size: clamp(10.5px, 3vw, 12px); letter-spacing: -.01em; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .daily-tile .status { font-size: 11px; color: var(--text-3); font-family: var(--font-mono); }
 .daily-tile.done { background: color-mix(in srgb, var(--game) 12%, var(--surface-2)); border-color: color-mix(in srgb, var(--game) 40%, transparent); }
-.daily-tile.done .status { color: var(--game); }
+.daily-tile.done .status { color: var(--game-text); }
 .daily-tile.soon { opacity: .45; pointer-events: none; }
-.daily-tile .check { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; color: var(--game); }
+.daily-tile .check { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; color: var(--game-text); }
 
 .streak { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
 .streak svg { width: 18px; height: 18px; color: #ff8a3d; }
@@ -240,12 +246,12 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .hub-head h1 { font-size: clamp(30px, 4.6vw, 46px); }
 .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 16px; }
 .rule { padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; font-size: 14px; }
-.rule b { color: var(--game); font-family: var(--font-display); font-size: 22px; line-height: 1; }
+.rule b { color: var(--game-text); font-family: var(--font-display); font-size: 22px; line-height: 1; }
 
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
 .mode { padding: 18px; display: flex; flex-direction: column; gap: 8px; position: relative; transition: transform .2s var(--ease), border-color .2s; }
 .mode:not(.locked):hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--game) 45%, transparent); }
-.mode .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--game) 16%, transparent); color: var(--game); }
+.mode .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--game) 16%, transparent); color: var(--game-text); }
 .mode .ic svg { width: 22px; height: 22px; }
 .mode h3 { font-size: 20px; }
 .mode p { margin: 0; font-size: 13.5px; color: var(--text-2); }
@@ -405,7 +411,7 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .invite { display: flex; gap: 8px; }
 .invite .input { font-family: var(--font-mono); font-size: 13px; }
 .countdown { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: color-mix(in srgb, var(--bg) 80%, transparent); backdrop-filter: blur(10px); }
-.countdown b { font-family: var(--font-display); font-size: 140px; line-height: 1; animation: pop .9s var(--spring) infinite; color: var(--game); }
+.countdown b { font-family: var(--font-display); font-size: 140px; line-height: 1; animation: pop .9s var(--spring) infinite; color: var(--game-text); }
 .opp { padding: 16px; }
 .opp .bar { height: 8px; }
 .ghost { display: grid; gap: 2px; margin-top: 12px; }
@@ -576,3 +582,35 @@ html.in-game, html.in-game body { overscroll-behavior-y: none; }
   .lesson-tabs button { flex: 1; justify-content: center; padding: 0 6px; font-size: 12.5px; gap: 4px; }
   .lesson-tabs .tab-n { display: none; }
 }
+
+/* ------------------------------------------------------------ mobile polish (UI review) */
+/* Board cells: no browser focus outline (it was clipped into an orange corner); keyboard
+   users get an inset ring instead. */
+.sdk-cell:focus, .ms-cell:focus, .crw-cell:focus { outline: none; }
+.sdk-cell:focus-visible, .ms-cell:focus-visible { box-shadow: inset 0 0 0 2px var(--game); }
+
+/* Instructions that depend on the input device. */
+.touch-only { display: none; }
+@media (hover: none) and (pointer: coarse) { .touch-only { display: initial; } .mouse-only { display: none; } }
+
+/* Phones: the hint coach rises as a bottom sheet over the controls, so the board stays in
+   view and nobody has to scroll to read a hint. */
+@media (max-width: 960px) {
+  .mobile-coach .coach {
+    position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 60;
+    max-height: 46vh; overflow: auto; margin: 0; box-shadow: 0 -10px 40px rgba(0, 0, 0, .35), var(--shadow);
+    background: var(--surface); animation: sheet .28s var(--ease);
+  }
+  @keyframes sheet { from { transform: translateY(24px); opacity: 0; } }
+}
+
+/* Leaderboard filters scroll sideways on phones instead of overflowing. */
+.lb-tabs .seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+.lb-tabs .seg::-webkit-scrollbar { display: none; }
+.lb-tabs .seg button { white-space: nowrap; flex: none; }
+.seg .glyph { width: 18px; height: 18px; }
+
+/* Daily streak card stacks cleanly on phones. */
+.streak-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
+.streak-card .streak { white-space: nowrap; }
+@media (max-width: 560px) { .streak-card .streak { font-size: 19px !important; } }
