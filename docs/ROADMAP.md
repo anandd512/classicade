@@ -47,7 +47,21 @@ Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hi
 - Positions are harvested from the graded banks (`npm run lessons`), and every stored answer is verified by tests.
 - Progress and mastery are saved per account. Explanations are public; demonstrations and drills need sign-in.
 
-### Phase 2c: New games
+### Phase 2c: Kakuro and Nonogram ✅
+- **Kakuro:**
+  - Constructive symmetric layouts.
+  - Digit fills biased toward telling sums.
+  - Uniqueness reached by a guided repair (tabu search toward sums with the fewest combinations).
+  - A 9-technique grader, from Unique Sums to What-If.
+  - A combination helper in play.
+- **Nonogram:**
+  - Procedural, often mirror-symmetric pictures.
+  - An exact line solver plus human-style overlap reasoning.
+  - A 5-technique grader.
+  - Drag-to-paint, line locking, clue dimming and a picture reveal.
+- **Both games:** five levels, Daily, calendar archive, Duel ghosts and Practice courses (Kakuro 9 lessons, Nonogram 5).
+
+### Phase 2d: More
 - **Cloud sync of Classic progress** (dailies already sync) and move-log replay for stronger anti-cheat.
 - **Practice:** a course per game ordered by technique tier. Each lesson has:
   - an explanation;

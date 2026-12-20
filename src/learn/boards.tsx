@@ -5,6 +5,9 @@ import type { Highlights } from './lessons';
 import '../games/sudoku/sudoku.css';
 import '../games/crowns/crowns.css';
 import '../games/minesweeper/mines.css';
+import '../games/kakuro/kakuro.css';
+import '../games/nonogram/nonogram.css';
+import { cluesOf, runsOf } from '../engine/nonogram/nonogram';
 
 const hlClass = (hl: Highlights) => {
   const area = new Set(hl.area ?? []), ev = new Set(hl.evidence ?? []), focus = new Set(hl.focus ?? []);
@@ -148,3 +151,111 @@ export function MinesLessonBoard(props: {
   );
 }
 const rcLabel = (w: number, i: number) => `R${Math.floor(i / w) + 1}C${(i % w) + 1}`;
+
+// ---------------------------------------------------------------- kakuro
+export function KakuroLessonBoard(props: {
+  w: number; h: number; grid: string; across: Record<number, number>; down: Record<number, number>;
+  values: number[]; cand: number[]; showCands: boolean; hl: Highlights;
+  targets?: Set<string>; struck?: Set<string>; wrong?: Set<string>;
+  placed?: { cell: number; digit: number; tone: 'good' | 'bad' | 'plain' } | null;
+  selected?: number | null; onCell?: (c: number) => void; onCand?: (c: number, d: number) => void;
+}) {
+  const { w, h, grid } = props;
+  const hc = hlClass(props.hl);
+  return (
+    <Coords rows={h} cols={w} pad={2.5} gap={1}>
+      <div className="kk-board lesson" style={{ ['--w' as any]: w, ['--h' as any]: h }} role="grid" aria-label="Kakuro position">
+        {Array.from(grid, (ch, i) => {
+          if (ch === '#') {
+            const a = props.across[i], d = props.down[i];
+            return (
+              <div key={i} className={'kk-cell block' + (a || d ? ' clue' : '')}>
+                {a ? <span className="kk-clue a">{a}</span> : null}
+                {d ? <span className="kk-clue d">{d}</span> : null}
+              </div>
+            );
+          }
+          const v = props.values[i];
+          const placed = props.placed?.cell === i ? props.placed : null;
+          let cls = 'kk-cell white sdk-cell' + hc(i);
+          if (props.selected === i) cls += ' sel';
+          if (placed) cls += ` placed ${placed.tone}`;
+          return (
+            <div key={i} className={cls} role="gridcell" onClick={() => props.onCell?.(i)} aria-label={`R${Math.floor(i / w) + 1}C${(i % w) + 1}`}>
+              {v ? <span className="v">{v}</span> : placed ? <span className="v">{placed.digit}</span> : props.showCands && props.cand[i] ? (
+                <span className="notes">
+                  {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => {
+                    const has = props.cand[i] & (1 << d);
+                    const k = `${i}:${d}`;
+                    const cl = !has ? '' : props.wrong?.has(k) ? 'wrong' : props.struck?.has(k) ? 'struck' : props.targets?.has(k) ? 'target' : '';
+                    return (
+                      <i key={d} className={cl} onClick={has && props.onCand ? e => { e.stopPropagation(); props.onCand!(i, d); } : undefined}
+                        role={has && props.onCand ? 'button' : undefined} aria-label={has ? `candidate ${d}` : undefined}>{has ? d : ''}</i>
+                    );
+                  })}
+                </span>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+    </Coords>
+  );
+}
+
+// ---------------------------------------------------------------- nonogram
+export function NonogramLessonBoard(props: {
+  w: number; h: number; solution: string; cells: number[]; hl: Highlights;
+  fillTargets?: Set<number>; crossTargets?: Set<number>; wrong?: Set<number>; onCell?: (i: number) => void;
+}) {
+  const { w, h, cells } = props;
+  const clues = cluesOf({ w, h, solution: props.solution });
+  const ref = useRef<HTMLDivElement>(null);
+  const [avail, setAvail] = useState(500);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setAvail(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const maxRow = Math.max(...clues.rows.map(r => Math.max(1, r.length)));
+  const cell = Math.max(13, Math.min(32, Math.floor((avail - 8) / (w + maxRow * 0.62))));
+  const hc = hlClass(props.hl);
+  const area = new Set(props.hl.area ?? []);
+  const lineHit = (cellsOfLine: number[]) => cellsOfLine.some(c => area.has(c)) && cellsOfLine.every(c => area.has(c));
+  return (
+    <div ref={ref} className="ng-wrap">
+      <div className="ng" style={{ ['--cell' as any]: `${cell}px`, ['--clue' as any]: `${Math.max(9.5, Math.min(14, cell * 0.5))}px`, ['--w' as any]: w, ['--h' as any]: h }}>
+        <div className="ng-corner" />
+        <div className="ng-cols" aria-hidden>
+          {clues.cols.map((cl, c) => {
+            const line = Array.from({ length: h }, (_, r) => r * w + c);
+            const done = cl.length && runsOf(line.map(i => cells[i] === 1)).join() === cl.join();
+            return <div key={c} className={'ng-col' + (done ? ' done' : '') + (lineHit(line) ? ' on' : '')}>{(cl.length ? cl : [0]).map((n, k) => <span key={k}>{n}</span>)}</div>;
+          })}
+        </div>
+        <div className="ng-rows" aria-hidden>
+          {clues.rows.map((cl, r) => {
+            const line = Array.from({ length: w }, (_, c) => r * w + c);
+            const done = cl.length && runsOf(line.map(i => cells[i] === 1)).join() === cl.join();
+            return <div key={r} className={'ng-row' + (done ? ' done' : '') + (lineHit(line) ? ' on' : '')}>{(cl.length ? cl : [0]).map((n, k) => <span key={k}>{n}</span>)}</div>;
+          })}
+        </div>
+        <div className="ng-board lesson" role="grid" aria-label="Nonogram position">
+          {cells.map((m, i) => {
+            const r = Math.floor(i / w), c = i % w;
+            let cls = 'ng-cell' + hc(i);
+            if (m === 1) cls += ' fill'; else if (m === 2) cls += ' cross';
+            if (props.fillTargets?.has(i)) cls += ' tgt-fill';
+            if (props.crossTargets?.has(i)) cls += ' tgt-cross';
+            if (props.wrong?.has(i)) cls += ' wrong';
+            if (c % 5 === 4 && c < w - 1) cls += ' br5';
+            if (r % 5 === 4 && r < h - 1) cls += ' bb5';
+            return <div key={i} className={cls} role="gridcell" onClick={() => props.onCell?.(i)} aria-label={`Row ${r + 1} column ${c + 1}`} />;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

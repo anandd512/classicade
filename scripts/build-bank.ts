@@ -13,6 +13,8 @@ import type { Grade, Level } from '../src/engine/types';
 import { generatePuzzle } from '../src/engine/sudoku/sudoku';
 import { generateCrowns, encodeRegions } from '../src/engine/crowns/crowns';
 import { generateMines } from '../src/engine/minesweeper/minesweeper';
+import { generateKakuro } from '../src/engine/kakuro/kakuro';
+import { generateNonogram } from '../src/engine/nonogram/nonogram';
 
 const args = process.argv.slice(2);
 const only = args.filter(a => !a.startsWith('--') && !/^\d+$/.test(a));
@@ -21,7 +23,7 @@ const PER_LEVEL = countArg >= 0 ? +args[countArg + 1] : 0;
 
 type Gen = (seed: string, level: Level) => { puzzle: unknown; grade: Grade } | null;
 
-const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number }> = {
+const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; levelCounts?: Partial<Record<Level, number>> }> = {
   sudoku: {
     perLevel: 150, oversample: 2,
     gen: (seed, level) => {
@@ -34,6 +36,21 @@ const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number }> 
     gen: (seed, level) => {
       const r = generateCrowns(makeRng(seed), level);
       return r && { puzzle: { n: r.puzzle.n, regions: encodeRegions(r.puzzle.regions), solution: r.puzzle.solution }, grade: r.grade };
+    },
+  },
+  kakuro: {
+    // Dailies use levels 1-3, so those get the deepest pools.
+    perLevel: 150, oversample: 1.5, levelCounts: { 4: 80, 5: 80 },
+    gen: (seed, level) => {
+      const r = generateKakuro(makeRng(seed), level);
+      return r && { puzzle: r.puzzle, grade: r.grade };
+    },
+  },
+  nonogram: {
+    perLevel: 150, oversample: 2, levelCounts: { 4: 100, 5: 100 },
+    gen: (seed, level) => {
+      const r = generateNonogram(makeRng(seed), level);
+      return r && { puzzle: r.puzzle, grade: r.grade };
     },
   },
   minesweeper: {
@@ -57,13 +74,13 @@ function curate<T extends { grade: Grade }>(cands: T[], want: number): T[] {
 mkdirSync('public/bank', { recursive: true });
 for (const [game, cfg] of Object.entries(GAMES)) {
   if (only.length && !only.includes(game)) continue;
-  const perLevel = PER_LEVEL || cfg.perLevel;
   const bank: unknown[] = [];
   for (const level of [1, 2, 3, 4, 5] as Level[]) {
+    const perLevel = PER_LEVEL || cfg.levelCounts?.[level] || cfg.perLevel;
     const t = Date.now();
     const cands: { seed: string; puzzle: unknown; grade: Grade }[] = [];
     let tries = 0;
-    while (cands.length < perLevel * cfg.oversample && tries < perLevel * 400) {
+    while (cands.length < Math.ceil(perLevel * cfg.oversample) && tries < perLevel * 4000) {
       const seed = `${game}-${level}-${tries++}`;
       const r = cfg.gen(seed, level);
       if (r) cands.push({ seed, ...r });

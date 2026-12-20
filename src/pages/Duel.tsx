@@ -13,6 +13,10 @@ import { GAMES, gameById } from '../lib/registry';
 import SudokuGame from '../games/sudoku/SudokuGame';
 import CrownsGame from '../games/crowns/CrownsGame';
 import MinesGame from '../games/minesweeper/MinesGame';
+import KakuroGame from '../games/kakuro/KakuroGame';
+import NonogramGame from '../games/nonogram/NonogramGame';
+
+const BOARDS = { sudoku: SudokuGame, crowns: CrownsGame, minesweeper: MinesGame, kakuro: KakuroGame, nonogram: NonogramGame } as const;
 
 // ---------------------------------------------------------------- socket + identity
 let socket: Socket | null = null;
@@ -293,7 +297,7 @@ function DuelRoom({ code }: { code: string }) {
     </div>
   );
 
-  const Game = room.game === 'sudoku' ? SudokuGame : room.game === 'crowns' ? CrownsGame : MinesGame;
+  const Game = BOARDS[room.game] as React.ComponentType<{ entry: BankEntry<any>; mode: 'duel' }>;
   return (
     <div style={{ ['--game' as any]: meta.color }}>
       {room.state === 'countdown' && <div className="countdown"><div style={{ textAlign: 'center' }}><b key={left}>{left > 0 ? left : 'Go!'}</b><p className="muted">{me.name} vs {opp?.name}</p></div></div>}

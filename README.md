@@ -2,7 +2,7 @@
 
 Classic logic puzzles, from Beginner to World-Class, with a coach that teaches the technique instead of handing over the answer.
 
-Sudoku, Crowns and Minesweeper are playable in Classic mode (five graded levels), the Daily (one global set, resetting at midnight India time, with leaderboards), the Daily calendar (replay any past day as practice) and Duels (race a friend by link, watching their progress live). **Practice** has a course per game: 31 lessons, each with an explanation, a step-by-step demonstration on a real position, and drills. Playing needs a free account: an email code or Microsoft. Browsing doesn't.
+Sudoku, Crowns, Minesweeper, Kakuro and Nonogram are playable in Classic mode (five graded levels), the Daily (one global set, resetting at midnight India time, with leaderboards), the Daily calendar (replay any past day as practice) and Duels (race a friend by link, watching their progress live). **Practice** has a course per game: 45 lessons, each with an explanation, a step-by-step demonstration on a real position, and drills. Playing needs a free account: an email code or Microsoft. Browsing doesn't.
 
 ## Run locally
 

@@ -8,6 +8,8 @@ import type { Mode } from '../lib/store';
 import SudokuGame from '../games/sudoku/SudokuGame';
 import CrownsGame from '../games/crowns/CrownsGame';
 import MinesGame from '../games/minesweeper/MinesGame';
+import KakuroGame from '../games/kakuro/KakuroGame';
+import NonogramGame from '../games/nonogram/NonogramGame';
 import { RequireSignIn } from '../components/SignIn';
 
 /** Every game needs an account. */
@@ -44,5 +46,7 @@ function Play() {
   if (game === 'sudoku') return <SudokuGame key={k} {...props} />;
   if (game === 'crowns') return <CrownsGame key={k} {...props} />;
   if (game === 'minesweeper') return <MinesGame key={k} {...props} />;
+  if (game === 'kakuro') return <KakuroGame key={k} {...props} />;
+  if (game === 'nonogram') return <NonogramGame key={k} {...props} />;
   return null;
 }

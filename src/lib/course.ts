@@ -6,7 +6,7 @@
  */
 import type { Level } from '../engine/types';
 
-export type CourseGame = 'sudoku' | 'crowns' | 'minesweeper';
+export type CourseGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram';
 
 export interface Lesson {
   technique: string;
@@ -19,8 +19,9 @@ export interface Lesson {
   why: string;
   /** How a strong player spots it in a real game. */
   spot: string[];
-  /** Drill task: 'place' a value/crown, 'eliminate' candidates/cells, 'deduce' (Minesweeper: reveal and/or flag). */
-  task: 'place' | 'eliminate' | 'deduce';
+  /** Drill task: 'place' a value/crown, 'eliminate' candidates/cells, 'deduce' (Minesweeper: reveal
+   * and/or flag), 'paint' (Nonogram: fill and cross the cells a deduction proves). */
+  task: 'place' | 'eliminate' | 'deduce' | 'paint';
 }
 
 export interface Module { title: string; blurb: string; lessons: Lesson[] }
@@ -334,6 +335,152 @@ export const COURSES: Course[] = [
             concept: ['The counter tells you exactly how many mines remain. Arrangements of the last edge that use the wrong number of mines are impossible, and if the edge needs every remaining mine, every cell away from it is safe.'],
             why: 'The total is a rule too: the real board uses exactly that many mines.',
             spot: ['In the last few moves, compare the mines left with what each possible arrangement needs.'],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    game: 'kakuro',
+    intro: 'Kakuro is Sudoku\'s arithmetic cousin. These nine ideas take you from a first 5×5 to the hardest grids we publish.',
+    modules: [
+      {
+        title: 'Foundations',
+        blurb: 'Every run is a sum with no repeated digits. Three ideas place most digits in easy grids.',
+        lessons: [
+          {
+            technique: 'Unique Sum', title: 'Unique Sums', level: 1, task: 'eliminate',
+            summary: 'Some sums can only be made one way.',
+            concept: ['Certain totals have exactly one set of digits. 3 in two cells is always {1,2}; 4 in two is {1,3}; 16 in two is {7,9}; 17 in two is {8,9}; 6 in three is {1,2,3}; 24 in three is {7,8,9}.', 'When you see one, every cell in that run can only hold those digits.'],
+            why: 'A run must add up to its clue with distinct digits. If only one set of digits does that, those are the digits.',
+            spot: ['Learn the extremes: the smallest and largest totals for each length are always unique.', 'Start every puzzle by marking these runs.'],
+          },
+          {
+            technique: 'Crossing Runs', title: 'Crossing Runs', level: 1, task: 'place',
+            summary: 'A cell must suit both its across run and its down run.',
+            concept: ['Every white cell sits in an across run and a down run. Its digit has to be possible in both. Intersect the two lists, and often only one digit survives.'],
+            why: 'The cell has one digit, and it counts toward both sums at once.',
+            spot: ['Look where a unique-sum run crosses another tight run.', '{1,2} crossing {1,3} can only meet at 1.'],
+          },
+          {
+            technique: 'Last Cell', title: 'Last Cell', level: 1, task: 'place',
+            summary: 'One empty cell left in a run: subtract.',
+            concept: ['When every cell but one in a run is filled, the last digit is the clue minus the digits already there.'],
+            why: 'The run must add up to its clue exactly.',
+            spot: ['Each time you place a digit, check the runs it completes.'],
+          },
+        ],
+      },
+      {
+        title: 'Intermediate',
+        blurb: 'Most runs can be made several ways. Narrowing down which ways still fit is the heart of Kakuro.',
+        lessons: [
+          {
+            technique: 'Combination Check', title: 'Combination Check', level: 2, task: 'eliminate',
+            summary: 'Rule out digits that fit none of the remaining ways to make a sum.',
+            concept: ['List the digit sets that make a run\'s sum. Cross out any set that clashes with digits already placed, or needs a digit no cell can take. Digits that appear in none of the surviving sets can go from every cell in the run.'],
+            why: 'The run\'s digits must be one of the sets that make its sum; if a digit is in none of the possible sets, it can\'t be there.',
+            spot: ['Use the combination helper beside the board while you learn the common sets.', 'Long runs with mid-range sums are where this pays off.'],
+          },
+          {
+            technique: 'Required Digit', title: 'Required Digit', level: 2, task: 'place',
+            summary: 'A digit every way needs, with only one home.',
+            concept: ['Sometimes every remaining set for a run contains the same digit, say 9. The run must use it, and if only one cell can still take a 9, it goes there.'],
+            why: 'Whichever set the run uses, the 9 is in it, and there is only one place for it.',
+            spot: ['High sums need 9s and low sums need 1s: look for the single cell that can hold them.'],
+          },
+        ],
+      },
+      {
+        title: 'Advanced',
+        blurb: 'Expert grids need you to reason about whole runs at once.',
+        lessons: [
+          {
+            technique: 'Run Pair', title: 'Run Pair', level: 3, task: 'eliminate',
+            summary: 'Two cells, the same two candidates.',
+            concept: ['If two cells in a run can only be {4,6}, they take the 4 and the 6 between them. No other cell in that run can use either digit.'],
+            why: 'A run can\'t repeat a digit, and both digits are already spoken for.',
+            spot: ['Look for matching two-candidate cells inside longer runs.'],
+          },
+          {
+            technique: 'Small Run Check', title: 'Small Run Check', level: 3, task: 'eliminate',
+            summary: 'Try every filling of a short run.',
+            concept: ['With two or three open cells left, you can try every arrangement by eye. Any digit that never works in a particular cell can be removed from it.'],
+            why: 'One of the arrangements is the answer; a digit that fails in all of them is impossible.',
+            spot: ['Short runs crossing a solved region are ideal: their candidates are already narrow.'],
+          },
+          {
+            technique: 'Full Run Check', title: 'Full Run Check', level: 4, task: 'eliminate',
+            summary: 'The same idea on long runs.',
+            concept: ['For a run with four or more open cells, list every way to fill it from its candidates and its sum. Digits that never appear in a cell, in any arrangement, go.'],
+            why: 'Exhaustive, so always sound: anything true in every arrangement is true.',
+            spot: ['Combine with bounds: the smallest and largest possible digits in the other cells limit each cell.'],
+          },
+          {
+            technique: 'What-If', title: 'What-If', level: 5, task: 'eliminate',
+            summary: 'Assume a digit and follow it to a contradiction.',
+            concept: ['Pick a cell with two or three candidates and suppose one of them. Follow the forced moves. If some run can no longer add up, or a cell runs out of digits, the supposition was false.'],
+            why: 'A correct digit can never lead to a contradiction.',
+            spot: ['Choose cells where both runs are tight: contradictions come quickly.'],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    game: 'nonogram',
+    intro: 'Paint by logic. Five techniques, all line by line, take you from a 5×5 sketch to a 20×20 picture.',
+    modules: [
+      {
+        title: 'Foundations',
+        blurb: 'Read each clue as runs of filled cells, in order, with gaps between. Two ideas start every puzzle.',
+        lessons: [
+          {
+            technique: 'Big Overlap', title: 'Big Overlap', level: 1, task: 'paint',
+            summary: 'Slide the runs left, then right: the overlap is filled.',
+            concept: ['Take a line and its clue. Pack every run as far left as it can go, then as far right. Any cell covered by the same run in both positions must be filled.', 'A clue of 7 in a line of 10 always fills the middle 4.'],
+            why: 'Wherever the run sits, it covers those cells.',
+            spot: ['Start with the lines whose clues (plus gaps) nearly fill them.', 'Big single numbers first.'],
+          },
+          {
+            technique: 'Finished Line', title: 'Finished Line', level: 1, task: 'paint',
+            summary: 'All runs found: the rest of the line is empty.',
+            concept: ['Once a line\'s filled cells match its clue exactly, every other cell in it is empty. Cross them out.'],
+            why: 'The clue lists every filled cell in the line.',
+            spot: ['After each fill, check whether the row or column is now complete.', 'A clue of 0 means the whole line is empty.'],
+          },
+        ],
+      },
+      {
+        title: 'Intermediate',
+        blurb: 'As cells get marked, the same overlap idea gets sharper.',
+        lessons: [
+          {
+            technique: 'Edge Reach', title: 'Edge Reach', level: 2, task: 'paint',
+            summary: 'Use the marks already there to see how far each run can reach.',
+            concept: ['Known filled and crossed cells limit where each run can go. Slide each run as far left and right as the marks allow: overlaps are filled, and cells no run can reach are empty.', 'A filled cell near an edge often forces the first run to cover it, so cells beyond its length are empty.'],
+            why: 'Each run must sit somewhere consistent with the marks; anything true at both extremes is true everywhere.',
+            spot: ['Lines touching a newly finished line usually gain a mark at their edge; reach in from there.'],
+          },
+        ],
+      },
+      {
+        title: 'Advanced',
+        blurb: 'Expert and world-class pictures need the full logic of a line, and sometimes a careful what-if.',
+        lessons: [
+          {
+            technique: 'Line Logic', title: 'Line Logic', level: 4, task: 'paint',
+            summary: 'Every way the runs can fit the line.',
+            concept: ['Consider every arrangement of the clue\'s runs that fits the cells already known. Cells that are filled in all of them are filled; cells empty in all of them are empty.', 'This catches what overlaps miss: which run a filled cell belongs to, and gaps too small for any run.'],
+            why: 'One of the arrangements is the real line, so anything common to all of them is certain.',
+            spot: ['Use it on lines with several runs and scattered marks.', 'Gaps shorter than the smallest remaining run must be empty.'],
+          },
+          {
+            technique: 'What-If', title: 'What-If', level: 5, task: 'paint',
+            summary: 'Assume a cell and follow the lines to a contradiction.',
+            concept: ['Suppose a cell is filled (or empty) and follow the forced lines. If some row or column can no longer fit its clue, the opposite must be true.'],
+            why: 'A correct mark never leads to a contradiction.',
+            spot: ['Pick cells where a row and a column are both nearly decided.'],
           },
         ],
       },

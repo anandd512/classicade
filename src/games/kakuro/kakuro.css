@@ -1,0 +1,27 @@
+/* Kakuro board: white cells reuse the Sudoku cell styles (theme tokens, notes, highlights). */
+:root, :root[data-theme='dark'] { --kk-block: #0f1329; --kk-clue: #d5dbf5; --kk-diag: rgba(255, 255, 255, .28); --kk-line: rgba(255, 255, 255, .12); }
+:root[data-theme='light'] { --kk-block: #2a3158; --kk-clue: #ffffff; --kk-diag: rgba(255, 255, 255, .4); --kk-line: rgba(26, 29, 46, .22); }
+
+.kk-board {
+  --size: min(92vw, 560px, calc(100dvh - 330px));
+  --cell: calc(var(--size) / var(--w));
+  width: max(290px, var(--size)); aspect-ratio: var(--w) / var(--h); display: grid; gap: 1px;
+  grid-template-columns: repeat(var(--w), minmax(0, 1fr)); grid-template-rows: repeat(var(--h), minmax(0, 1fr));
+  background: var(--kk-line); border: 2.5px solid var(--sdk-thick); border-radius: 14px; overflow: hidden;
+  box-shadow: var(--shadow); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+@media (min-width: 961px) { .kk-board { --size: min(560px, calc(100dvh - 170px)); } }
+.kk-cell { position: relative; min-width: 0; min-height: 0; }
+.kk-cell.white { border: 0 !important; background: var(--sdk-bg); font-size: calc(var(--cell) * .55); }
+.kk-cell.white .notes i { font-size: calc(var(--cell) * .22); }
+.kk-cell.block { background: var(--kk-block); }
+.kk-cell.block.clue {
+  background: linear-gradient(to top right, var(--kk-block) calc(50% - .75px), var(--kk-diag) 50%, var(--kk-block) calc(50% + .75px));
+}
+.kk-clue { position: absolute; font-size: calc(var(--cell) * .3); font-weight: 700; color: var(--kk-clue); line-height: 1; font-variant-numeric: tabular-nums; }
+.kk-clue.a { top: 9%; right: 10%; }
+.kk-clue.d { bottom: 9%; left: 10%; }
+.kk-clue.bad { color: #ff8b99; }
+.kk-combos + .kk-combos { margin-top: 10px; }
+.kk-combos .chip { font-family: var(--font-mono); letter-spacing: .08em; }
+.kk-combos .chip.dim { opacity: .35; text-decoration: line-through; }

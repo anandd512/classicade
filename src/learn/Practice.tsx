@@ -2,13 +2,30 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/icons';
 import { decodeRegions } from '../engine/crowns/crowns';
 import type { CourseGame, Lesson } from '../lib/course';
-import { CrownsLessonBoard, MinesLessonBoard, SudokuLessonBoard } from './boards';
-import { frameDuration, framesFor, isCrownsLastCell, isSudokuSingle, minesNumbers, type CrownsPos, type Frame, type MinesPos, type Position, type SudokuPos } from './lessons';
+import { CrownsLessonBoard, KakuroLessonBoard, MinesLessonBoard, NonogramLessonBoard, SudokuLessonBoard } from './boards';
+import { frameDuration, framesFor, isCrownsLastCell, isKakuroPlacement, isSudokuSingle, kakuroValues, minesNumbers, type CrownsPos, type Frame, type KakuroPos, type MinesPos, type NonogramPos, type Position, type SudokuPos } from './lessons';
 
 const digits = (s: string) => Array.from(s, Number);
 
 /** Renders any lesson position, optionally showing a demonstration frame's state. */
 function PositionView({ game, lesson, pos, frame }: { game: CourseGame; lesson: Lesson; pos: Position; frame: Frame }) {
+  if (game === 'kakuro') {
+    const p = pos as KakuroPos;
+    const elims = new Set((p.step.elims ?? []).map(([c, d]) => `${c}:${d}`));
+    return (
+      <KakuroLessonBoard w={p.w} h={p.h} grid={p.grid} across={p.across} down={p.down} values={kakuroValues(p)} cand={p.cand}
+        showCands={lesson.task === 'eliminate'} hl={frame.hl} targets={frame.targets ? elims : undefined} struck={frame.applied ? elims : undefined}
+        placed={frame.applied && p.step.place ? { cell: p.step.place[0], digit: p.step.place[1], tone: 'good' } : null} />
+    );
+  }
+  if (game === 'nonogram') {
+    const p = pos as NonogramPos;
+    const cells = digits(p.cells);
+    if (frame.applied) for (const [c, v] of p.step.set) cells[c] = v;
+    const fills = new Set(p.step.set.filter(x => x[1] === 1).map(x => x[0])), crosses = new Set(p.step.set.filter(x => x[1] === 2).map(x => x[0]));
+    return <NonogramLessonBoard w={p.w} h={p.h} solution={p.solution} cells={cells} hl={frame.hl}
+      fillTargets={frame.targets ? fills : undefined} crossTargets={frame.targets ? crosses : undefined} />;
+  }
   if (game === 'sudoku') {
     const p = pos as SudokuPos;
     const elims = new Set((p.step.elims ?? []).map(([c, d]) => `${c}:${d}`));
@@ -103,6 +120,9 @@ const PROMPTS: Record<string, (t: string) => string> = {
   'sudoku:eliminate': t => `Apply the ${t}: tap every candidate it removes.`,
   'crowns:place': t => `Place the crown that the ${t} forces.`,
   'crowns:eliminate': t => `Tap every cell the ${t} rules out.`,
+  'kakuro:place': t => `Find the digit the ${t} gives: tap the cell, then its digit.`,
+  'kakuro:eliminate': t => `Apply the ${t}: tap every candidate it removes.`,
+  'nonogram:paint': t => `Apply the ${t}: fill and cross out exactly the cells it decides.`,
   'minesweeper:deduce': () => 'Open the safe cells (tap) and flag the mines (long-press, right-click or Flag mode) that this deduction proves.',
 };
 
@@ -131,7 +151,65 @@ export function Drill({ game, lesson, pos, onResult }: { game: CourseGame; lesso
 
   // ---------------------------------------------------------------- per game
   let board: React.ReactNode, extra: React.ReactNode = null;
-  if (game === 'sudoku') {
+  if (game === 'kakuro') {
+    const p = pos as KakuroPos;
+    const vals = kakuroValues(p);
+    const elims = new Set((p.step.elims ?? []).map(([c, d]) => `${c}:${d}`));
+    const rcName = (c: number) => `R${Math.floor(c / p.w) + 1}C${(c % p.w) + 1}`;
+    const pick = (d: number) => {
+      if (!live || sel === null) return;
+      if (isKakuroPlacement(p, sel, d)) { setPlaced({ cell: sel, digit: d, tone: 'good' }); finish(true, false); }
+      else {
+        setPlaced({ cell: sel, digit: d, tone: 'bad' }); setTimeout(() => setPlaced(null), 900);
+        miss(+p.solution[sel] === d ? `${d} is right there, but the ${lesson.title} doesn't prove it yet. Look in the highlighted runs.` : `Not ${d} in ${rcName(sel)}.`);
+      }
+    };
+    board = status === 'shown' && p.step.place
+      ? <KakuroLessonBoard {...p} values={vals} cand={p.cand} showCands={false} hl={{ focus: [p.step.place[0]] }} placed={{ cell: p.step.place[0], digit: p.step.place[1], tone: 'good' }} />
+      : (
+        <KakuroLessonBoard {...p} values={vals} cand={p.cand} showCands={lesson.task === 'eliminate'} hl={{ area: p.step.area }}
+          struck={status === 'shown' ? elims : done} wrong={wrong} selected={sel} placed={placed}
+          onCell={c => { if (live && p.grid[c] === '.' && !vals[c]) setSel(c); }}
+          onCand={lesson.task === 'eliminate' && live ? (c, d) => {
+            const k = `${c}:${d}`;
+            if (done.has(k)) return;
+            if (!elims.has(k)) return miss(`The ${lesson.title} doesn't rule out ${d} in ${rcName(c)}.`, k);
+            const next = new Set(done).add(k);
+            setDone(next); setMsg(next.size < elims.size ? `Good. ${elims.size - next.size} more to go.` : '');
+            if (next.size === elims.size) finish(true, false);
+          } : undefined} />
+      );
+    if (lesson.task === 'place') extra = (
+      <div className="sdk-pad drill-pad">
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => <button key={d} className="key" disabled={!live || sel === null} onClick={() => pick(d)}><b>{d}</b></button>)}
+      </div>
+    );
+  } else if (game === 'nonogram') {
+    const p = pos as NonogramPos;
+    const cells = digits(p.cells);
+    const need = new Map(p.step.set.map(([c, v]) => [c, v]));
+    for (const k of done) { const [c, v] = k.split(':').map(Number); cells[c] = v; }
+    if (status === 'shown') for (const [c, v] of p.step.set) cells[c] = v;
+    board = (
+      <NonogramLessonBoard w={p.w} h={p.h} solution={p.solution} cells={cells} hl={{ area: p.step.area }} wrong={new Set([...wrong].map(Number))}
+        onCell={i => {
+          if (!live || cells[i] !== 0) return;
+          const v = tool === 'dig' ? 1 : 2;
+          const want = need.get(i);
+          if (want === undefined) return miss(p.solution[i] === '1' && v === 1 ? "That cell is filled in the picture, but this deduction doesn't decide it yet." : "This deduction doesn't decide that cell.", String(i));
+          if (want !== v) return miss(want === 1 ? 'That cell must be filled, not crossed.' : 'That cell must be empty: cross it out instead.', String(i));
+          const next = new Set(done).add(`${i}:${v}`);
+          setDone(next); setMsg(next.size < need.size ? `Good. ${need.size - next.size} more to go.` : '');
+          if (next.size === need.size) finish(true, false);
+        }} />
+    );
+    extra = (
+      <div className="seg" role="radiogroup" aria-label="Tap action" style={{ margin: '10px auto 0' }}>
+        <button className={tool === 'dig' ? 'on' : ''} onClick={() => setTool('dig')}><span className="ng-swatch" /> Fill</button>
+        <button className={tool === 'flag' ? 'on' : ''} onClick={() => setTool('flag')}><Icon.X /> Cross</button>
+      </div>
+    );
+  } else if (game === 'sudoku') {
     const p = pos as SudokuPos;
     const elims = new Set((p.step.elims ?? []).map(([c, d]) => `${c}:${d}`));
     const pick = (d: number) => {

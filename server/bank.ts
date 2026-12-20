@@ -4,7 +4,7 @@ import type { BankEntry, Level } from '../src/engine/types';
 import type { PlayableGame } from '../src/engine/validate';
 import { pickDaily } from '../src/lib/daily';
 
-export const PLAYABLE: PlayableGame[] = ['sudoku', 'crowns', 'minesweeper'];
+export const PLAYABLE: PlayableGame[] = ['sudoku', 'crowns', 'minesweeper', 'kakuro', 'nonogram'];
 export const isPlayable = (g: unknown): g is PlayableGame => typeof g === 'string' && (PLAYABLE as string[]).includes(g);
 
 const cache = new Map<string, BankEntry<unknown>[]>();

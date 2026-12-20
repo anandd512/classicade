@@ -1,0 +1,32 @@
+:root, :root[data-theme='dark'] { --ng-fill: #dfe4fb; --ng-line: rgba(255, 255, 255, .09); --ng-line5: rgba(255, 255, 255, .34); --ng-cross: #7d86ad; --ng-hair: #232a4d; }
+:root[data-theme='light'] { --ng-fill: #1f2440; --ng-line: rgba(26, 29, 46, .13); --ng-line5: rgba(26, 29, 46, .55); --ng-cross: #9aa0b8; --ng-hair: #eef0f8; }
+
+.ng-wrap { width: 100%; min-width: 0; display: flex; justify-content: center; }
+.ng { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ng-corner { min-width: 0; }
+.ng-cols { display: grid; grid-template-columns: repeat(var(--w), var(--cell)); align-items: end; padding: 0 2px 4px; }
+.ng-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; font-size: var(--clue); font-weight: 700; color: var(--text); line-height: 1.15; padding-bottom: 2px; border-radius: 6px 6px 0 0; }
+.ng-rows { display: grid; grid-template-rows: repeat(var(--h), var(--cell)); padding: 2px 4px 2px 0; }
+.ng-row { display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--clue) * .45); font-size: var(--clue); font-weight: 700; color: var(--text); padding-right: 4px; border-radius: 6px 0 0 6px; }
+.ng-col.on, .ng-row.on { background: color-mix(in srgb, var(--game) 18%, transparent); }
+.ng-col.done, .ng-row.done { color: var(--text-3); font-weight: 600; }
+.ng-board {
+  display: grid; grid-template-columns: repeat(var(--w), var(--cell)); grid-template-rows: repeat(var(--h), var(--cell));
+  background: var(--sdk-bg); border: 2px solid var(--sdk-thick); border-radius: 8px; overflow: hidden; touch-action: none; box-shadow: var(--shadow);
+}
+.ng-cell { border-right: 1px solid var(--ng-line); border-bottom: 1px solid var(--ng-line); position: relative; transition: background .08s; cursor: pointer; }
+.ng-cell.br5 { border-right: 2px solid var(--ng-line5); }
+.ng-cell.bb5 { border-bottom: 2px solid var(--ng-line5); }
+.ng-cell.cross-hair { background: var(--ng-hair); }
+.ng-cell.fill { background: var(--ng-fill); }
+.ng-cell.cross::after { content: '✕'; position: absolute; inset: 0; display: grid; place-items: center; color: var(--ng-cross); font-size: calc(var(--cell) * .55); font-weight: 600; }
+.ng-cell.bad.fill { background: #ff5d73; }
+.ng-cell.bad.cross::after { color: #ff5d73; }
+.ng-cell.h-area { box-shadow: inset 0 0 0 999px color-mix(in srgb, #a78bfa 22%, transparent); }
+.ng-cell.h-ev { box-shadow: inset 0 0 0 999px color-mix(in srgb, #a78bfa 40%, transparent); }
+.ng-cell.h-focus { outline: 2px solid var(--sdk-focus); outline-offset: -2px; z-index: 1; }
+/* Solved: the picture lights up in the game's colour. */
+.ng.solved .ng-cell.fill { background: var(--c-nonogram); transition: background .6s var(--ease); }
+.ng.solved .ng-cell.cross::after { opacity: 0; }
+.ng.solved .ng-cell { border-color: transparent; }
+.ng-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--ng-fill); display: inline-block; }

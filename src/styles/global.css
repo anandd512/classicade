@@ -614,3 +614,10 @@ html.in-game, html.in-game body { overscroll-behavior-y: none; }
 .streak-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 12px; }
 .streak-card .streak { white-space: nowrap; }
 @media (max-width: 560px) { .streak-card .streak { font-size: 19px !important; } }
+
+/* Lesson boards for Kakuro and Nonogram */
+.kk-board.lesson { --size: min(86vw, 470px); width: var(--size); }
+.ng-board.lesson { touch-action: manipulation; }
+.ng-cell.tgt-fill { box-shadow: inset 0 0 0 3px #3ddc97; }
+.ng-cell.tgt-cross { box-shadow: inset 0 0 0 3px #ff5d73; }
+.ng-cell.wrong { background: #ff5d73; animation: shake .35s; }

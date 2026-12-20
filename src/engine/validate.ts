@@ -8,8 +8,10 @@
 import { parseGrid } from './sudoku/sudoku';
 import { computeNumbers } from './minesweeper/minesweeper';
 import type { MinesPuzzle } from './minesweeper/minesweeper';
+import type { KakuroPuzzle } from './kakuro/kakuro';
+import type { NonogramPuzzle } from './nonogram/nonogram';
 
-export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper';
+export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram';
 
 export interface SudokuBank { givens: string; solution: string }
 export interface CrownsBank { n: number; regions: string; solution: number[] }
@@ -31,6 +33,16 @@ export function isSolved(game: PlayableGame, puzzle: unknown, state: unknown): b
     if (!isIntArray(s.marks, p.n * p.n)) return false;
     const crowns = s.marks.flatMap((m, i) => (m === 2 ? [i] : []));
     return crowns.length === p.n && p.solution.every((c, r) => s.marks && (s.marks as number[])[r * p.n + c] === 2);
+  }
+  if (game === 'kakuro') {
+    const p = puzzle as KakuroPuzzle;
+    if (!isIntArray(s.values, p.w * p.h)) return false;
+    return Array.from(p.grid).every((ch, i) => ch !== '.' || (s.values as number[])[i] === +p.solution[i]);
+  }
+  if (game === 'nonogram') {
+    const p = puzzle as NonogramPuzzle;
+    if (!isIntArray(s.marks, p.w * p.h)) return false;
+    return Array.from(p.solution).every((ch, i) => ((s.marks as number[])[i] === 1) === (ch === '1'));
   }
   if (game === 'minesweeper') {
     const p = puzzle as MinesPuzzle;
@@ -65,6 +77,28 @@ export function ghostOf(game: PlayableGame, puzzle: unknown, state: unknown): Gh
     // One strip per row: lit once that row holds a crown. Positions are never shared.
     const cells: number[] = Array.from({ length: n }, (_, r) => (marks.slice(r * n, r * n + n).includes(2) ? 1 : 0));
     return { progress: cells.reduce((a, b) => a + b, 0) / n, cols: 1, rows: n, cells };
+  }
+  if (game === 'kakuro') {
+    const p = puzzle as KakuroPuzzle;
+    const vals = s.values ?? [];
+    // Which white cells hold a digit (never which digit); blocks show faintly for shape.
+    const cells = Array.from(p.grid, (ch, i) => (ch !== '.' ? 0.15 : vals[i] ? 1 : 0));
+    const whites = Array.from(p.grid).filter(ch => ch === '.').length || 1;
+    return { progress: Array.from(p.grid).filter((ch, i) => ch === '.' && vals[i]).length / whites, cols: p.w, rows: p.h, cells };
+  }
+  if (game === 'nonogram') {
+    const p = puzzle as NonogramPuzzle;
+    const marks = s.marks ?? [];
+    // Per-row share of that row's filled cells: the row totals are public (the clues), positions are not.
+    const cells: number[] = [];
+    let done = 0, total = 0;
+    for (let r = 0; r < p.h; r++) {
+      const target = p.solution.slice(r * p.w, r * p.w + p.w).split('').filter(ch => ch === '1').length;
+      const filled = marks.slice(r * p.w, r * p.w + p.w).filter(m => m === 1).length;
+      cells.push(target ? Math.min(1, filled / target) : 1);
+      done += Math.min(filled, target); total += target;
+    }
+    return { progress: total ? done / total : 0, cols: 1, rows: p.h, cells };
   }
   const p = puzzle as MinesPuzzle;
   const open = s.open ?? [];

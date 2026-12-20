@@ -14,6 +14,8 @@ import { allLessons } from '../src/lib/course';
 import { applyStep, generatePuzzle, initState, nextStep, parseGrid } from '../src/engine/sudoku/sudoku';
 import { applyCStep, decodeRegions, generateCrowns, geometry, initCState, nextCStep, encodeRegions } from '../src/engine/crowns/crowns';
 import { applyMStep, floodReveal, generateMines, neighborsOf, newMState, nextMStep, type MinesPuzzle } from '../src/engine/minesweeper/minesweeper';
+import { applyKStep, generateKakuro, initKState, nextKStep, type KakuroPuzzle } from '../src/engine/kakuro/kakuro';
+import { applyNStep, cluesOf, generateNonogram, lineCells, nextNStep, type NonogramPuzzle } from '../src/engine/nonogram/nonogram';
 
 const WANT = 6;            // 2 demos + 4 drills
 const HUNT_MS = 90_000;    // per game, for techniques the bank lacks
@@ -129,6 +131,66 @@ function minesweeper() {
   write('minesweeper', store, bank);
 }
 
+// ---------------------------------------------------------------- kakuro
+function kakuro() {
+  const bank = load<KakuroPuzzle>('kakuro');
+  const store = newStore('kakuro');
+  const scan = (id: string, p: KakuroPuzzle) => {
+    const s = initKState(p);
+    for (let i = 0; i < 2000; i++) {
+      const st = nextKStep(p, s);
+      if (!st) break;
+      if (wants(store, st.technique, id)) {
+        add(store, st.technique, id, {
+          puzzleId: id, w: p.w, h: p.h, grid: p.grid, across: p.across, down: p.down, solution: p.solution,
+          values: s.vals.join(','), cand: s.cand.slice(),
+          step: { technique: st.technique, text: st.text, area: st.area, focus: st.focus, place: st.place, elims: st.elims.length ? st.elims : undefined },
+        });
+      }
+      applyKStep(p, s, st);
+    }
+  };
+  for (const e of bank) scan(e.id, e.puzzle);
+  const rng = makeRng('lesson-hunt-kakuro');
+  const t0 = Date.now();
+  for (let k = 0; missing(store).length && Date.now() - t0 < HUNT_MS; k++) {
+    const r = generateKakuro(rng, (4 + (k % 2)) as Level);
+    if (r) scan(`gen-${k}`, r.puzzle);
+  }
+  write('kakuro', store, bank);
+}
+
+// ---------------------------------------------------------------- nonogram
+function nonogram() {
+  const bank = load<NonogramPuzzle>('nonogram');
+  const store = newStore('nonogram');
+  const scan = (id: string, p: NonogramPuzzle) => {
+    const clues = cluesOf(p);
+    const s = { cells: new Array(p.w * p.h).fill(0) };
+    for (let i = 0; i < 4000; i++) {
+      const st = nextNStep(p, s, clues);
+      if (!st) break;
+      if (wants(store, st.technique, id)) {
+        add(store, st.technique, id, {
+          puzzleId: id, w: p.w, h: p.h, solution: p.solution, cells: s.cells.join(''),
+          step: { technique: st.technique, text: st.text, line: st.line, set: st.set, area: st.technique === 'What-If' ? [st.set[0][0]] : lineCells(p, st.line) },
+        });
+      }
+      applyNStep(s, st);
+    }
+  };
+  for (const e of bank) scan(e.id, e.puzzle);
+  const rng = makeRng('lesson-hunt-nonogram');
+  const t0 = Date.now();
+  for (let k = 0; missing(store).length && Date.now() - t0 < HUNT_MS; k++) {
+    const r = generateNonogram(rng, 5 as Level);
+    if (r) scan(`gen-${k}`, r.puzzle);
+  }
+  write('nonogram', store, bank);
+}
+
 if (!only.length || only.includes('sudoku')) sudoku();
 if (!only.length || only.includes('crowns')) crowns();
 if (!only.length || only.includes('minesweeper')) minesweeper();
+if (!only.length || only.includes('kakuro')) kakuro();
+if (!only.length || only.includes('nonogram')) nonogram();

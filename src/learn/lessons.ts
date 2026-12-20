@@ -21,7 +21,17 @@ export interface MinesPos {
   puzzleId: string; w: number; h: number; mines: number[]; open: string; flags: string;
   step: { technique: string; text: string; focus: number[]; area: number[]; safe: number[]; mines: number[] };
 }
-export type Position = SudokuPos | CrownsPos | MinesPos;
+export interface KakuroPos {
+  puzzleId: string; w: number; h: number; grid: string; across: Record<number, number>; down: Record<number, number>;
+  solution: string; values: string; cand: number[];
+  step: { technique: string; text: string; area: number[]; focus: number[]; place?: [number, number]; elims?: [number, number][] };
+}
+export interface NonogramPos {
+  puzzleId: string; w: number; h: number; solution: string; cells: string;
+  step: { technique: string; text: string; line: number; set: [number, number][]; area: number[] };
+}
+export type Position = SudokuPos | CrownsPos | MinesPos | KakuroPos | NonogramPos;
+export const kakuroValues = (p: KakuroPos) => p.values.split(',').map(Number);
 export interface LessonData { positions: Position[]; apply: string[] }
 
 const cache = new Map<string, Promise<Record<string, LessonData>>>();
@@ -59,11 +69,26 @@ export interface Frame {
 
 export function framesFor(game: CourseGame, lesson: Lesson, pos: Position): Frame[] {
   const st = pos.step;
-  const area = st.area, focus = st.focus;
+  // Nonogram steps carry the cells they set rather than a separate focus list.
+  const area = st.area, focus = 'focus' in st ? st.focus : st.set.map(x => x[0]);
   const evidence = 'evidence' in st ? st.evidence : [];
   let conclusion: string;
   let targetCaption: string | null = null;
-  if (game === 'sudoku') {
+  if (game === 'kakuro') {
+    const s = st as KakuroPos['step'];
+    const w = (pos as KakuroPos).w;
+    if (s.place) conclusion = `So ${rc(w, s.place[0])} is ${s.place[1]}.`;
+    else {
+      const elims = s.elims ?? [];
+      targetCaption = `That rules out ${elims.length} candidate${elims.length === 1 ? '' : 's'}, marked in red.`;
+      conclusion = `Remove them: ${list(elims.slice(0, 6).map(([c, d]) => `${d} from ${rc(w, c)}`))}${elims.length > 6 ? ` and ${elims.length - 6} more` : ''}.`;
+    }
+  } else if (game === 'nonogram') {
+    const s = st as NonogramPos['step'];
+    const fills = s.set.filter(x => x[1] === 1).length, crosses = s.set.filter(x => x[1] === 2).length;
+    targetCaption = [fills ? `${fills} cell${fills === 1 ? '' : 's'} to fill (green)` : '', crosses ? `${crosses} to cross out (red)` : ''].filter(Boolean).join(', ') + '.';
+    conclusion = fills && crosses ? 'Fill the green cells and cross out the red ones.' : fills ? 'Fill them.' : 'Cross them out.';
+  } else if (game === 'sudoku') {
     const s = st as SudokuPos['step'];
     if (s.place) conclusion = `So ${rc(9, s.place[0])} is ${s.place[1]}.`;
     else {
@@ -124,3 +149,15 @@ export function isCrownsLastCell(pos: CrownsPos, c: number): boolean {
 }
 
 export const minesNumbers = (pos: MinesPos) => computeNumbers({ w: pos.w, h: pos.h, mines: pos.mines, start: 0 } as MinesPuzzle);
+
+/** Kakuro: is placing d at c a valid instance of this placement technique here? */
+export function isKakuroPlacement(pos: KakuroPos, c: number, d: number): boolean {
+  const vals = kakuroValues(pos);
+  if (pos.grid[c] !== '.' || vals[c] || +pos.solution[c] !== d) return false;
+  if (pos.step.place && pos.step.place[0] === c && pos.step.place[1] === d) return true;
+  if (!pos.step.area.includes(c)) return false;
+  // Another cell the same idea settles: a single remaining candidate, or the last gap in a highlighted run.
+  if (pos.step.technique === 'Crossing Runs') return pos.cand[c] === 1 << d;
+  if (pos.step.technique === 'Last Cell') return pos.step.area.filter(x => pos.grid[x] === '.' && !vals[x]).length === 1;
+  return false;
+}
