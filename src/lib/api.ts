@@ -62,7 +62,7 @@ export async function syncDailies() {
   } catch { /* offline: local record stands */ }
 }
 
-export const startEmail = (email: string) => api('/api/auth/email/start', { body: { email } });
+export const startEmail = (email: string) => api<{ ok: true; devCode?: string }>('/api/auth/email/start', { body: { email } });
 export async function verifyEmail(email: string, code: string) {
   const { user } = await api<{ user: Me }>('/api/auth/email/verify', { body: { email, code } });
   set({ me: user });

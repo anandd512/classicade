@@ -35,13 +35,14 @@ function SignInForm({ onStep }: { onStep?: (s: 'email' | 'code', email: string) 
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [devCode, setDevCode] = useState('');
   const codeRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (step === 'code') codeRef.current?.focus(); onStep?.(step, email); }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sendCode = async (e?: React.FormEvent) => {
     e?.preventDefault();
     setBusy(true); setErr('');
-    try { await startEmail(email.trim()); setStep('code'); } catch (x) { setErr((x as Error).message); }
+    try { const r = await startEmail(email.trim()); setDevCode(r.devCode ?? ''); setStep('code'); } catch (x) { setErr((x as Error).message); }
     setBusy(false);
   };
   const verify = async (value = code) => {
@@ -69,7 +70,12 @@ function SignInForm({ onStep }: { onStep?: (s: 'email' | 'code', email: string) 
         </>
       ) : (
         <div className="grid" style={{ gap: 10 }}>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>We sent a 6-digit code to <b style={{ color: 'var(--text)' }}>{email}</b>. It expires in 10 minutes.</p>
+          {devCode ? (
+            <p className="dev-code" role="status">
+              <b>Development mode:</b> no email is sent when running locally. Your code is <span className="mono">{devCode}</span>
+              <button className="btn sm" type="button" onClick={() => { setCode(devCode); verify(devCode); }}>Use it</button>
+            </p>
+          ) : <p className="muted" style={{ margin: 0, fontSize: 14 }}>We sent a 6-digit code to <b style={{ color: 'var(--text)' }}>{email}</b>. It expires in 10 minutes. Check your spam folder if it doesn't arrive within a minute.</p>}
           <input ref={codeRef} className="input code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="••••••" aria-label="6-digit code"
             value={code} onChange={e => { const v = e.target.value.replace(/\D/g, '').slice(0, 6); setCode(v); if (v.length === 6) verify(v); }} />
           <button className="btn primary" disabled={busy || code.length !== 6} onClick={() => verify()}>{busy ? 'Checking…' : 'Sign in'}</button>
@@ -140,13 +146,12 @@ export function AccountButton() {
 }
 
 /** Playing requires an account. Wraps every playable route; browsing stays open. */
-export function RequireSignIn({ children, title, detail }: { children: React.ReactNode; title?: string; detail?: string }) {
+export function RequireSignIn({ children, title, detail, compact }: { children: React.ReactNode; title?: string; detail?: string; compact?: boolean }) {
   const auth = useAuth();
-  if (!auth.ready) return <div className="container page"><p className="faint">Loading…</p></div>;
+  if (!auth.ready) return <div className={compact ? '' : 'container page'}><p className="faint">Loading…</p></div>;
   if (auth.me) return <>{children}</>;
-  return (
-    <div className="container page">
-      <div className="card gate">
+  const card = (
+      <div className={'card gate' + (compact ? ' compact' : '')}>
         <div className="gate-copy">
           <div className="eyebrow">Free account</div>
           <h1>{title ?? 'Sign in to play'}</h1>
@@ -160,6 +165,6 @@ export function RequireSignIn({ children, title, detail }: { children: React.Rea
         </div>
         <div className="gate-form"><SignInForm /></div>
       </div>
-    </div>
   );
+  return compact ? card : <div className="container page">{card}</div>;
 }

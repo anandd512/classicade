@@ -470,3 +470,82 @@ html.in-game, html.in-game body { overscroll-behavior-y: none; }
   .modal { padding: 20px; }
   .modal h2 { font-size: 26px; }
 }
+
+.dev-code { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; line-height: 1.6;
+  background: color-mix(in srgb, var(--warn) 14%, transparent); border: 1px dashed color-mix(in srgb, var(--warn) 55%, transparent); }
+.dev-code .mono { font-size: 16px; font-weight: 700; letter-spacing: .12em; margin: 0 6px; }
+.dev-code .btn { margin-left: 4px; height: 28px; }
+
+/* ------------------------------------------------------------ practice */
+.status-dot { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); display: grid; place-items: center; flex: none; }
+.status-dot.half { border-color: var(--game); background: linear-gradient(90deg, color-mix(in srgb, var(--game) 45%, transparent) 50%, transparent 50%); }
+.status-dot.done { border-color: var(--good); background: var(--good); color: #0c0f1e; }
+.status-dot svg { width: 15px; height: 15px; }
+.lesson-row { grid-template-columns: 30px 1fr auto; }
+.ring { flex: none; }
+.lesson-head h1 { font-size: clamp(28px, 4.2vw, 42px); }
+.lesson-tabs { margin: 18px 0; flex-wrap: wrap; }
+.lesson-tabs .tab-n { width: 18px; height: 18px; border-radius: 50%; background: var(--surface-3); display: inline-grid; place-items: center; font-size: 11px; }
+.lesson-learn { display: grid; gap: 14px; max-width: 820px; }
+.lesson-learn p { margin: 0 0 8px; font-size: 15.5px; line-height: 1.65; }
+.lesson-learn .why { border-left: 4px solid var(--game); }
+.lesson-nav { margin-top: 28px; }
+.gate.compact { margin-top: 0; }
+
+.coords { display: inline-grid; grid-template-columns: 22px auto; grid-template-rows: 18px auto; }
+.coords .top { display: grid; grid-template-columns: repeat(var(--c), 1fr); padding: 0 var(--pad); column-gap: var(--gap); }
+.coords .left { display: grid; grid-template-rows: repeat(var(--r), 1fr); padding: var(--pad) 0; row-gap: var(--gap); }
+.coords .top span, .coords .left span { font-size: 9.5px; font-weight: 600; color: var(--text-3); display: grid; place-items: center; overflow: hidden; }
+.sdk-board.lesson { --size: min(86vw, 470px); width: var(--size); }
+.crw-board.lesson { --size: min(86vw, 470px); width: var(--size); }
+.ms-wrap.lesson { justify-content: flex-start; }
+.ms-wrap.lesson .coords { margin: 0 auto; }
+
+.sdk-cell .notes i.target { background: #ffd0d7; color: #c81e3a; border-radius: 3px; font-weight: 800; }
+.sdk-cell .notes i.struck { color: #c81e3a; text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
+.sdk-cell .notes i.wrong { background: #ff5d73; color: #fff; border-radius: 3px; animation: shake .35s; }
+.sdk-cell .notes i[role='button'] { cursor: pointer; }
+.sdk-cell .notes i[role='button']:hover { background: #e5e8f5; border-radius: 3px; }
+.sdk-cell.placed.good { background: #b9f3d6; color: #0b7a4b; }
+.sdk-cell.placed.bad { background: #ffd0d7; color: #c81e3a; animation: shake .35s; }
+.crw-cell.target { box-shadow: inset 0 0 0 3px rgba(226, 52, 79, .7); }
+.crw-cell .cross.tgt { color: rgba(200, 30, 58, .75); }
+.crw-cell.wrong { box-shadow: inset 0 0 0 4px #e2344f; animation: shake .35s; }
+.crw-cell .crown.good { color: #0b7a4b; }
+.ms-cell.tgt-safe { box-shadow: inset 0 0 0 3px #3ddc97; }
+.ms-cell.tgt-mine { box-shadow: inset 0 0 0 3px #ff5d73; }
+.ms-cell.wrong { background: #ff5d73; animation: shake .35s; }
+
+.player { max-width: 640px; }
+.player-bars { display: flex; gap: 4px; margin-bottom: 12px; }
+.seg-bar { flex: 1; height: 5px; border-radius: 99px; background: var(--surface-3); border: 0; padding: 0; overflow: hidden; position: relative; }
+.seg-bar.done { background: var(--game); }
+.seg-bar i { position: absolute; inset: 0 auto 0 0; background: var(--game); border-radius: 99px; }
+.player-stage { display: flex; justify-content: center; cursor: pointer; }
+.player-stage .sdk-cell, .player-stage .crw-cell, .player-stage .ms-cell { transition: background .35s, box-shadow .35s, outline-color .35s; }
+.caption {
+  min-height: 72px; margin: 14px 0 8px; padding: 12px 16px; border-radius: 14px; font-size: 15.5px; line-height: 1.55;
+  background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line); animation: rise .3s var(--ease);
+}
+.player-controls { display: flex; align-items: center; gap: 6px; }
+
+.drill { display: grid; gap: 10px; justify-items: center; max-width: 640px; }
+.drill-prompt { margin: 0; font-size: 15px; justify-self: start; }
+.drill-pad { width: min(86vw, 470px); }
+.drill-msg { min-height: 48px; width: 100%; padding: 10px 14px; border-radius: 12px; font-size: 14.5px; background: var(--surface-2); }
+.drill-msg.good { background: color-mix(in srgb, var(--good) 18%, var(--surface-2)); }
+.drill-msg.bad { background: color-mix(in srgb, var(--bad) 16%, var(--surface-2)); }
+.drill-msg.shown { background: color-mix(in srgb, var(--warn) 16%, var(--surface-2)); }
+.drill-steps { margin-bottom: 12px; }
+.drill-dot { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--surface-2); font-weight: 700; font-size: 13px; }
+.drill-dot.on { border-color: var(--game); box-shadow: 0 0 0 2px color-mix(in srgb, var(--game) 40%, transparent); }
+.drill-dot.ok { background: var(--good); color: #0c0f1e; border-color: transparent; }
+.drill-dot.shown { background: color-mix(in srgb, var(--warn) 40%, var(--surface-2)); }
+
+/* Equal row heights whatever a cell contains. */
+.crw-board { grid-template-rows: repeat(var(--n), 1fr); }
+@media (max-width: 560px) {
+  .lesson-tabs { display: flex; width: 100%; flex-wrap: nowrap; }
+  .lesson-tabs button { flex: 1; justify-content: center; padding: 0 6px; font-size: 12.5px; gap: 4px; }
+  .lesson-tabs .tab-n { display: none; }
+}

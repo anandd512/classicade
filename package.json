@@ -10,7 +10,8 @@
     "build:server": "esbuild server/index.ts --bundle --platform=node --format=esm --target=node24 --packages=external --outfile=build/server.mjs",
     "start": "node build/server.mjs",
     "test": "vitest run",
-    "bank": "tsx scripts/build-bank.ts"
+    "bank": "tsx scripts/build-bank.ts",
+    "lessons": "tsx scripts/build-lessons.ts"
   },
   "dependencies": {
     "@azure/communication-email": "^1.1.0",

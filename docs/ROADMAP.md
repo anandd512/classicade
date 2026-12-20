@@ -37,7 +37,17 @@ Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hi
   - touch fixes for iOS and Android;
   - installable (manifest and icons).
 
-### Phase 2b: Learning and new games
+### Phase 2b: Practice ✅
+- A course per game (Sudoku 18 lessons, Crowns 8, Minesweeper 5), ordered Foundations → World-Class, one lesson per solver technique.
+- Each lesson has four parts:
+  - **Learn:** the idea, why it always works, and how to spot it.
+  - **Watch:** a narrated demonstration on a real position, with play/pause, step and speed controls. Frames are generated from the solver's own steps.
+  - **Practice:** drills where the technique is the simplest next move, with instant feedback and "Show me".
+  - **Apply:** bank puzzles that need the technique.
+- Positions are harvested from the graded banks (`npm run lessons`), and every stored answer is verified by tests.
+- Progress and mastery are saved per account. Explanations are public; demonstrations and drills need sign-in.
+
+### Phase 2c: New games
 - **Cloud sync of Classic progress** (dailies already sync) and move-log replay for stronger anti-cheat.
 - **Practice:** a course per game ordered by technique tier. Each lesson has:
   - an explanation;

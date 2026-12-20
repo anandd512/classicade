@@ -18,7 +18,7 @@ import * as session from './session';
 import * as otp from './otp';
 import * as oauth from './oauth';
 import * as users from './users';
-import { sendSignInCode } from './email';
+import { sendSignInCode, showsCodeLocally } from './email';
 import { noStore, rateLimit, sameOriginJson } from '../http';
 import type { Store, UserDoc } from '../store';
 
@@ -37,13 +37,15 @@ export interface AuthDeps {
   sendCode?: (email: string, code: string) => Promise<void>;
   exchangeCode?: typeof oauth.exchangeCode;
   config?: typeof authConfig;
+  /** Per-IP request caps per 15 minutes (tests raise them). */
+  limits?: { emailStart: number; emailVerify: number };
 }
 
-export function createAuth({ store, sendCode = sendSignInCode, exchangeCode = oauth.exchangeCode, config = authConfig }: AuthDeps) {
+export function createAuth({ store, sendCode = sendSignInCode, exchangeCode = oauth.exchangeCode, config = authConfig, limits = { emailStart: 10, emailVerify: 30 } }: AuthDeps) {
   const router = express.Router();
   const json = express.json({ limit: '4kb' });
-  const emailStartLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
-  const emailVerifyLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 30 });
+  const emailStartLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: limits.emailStart });
+  const emailVerifyLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: limits.emailVerify });
 
   router.use(['/api/auth', '/api/me'], noStore);
 
@@ -107,7 +109,8 @@ export function createAuth({ store, sendCode = sendSignInCode, exchangeCode = oa
         console.error('[auth] could not send sign-in email:', (err as Error).message);
         return res.status(502).json({ error: "We couldn't send the email just now. Try again in a few minutes, or use Microsoft." });
       }
-      res.json({ ok: true });
+      // Local development only: there is no email service, so hand the code to the screen.
+      res.json(showsCodeLocally() && sendCode === sendSignInCode ? { ok: true, devCode: code } : { ok: true });
     });
 
   router.post('/api/auth/email/verify', (_req, res, next) => (config().email ? next() : res.status(404).json({ error: 'Email sign-in is not available.' })),

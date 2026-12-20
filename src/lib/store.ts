@@ -36,15 +36,19 @@ interface Data {
   daily: Record<string, Partial<Record<GameId, SolveRecord>>>;
   archive: Record<string, Partial<Record<GameId, SolveRecord>>>;
   saves: Record<string, SaveSlot>;
+  /** Practice progress, keyed "<game>:<technique>". */
+  learn: Record<string, LessonProgress>;
 }
+
+export interface LessonProgress { watched: boolean; drills: Record<number, { ok: boolean; mistakes: number; shown: boolean }>; mastered: boolean; at: number }
 
 const DEVICE_KEY = 'classicade.v1';
 const userKey = (id: string) => `classicade.v1.u.${id}`;
-const PROGRESS = ['solves', 'daily', 'archive', 'saves'] as const;
+const PROGRESS = ['solves', 'daily', 'archive', 'saves', 'learn'] as const;
 const DEFAULTS: Data = {
   v: 1,
   settings: { theme: 'dark', showMistakes: true, highlightPeers: true, autoCross: true, sound: true },
-  solves: {}, daily: {}, archive: {}, saves: {},
+  solves: {}, daily: {}, archive: {}, saves: {}, learn: {},
 };
 
 const read = (k: string): Record<string, any> | null => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch { return null; } };
@@ -198,5 +202,33 @@ export function mergeServerDailies(rows: { day: string; game: string; time: numb
       d.daily[r.day] = d.daily[r.day] ?? {};
       d.daily[r.day]![g] = { time: r.time, stars: r.stars, hints: r.hints, mistakes: r.mistakes, at: Date.now(), level: dailyLevel(g, r.day), mode: 'daily' };
     }
+  });
+}
+
+// ---------------------------------------------------------------- practice
+export const lessonKey = (game: string, technique: string) => `${game}:${technique}`;
+const blankLesson = (): LessonProgress => ({ watched: false, drills: {}, mastered: false, at: 0 });
+
+export function markWatched(game: string, technique: string, drillCount: number) {
+  update(d => {
+    const k = lessonKey(game, technique);
+    const p = d.learn[k] ?? blankLesson();
+    p.watched = true; p.at = Date.now();
+    if (drillCount === 0) p.mastered = true; // nothing to drill: watching completes it
+    d.learn[k] = p;
+  });
+}
+
+/** A lesson is mastered once every drill has been solved without being shown the answer. */
+export function recordDrill(game: string, technique: string, index: number, result: { ok: boolean; mistakes: number; shown: boolean }, drillCount: number) {
+  update(d => {
+    const k = lessonKey(game, technique);
+    const p = d.learn[k] ?? blankLesson();
+    const prev = p.drills[index];
+    // Keep the best attempt.
+    if (!prev || (result.ok && !result.shown && (!prev.ok || prev.shown || result.mistakes < prev.mistakes))) p.drills[index] = result;
+    p.mastered = Array.from({ length: drillCount }, (_, i) => p.drills[i]).every(x => x && x.ok && !x.shown);
+    p.at = Date.now();
+    d.learn[k] = p;
   });
 }

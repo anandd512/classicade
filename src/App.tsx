@@ -9,6 +9,7 @@ import Daily from './pages/Daily';
 import Profile from './pages/Profile';
 import Leaderboard from './pages/Leaderboard';
 import Duel from './pages/Duel';
+import { CoursePage, LearnHub, LessonPage } from './pages/Learn';
 import { AccountButton, SignInHost } from './components/SignIn';
 
 export default function App() {
@@ -29,6 +30,7 @@ export default function App() {
           <nav className="topnav">
             <NavLink to="/" end>Home</NavLink>
             <NavLink to="/daily">Daily</NavLink>
+            <NavLink to="/learn">Learn</NavLink>
             <NavLink to="/duel">Duel</NavLink>
             <NavLink to="/leaderboard">Leaderboards</NavLink>
           </nav>
@@ -48,6 +50,9 @@ export default function App() {
           <Route path="/daily" element={<Daily />} />
           <Route path="/me" element={<Profile />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/learn" element={<LearnHub />} />
+          <Route path="/learn/:game" element={<CoursePage />} />
+          <Route path="/learn/:game/:lesson" element={<LessonPage />} />
           <Route path="/duel" element={<Duel />} />
           <Route path="/duel/:code" element={<Duel />} />
           <Route path="*" element={<div className="container page"><h1>Not found</h1><p><Link to="/">Go home</Link></p></div>} />
@@ -58,9 +63,9 @@ export default function App() {
         <nav className="tabbar">
           <NavLink to="/" end><Icon.Home />Home</NavLink>
           <NavLink to="/daily"><Icon.Calendar />Daily</NavLink>
+          <NavLink to="/learn"><Icon.Book />Learn</NavLink>
           <NavLink to="/duel"><Icon.Swords />Duel</NavLink>
           <NavLink to="/leaderboard"><Icon.Trophy />Ranks</NavLink>
-          <NavLink to="/me"><Icon.User />Me</NavLink>
         </nav>
       )}
     </div>

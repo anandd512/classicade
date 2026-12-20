@@ -36,6 +36,10 @@ export function messageFor(code: string) {
   return { subject, plainText, html };
 }
 
+/** True only for local development: no email service is configured and we're not on Azure.
+ * Then the code is shown on screen (and in the console) instead of being emailed. */
+export const showsCodeLocally = () => !isProduction && !(process.env.ACS_CONNECTION_STRING && process.env.ACS_SENDER_ADDRESS);
+
 export async function sendSignInCode(email: string, code: string) {
   if (!(process.env.ACS_CONNECTION_STRING && process.env.ACS_SENDER_ADDRESS)) {
     if (isProduction) throw new Error('ACS_CONNECTION_STRING / ACS_SENDER_ADDRESS are not configured');

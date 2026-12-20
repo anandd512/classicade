@@ -15,7 +15,7 @@ const codes = new Map<string, string>();
 
 beforeAll(async () => {
   store = createMemoryStore();
-  const auth = createAuth({ store, sendCode: async (email, code) => { codes.set(email, code); }, config: () => ({ enabled: true, email: true, microsoft: false }) });
+  const auth = createAuth({ store, sendCode: async (email, code) => { codes.set(email, code); }, config: () => ({ enabled: true, email: true, microsoft: false }), limits: { emailStart: 100, emailVerify: 100 } });
   const app = express();
   app.use(auth.router);
   app.use('/bank', auth.requireSignedIn, (_req, res) => { res.json([]); });
@@ -59,6 +59,23 @@ describe('accounts', () => {
     expect(ok.json.user.displayName).toBe('Ana');
     expect((await c('/api/me')).json.user.email).toBe('ana@example.com');
   });
+  it('never puts the code in the response when a real sender is in use', async () => {
+    const r = await client()('/api/auth/email/start', { email: 'nocode@example.com' });
+    expect(r.json.devCode).toBeUndefined();
+  });
+
+  it('caps sign-in code requests per IP', async () => {
+    const strict = createAuth({ store: createMemoryStore(), sendCode: async () => {}, config: () => ({ enabled: true, email: true, microsoft: false }), limits: { emailStart: 2, emailVerify: 2 } });
+    const app = express().use(strict.router);
+    const srv = http.createServer(app).listen(0);
+    const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/api/auth/email/start`;
+    const hit = (i: number) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: `r${i}@example.com` }) });
+    const statuses = [];
+    for (let i = 0; i < 3; i++) statuses.push((await hit(i)).status);
+    srv.close();
+    expect(statuses).toEqual([200, 200, 429]);
+  });
+
   it('rejects cross-origin and non-JSON writes', async () => {
     const res = await fetch(base + '/api/auth/email/start', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: 'x' });
     expect(res.status).toBe(415);

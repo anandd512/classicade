@@ -33,6 +33,14 @@ export const sees = (a: number, b: number) => SEES[a * 81 + b] === 1;
 export const unitName = (u: number) => (u < 9 ? `row ${u + 1}` : u < 18 ? `column ${u - 8}` : `box ${u - 17}`);
 export const cellName = (c: number) => `R${rowOf(c) + 1}C${colOf(c) + 1}`;
 const cellList = (cs: number[]) => cs.map(cellName).join(', ');
+/** "rows 6 and 8", "columns 1, 4 and 7": readable names for a set of same-kind units. */
+const unitsName = (us: number[]) => {
+  const sorted = [...us].sort((a, b) => a - b);
+  const kind = sorted[0] < 9 ? 'row' : sorted[0] < 18 ? 'column' : 'box';
+  const nums = sorted.map(u => String((u % 9) + 1));
+  const joined = nums.length === 1 ? nums[0] : `${nums.slice(0, -1).join(', ')} and ${nums[nums.length - 1]}`;
+  return `${kind}${nums.length > 1 ? 's' : ''} ${joined}`;
+};
 
 const ALL = 0x3fe;
 const bit = (d: number) => 1 << d;
@@ -297,8 +305,8 @@ const fish = (k: number): Tech => s => {
           for (const c of UNITS[cu]) if (!cells.includes(c) && s.cand[c] & bit(d)) elims.push([c, d]);
         }
         if (elims.length) {
-          const bn = set.map(unitName).join(', ');
-          const cn = [...cover].sort().map(x => unitName(rowsBase ? 9 + x : x)).join(', ');
+          const bn = unitsName(set);
+          const cn = unitsName([...cover].map(x => (rowsBase ? 9 + x : x)));
           return {
             technique: FISH_NAMES[k], elims, focus: cells, evidence: elims.map(e => e[0]), area: cells,
             text: `In ${bn}, ${d} can only appear within ${cn}. Whichever cells it takes, ${d} fills each of those ${rowsBase ? 'columns' : 'rows'} exactly once from these ${k} lines, so it can be removed elsewhere in ${cn}.`,
