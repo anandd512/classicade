@@ -57,7 +57,7 @@ export function GameGlyph({ id, className }: { id: GameId; className?: string })
         </svg>
       );
     case 'crowns': {
-      const cols = ['#c9b6ff', '#ffc59a', '#9fd0ff', '#b9e6a7'];
+      const cols = ['#b197fc', '#ffa94d', '#74c0fc', '#69db7c'];
       return (
         <svg viewBox="0 0 64 64" className={className} aria-hidden>
           <rect x="4" y="4" width="56" height="56" rx="14" fill={c} opacity=".16" />

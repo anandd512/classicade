@@ -9,7 +9,10 @@ import './crowns.css';
 export interface CrownsP { n: number; regions: string; solution: number[] }
 interface S { marks: number[] } // 0 empty · 1 cross · 2 crown
 
-export const REGION_COLORS = ['#c9b6ff', '#ffc59a', '#9fd0ff', '#b9e6a7', '#d9d4cc', '#ff9f9f', '#ffe38a', '#93e0d5', '#ffb8dc', '#e2c9a6', '#d9c2f0', '#b8f0d0'];
+/** Region colours, in the same order as COLOR_NAMES (the hint text names regions by colour).
+ * Clear, saturated mid-tones: distinct from each other, vivid on dark, not garish on light,
+ * and dark crowns/crosses stay readable on every one of them. */
+export const REGION_COLORS = ['#b197fc', '#ffa94d', '#74c0fc', '#69db7c', '#c9ced6', '#ff8787', '#ffd43b', '#38d9a9', '#f783ac', '#d9a66b', '#e599f7', '#c0eb75'];
 
 export default function CrownsGame({ entry, mode, dailyKey }: { entry: BankEntry<CrownsP>; mode: Mode; dailyKey?: string }) {
   const p: CrownsPuzzle = useMemo(() => ({ n: entry.puzzle.n, regions: decodeRegions(entry.puzzle.regions), solution: entry.puzzle.solution }), [entry]);

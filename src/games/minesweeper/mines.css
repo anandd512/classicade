@@ -1,22 +1,21 @@
 .ms-wrap { position: relative; width: 100%; min-width: 0; overflow-x: auto; display: flex; justify-content: safe center; }
 .ms-board {
-  display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: #1b2140; box-shadow: var(--shadow);
+  display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: var(--ms-frame); box-shadow: var(--shadow);
   user-select: none; touch-action: manipulation; width: max-content;
 }
-:root[data-theme='light'] .ms-board { background: #2a3158; }
 .ms-cell {
   width: var(--cell); height: var(--cell); border: 0; padding: 0; border-radius: 5px; display: grid; place-items: center;
-  background: linear-gradient(180deg, #4d5a96, #3e4a82); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .12);
+  background: linear-gradient(180deg, var(--ms-tile-a), var(--ms-tile-b)); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .1);
   transition: background .12s, transform .08s;
 }
-.ms-cell:hover:not(.open) { background: linear-gradient(180deg, #5b69aa, #4a5791); }
+.ms-cell:hover:not(.open) { background: linear-gradient(180deg, var(--ms-tile-ha), var(--ms-tile-hb)); }
 .ms-cell:active:not(.open) { transform: scale(.94); }
-.ms-cell.open { background: #e9ecf6; box-shadow: none; animation: open .18s var(--ease); }
+.ms-cell.open { background: var(--ms-open); box-shadow: none; animation: open .18s var(--ease); }
 @keyframes open { from { transform: scale(.85); } }
 .ms-cell svg { width: 66%; height: 66%; }
 .ms-cell b { font-size: calc(var(--cell) * .55); font-weight: 800; font-family: var(--font-ui); }
-.ms-cell .n1 { color: #2f6bff; } .ms-cell .n2 { color: #149e5c; } .ms-cell .n3 { color: #e2344f; } .ms-cell .n4 { color: #6b3fd4; }
-.ms-cell .n5 { color: #b5432a; } .ms-cell .n6 { color: #0f8f8f; } .ms-cell .n7 { color: #1a1d2e; } .ms-cell .n8 { color: #6b7190; }
+.ms-cell .n1 { color: var(--n1); } .ms-cell .n2 { color: var(--n2); } .ms-cell .n3 { color: var(--n3); } .ms-cell .n4 { color: var(--n4); }
+.ms-cell .n5 { color: var(--n5); } .ms-cell .n6 { color: var(--n6); } .ms-cell .n7 { color: var(--n7); } .ms-cell .n8 { color: var(--n8); }
 .ms-cell.boom { background: #ff5d73; color: #1a1d2e; }
 .ms-cell.start { box-shadow: inset 0 0 0 3px var(--c-minesweeper), 0 0 16px rgba(61, 220, 151, .6); animation: ring 1.4s ease-in-out infinite; }
 .ms-cell.start.nudge { animation: shake .3s 3; }

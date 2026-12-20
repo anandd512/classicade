@@ -1,6 +1,6 @@
 .crw-board {
   --size: min(92vw, 560px, calc(100dvh - 300px));
-  width: max(290px, var(--size)); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), 1fr);
+  width: max(290px, var(--size)); aspect-ratio: 1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
   border: 3px solid var(--board-ink); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
   touch-action: none; user-select: none; background: var(--board-ink); gap: 1px;
 }

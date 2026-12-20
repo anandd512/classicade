@@ -56,6 +56,33 @@
   --board-ink: #1a1d2e;
 }
 
+
+/* ------------------------------------------------------------ board palettes
+   Boards follow the theme: on dark, a deep board with soft light ink and pastel numbers
+   (no white glare); on light, a paper board with deep, high-contrast ink. */
+:root, :root[data-theme='dark'] {
+  --sdk-bg: #1b2140; --sdk-line: rgba(255, 255, 255, .09); --sdk-thick: #6d78a8;
+  --sdk-given: #eef0fa; --sdk-user: #9cbcff; --sdk-note: #a3aac8;
+  --sdk-peer: #232a4d; --sdk-same: #3d3519; --sdk-sel: #5e4c1c;
+  --sdk-bad: #ff8b99; --sdk-bad-bg: #4b2230;
+  --sdk-area: #2c2a55; --sdk-ev: #3d3478; --sdk-focus-bg: #15402f; --sdk-focus: #3ddc97;
+  --sdk-note-hl-bg: #6b5418; --sdk-note-hl: #fff3d6; --sdk-hover: #2a325a;
+  --ms-frame: #141a33; --ms-tile-a: #3d4777; --ms-tile-b: #333c66; --ms-tile-ha: #47528a; --ms-tile-hb: #3c4675;
+  --ms-open: #252c4d;
+  --n1: #7fb2ff; --n2: #6ee0a3; --n3: #ff8f9c; --n4: #c6a8ff; --n5: #ffb27a; --n6: #6fe2e2; --n7: #e6e9f5; --n8: #a3aac8;
+}
+:root[data-theme='light'] {
+  --sdk-bg: #ffffff; --sdk-line: rgba(26, 29, 46, .14); --sdk-thick: #1a1d2e;
+  --sdk-given: #1a1d2e; --sdk-user: #2f50c8; --sdk-note: #5c627e;
+  --sdk-peer: #eef0f8; --sdk-same: #ffe7b8; --sdk-sel: #ffd27a;
+  --sdk-bad: #c81e3a; --sdk-bad-bg: #ffe1e6;
+  --sdk-area: #ece6ff; --sdk-ev: #d8ccff; --sdk-focus-bg: #b9f3d6; --sdk-focus: #0f9a5a;
+  --sdk-note-hl-bg: #ffd27a; --sdk-note-hl: #1a1d2e; --sdk-hover: #e5e8f5;
+  --ms-frame: #2a3158; --ms-tile-a: #4d5a96; --ms-tile-b: #3e4a82; --ms-tile-ha: #5b69aa; --ms-tile-hb: #4a5791;
+  --ms-open: #eef0f7;
+  --n1: #1f56e0; --n2: #0b7a44; --n3: #c81e3a; --n4: #5b2fc0; --n5: #a03a20; --n6: #0b6f6f; --n7: #1a1d2e; --n8: #5c627e;
+}
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 body {
@@ -443,7 +470,7 @@ html.in-game, html.in-game body { overscroll-behavior-y: none; }
 }
 /* Hover styles must not stick after a tap on touch screens. */
 @media (hover: none) {
-  .ms-cell:hover:not(.open) { background: linear-gradient(180deg, #4d5a96, #3e4a82); }
+  .ms-cell:hover:not(.open) { background: linear-gradient(180deg, var(--ms-tile-a), var(--ms-tile-b)); }
   .crw-cell:hover { filter: none; }
   .key:hover { background: var(--surface); }
   .tool:hover { background: transparent; color: var(--text-2); }
@@ -501,13 +528,13 @@ html.in-game, html.in-game body { overscroll-behavior-y: none; }
 .ms-wrap.lesson { justify-content: flex-start; }
 .ms-wrap.lesson .coords { margin: 0 auto; }
 
-.sdk-cell .notes i.target { background: #ffd0d7; color: #c81e3a; border-radius: 3px; font-weight: 800; }
-.sdk-cell .notes i.struck { color: #c81e3a; text-decoration: line-through; text-decoration-thickness: 2px; opacity: .55; }
+.sdk-cell .notes i.target { background: var(--sdk-bad-bg); color: var(--sdk-bad); border-radius: 3px; font-weight: 800; }
+.sdk-cell .notes i.struck { color: var(--sdk-bad); text-decoration: line-through; text-decoration-thickness: 2px; opacity: .6; }
 .sdk-cell .notes i.wrong { background: #ff5d73; color: #fff; border-radius: 3px; animation: shake .35s; }
 .sdk-cell .notes i[role='button'] { cursor: pointer; }
-.sdk-cell .notes i[role='button']:hover { background: #e5e8f5; border-radius: 3px; }
-.sdk-cell.placed.good { background: #b9f3d6; color: #0b7a4b; }
-.sdk-cell.placed.bad { background: #ffd0d7; color: #c81e3a; animation: shake .35s; }
+.sdk-cell .notes i[role='button']:hover { background: var(--sdk-hover); border-radius: 3px; }
+.sdk-cell.placed.good { background: var(--sdk-focus-bg); color: var(--sdk-focus); }
+.sdk-cell.placed.bad { background: var(--sdk-bad-bg); color: var(--sdk-bad); animation: shake .35s; }
 .crw-cell.target { box-shadow: inset 0 0 0 3px rgba(226, 52, 79, .7); }
 .crw-cell .cross.tgt { color: rgba(200, 30, 58, .75); }
 .crw-cell.wrong { box-shadow: inset 0 0 0 4px #e2344f; animation: shake .35s; }
@@ -543,7 +570,7 @@ html.in-game, html.in-game body { overscroll-behavior-y: none; }
 .drill-dot.shown { background: color-mix(in srgb, var(--warn) 40%, var(--surface-2)); }
 
 /* Equal row heights whatever a cell contains. */
-.crw-board { grid-template-rows: repeat(var(--n), 1fr); }
+.crw-board { grid-template-columns: repeat(var(--n), minmax(0, 1fr)) !important; grid-template-rows: repeat(var(--n), minmax(0, 1fr)); }
 @media (max-width: 560px) {
   .lesson-tabs { display: flex; width: 100%; flex-wrap: nowrap; }
   .lesson-tabs button { flex: 1; justify-content: center; padding: 0 6px; font-size: 12.5px; gap: 4px; }
