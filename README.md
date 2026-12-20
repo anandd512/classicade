@@ -2,7 +2,7 @@
 
 Classic logic puzzles, from Beginner to World-Class, with a coach that teaches the technique instead of handing over the answer.
 
-Logic: Sudoku, Crowns, Minesweeper, Kakuro and Nonogram. Words: Hunch (find the hidden word) and Morph (one letter at a time). All are playable in Classic mode (five graded levels), the Daily (one global set, resetting at midnight India time, with leaderboards), the Daily calendar (replay any past day as practice) and Duels (race a friend by link, watching their progress live). **Practice** has a course per game: 45 lessons, each with an explanation, a step-by-step demonstration on a real position, and drills. Playing needs a free account: an email code or Microsoft. Browsing doesn't.
+Logic: Sudoku, Crowns, Minesweeper, Kakuro and Nonogram. Words: Crossword (original clues, 5×5 minis to 9×9), Hunch (find the hidden word) and Morph (one letter at a time). All are playable in Classic mode (five graded levels), the Daily (one global set, resetting at midnight India time, with leaderboards), the Daily calendar (replay any past day as practice) and Duels (race a friend by link, watching their progress live). **Practice** has a course per game: 45 lessons, each with an explanation, a step-by-step demonstration on a real position, and drills. Playing needs a free account: an email code or Microsoft. Browsing doesn't.
 
 ## Run locally
 

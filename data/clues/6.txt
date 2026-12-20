@@ -1,0 +1,216 @@
+# Classicade original crossword clues. Format: answer|easy clue|hard clue
+teeter|Wobble|Sway on the brink
+entree|Main course|Dish after the starter
+serene|Calm and peaceful|Untroubled
+retire|Stop working for good|Hit the hay
+entire|Whole|Complete
+renter|Tenant|One paying the landlord
+estate|Large property|Everything left behind
+eraser|Pencil's rubber end|Mistake remover
+relate|Connect|Empathise (with)
+senate|Upper house of a legislature|Chamber of 100 in Washington
+street|Road with houses|Thoroughfare
+attire|Clothing|Dress
+letter|A, B or C|Post item
+resent|Feel bitter about|Begrudge
+retain|Keep|Hire, as a lawyer
+retina|Back of the eye|Light-sensitive layer
+titter|Nervous giggle|Snicker
+nettle|Stinging plant|Irritate
+relent|Give in|Soften
+series|Run of TV episodes|Sequence
+innate|Inborn|Natural
+stereo|Sound system|Two-channel audio
+senile|Doddering|Losing it with age
+resale|Second-hand sale|Reselling
+recite|Say from memory|Declaim
+intent|Purpose|Absorbed
+aerial|TV antenna|In the air
+intern|Trainee|Hospital trainee
+errant|Straying|Wandering, like a knight
+rioter|Unruly protester|Mob member
+satire|Mocking humour|Lampoon
+entice|Tempt|Lure
+create|Make|Invent
+settle|Agree|Colonise
+tenant|Renter|Occupant
+career|Profession|Rush headlong
+rotate|Turn|Take turns
+retail|Shop selling|Store trade
+orient|Get your bearings|The East
+teller|Bank clerk|Narrator
+arisen|Come up|Got out of bed
+sitter|Person minding the kids|Model for a painter
+careen|Lurch|Swerve
+nestle|Snuggle|Cuddle
+entail|Involve|Require
+ornate|Fancy|Elaborate
+linear|In a line|Straight
+totter|Wobble|Stagger
+litter|Rubbish|Puppies born together
+retort|Sharp reply|Comeback
+insane|Crazy|Mad
+attest|Confirm|Vouch
+terror|Fear|Little monster
+taster|Sampler|Tester
+insert|Put in|Add
+arrest|Detain|Capture
+center|Middle|Heart
+recent|New|Latest
+tattle|Tell tales|Snitch
+latter|Second of two|Later one
+rattle|Baby's toy|Shake
+rotten|Bad|Decayed
+tennis|Racket sport|Wimbledon game
+delete|Erase|Remove
+sinner|Wrongdoer|Transgressor
+attain|Achieve|Reach
+latent|Dormant|Hidden
+talent|Skill|Gift
+siesta|Afternoon nap|Midday rest
+rental|Hired item|Lease
+antler|Deer horn|Horn
+toilet|Restroom|Washroom
+crease|Fold line|Wrinkle
+loiter|Hang around|Dawdle
+needle|Sewing tool|Pine leaf
+lesser|Smaller|Minor
+serial|Story in parts|Number on a product
+senior|Older|Elder
+cereal|Breakfast food|Grain
+tartar|Tooth deposit|Sauce for fish
+encore|Extra performance|"Again!"
+seller|Vendor|Trader
+teethe|Cut first teeth|Get teeth
+encase|Enclose|Surround
+resist|Fight back|Oppose
+sister|Sibling|Nun
+lessen|Reduce|Shrink
+reader|Book lover|Reciter
+secret|Hidden|Private
+incite|Provoke|Stir up
+reason|Cause|Logic
+esteem|Respect|Regard
+tartan|Plaid|Kilt pattern
+petite|Small|Slight
+renege|Go back on a deal|Back out
+resort|Holiday spot|Fall back (on)
+roster|Rota|List
+assert|Claim|Maintain
+little|Small|Tiny
+endear|Win affection|Charm
+neuter|Spay|Sexless
+tenure|Job security|Term
+tureen|Soup bowl|Serving dish
+screen|Display|Monitor
+raisin|Dried grape|Dried fruit
+oriole|Songbird|Orange bird
+latest|Newest|Most recent
+listen|Hear|Pay attention
+silent|Quiet|Mute
+tinsel|Glittery decoration|Tree trimming
+enlist|Join up|Recruit
+repeat|Do again|Echo
+assent|Agreement|Consent
+ration|Portion|Allowance
+lentil|Legume|Dal ingredient
+tender|Soft|Offer
+artist|Painter|Creator
+strait|Narrow channel|Sea passage
+canine|Dog|Pointed tooth
+render|Make|Provide
+sonnet|14-line poem|Poem
+linens|Bedding|Sheets
+crater|Hole from a meteor|Volcano mouth
+tracer|Bullet type|Investigator
+anoint|Bless with oil|Consecrate
+nation|Country|Land
+desire|Want|Longing
+reside|Live|Dwell
+creole|Dialect|Cuisine
+decree|Order|Edict
+recede|Withdraw|Ebb
+strata|Layers|Levels
+strain|Stress|Tension
+looter|Thief|Plunderer
+nectar|Sweet liquid|Bee food
+recant|Take back|Retract
+trance|Daze|Hypnotic state
+canter|Gentle gallop|Lope
+seethe|Fume|Boil
+sedate|Calm|Tranquil
+unease|Anxiety|Worry
+elicit|Draw out|Evoke
+repent|Feel remorse|Regret
+recess|Break|Alcove
+season|Spring or summer|Add salt
+rename|Retitle|Rebrand
+elated|Thrilled|Over the moon
+denote|Indicate|Mean
+dealer|Card hand-out person|Trader
+leader|Boss|Chief
+select|Choose|Pick
+redone|Done again|Remade
+notice|Spot|Sign
+detest|Hate|Loathe
+eclair|Chocolate pastry|Cream-filled pastry
+desert|Sahara|Abandon
+ensure|Make certain|Guarantee
+tattoo|Ink on the skin|Body art
+either|One or the other|Also
+tassel|Hanging fringe|Mortarboard decoration
+tailor|Clothes maker|Adjust
+tirade|Rant|Diatribe
+orator|Speaker|Public speaker
+sensor|Detector|Gauge
+raider|Attacker|Invader
+roller|Hair curler|Wave
+cornea|Eye covering|Lens cover
+stolen|Taken|Pinched
+unseen|Invisible|Hidden
+stress|Pressure|Emphasis
+repeal|Cancel a law|Revoke
+insist|Demand|Persist
+heater|Warmer|Radiator
+eatery|Restaurant|Diner
+rector|Clergyman|Parish priest
+detain|Hold|Delay
+opener|Can tool|First act
+stairs|Steps|Flight
+notion|Idea|Concept
+herein|In this|Within
+insect|Bug|Ant, e.g.
+caster|Small wheel|Angler
+sonata|Musical piece|Composition
+meteor|Shooting star|Space rock
+remote|Distant|TV controller
+enroll|Sign up|Register
+negate|Cancel out|Nullify
+pester|Annoy|Bug
+lender|Bank|Creditor
+engine|Motor|Locomotive
+secede|Withdraw|Break away
+trials|Tests|Hardships
+enrage|Anger|Infuriate
+pirate|Sea robber|Buccaneer
+client|Customer|Patron
+cartel|Group of businesses|Syndicate
+cornet|Brass instrument|Ice-cream cone
+repair|Fix|Mend
+regret|Remorse|Sorrow
+diesel|Fuel|Engine type
+corner|Angle|Trap
+ascent|Climb|Rise
+stance|Position|Posture
+tether|Rope|Leash
+nature|Wildlife|Character
+iodine|Antiseptic|Element
+tinder|Kindling|Spark
+trader|Merchant|Dealer
+turret|Small tower|Gun tower
+goatee|Chin beard|Beard
+coerce|Force|Pressure
+regent|Ruler|Stand-in ruler
+anemia|Iron deficiency|Blood condition
+beetle|Insect|Bug
+sealed|Closed|Shut

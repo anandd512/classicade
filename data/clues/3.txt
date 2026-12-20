@@ -1,0 +1,217 @@
+# Classicade original crossword clues. Format: answer|easy clue|hard clue
+tee|Golf ball's little stand|It's set up for a drive
+see|Look at with your eyes|Catch on, or catch sight of
+eel|Long, slippery fish|Slithery swimmer
+tie|Neckwear for a suit|Result when nobody wins
+ate|Had a meal|Put away dinner
+eat|Have a meal|Tuck in
+tea|Hot drink brewed from leaves|Afternoon cup with scones, perhaps
+are|"You ___ here" (map words)|Exist, in the plural
+era|Long period of history|Stretch with a name, like Victorian
+ear|You listen with it|Corn unit, or one for music
+err|Make a mistake|Go astray
+net|Fishing tool with holes|What's left after all the deductions
+ten|Number of fingers|Top mark from a judge, once
+toe|One of five on a foot|Dip it in to test the water
+lie|Untrue statement|Recline, or fib
+ore|Rock mined for metal|Raw material from a seam
+roe|Fish eggs|Caviar, essentially
+sea|Big body of salt water|Mediterranean or Caribbean
+ale|Pub beer|Pint in a pub
+one|Lowest whole number above zero|Single, or a dollar bill
+set|Put down carefully|Tennis unit, or ready to go
+air|What we breathe|Broadcast, or a tune
+let|Allow|Serve that must be replayed in tennis
+nit|Louse egg|Tiny quibble, informally
+tin|Metal in cans|Tenth wedding anniversary gift
+art|Paintings and sculpture|It's on display in galleries
+rat|Rodent bigger than a mouse|Informer, informally
+tar|Black, sticky road material|Sailor, in old slang
+ice|Frozen water|Chill, or a rink surface
+ant|Small insect in a colony|Tiny picnic crasher
+tan|Sun-kissed skin|Light brown shade
+inn|Small country hotel|Wayside rest stop
+ran|Moved fast on foot|Managed, as a business
+ace|Card valued as one or eleven|Unreturned serve
+oat|Cereal grain in porridge|Grain in a horse's bag
+oar|Rowing paddle|Blade in a boat race
+its|Belonging to it|Possessive that's often misspelled with an apostrophe
+sit|Take a seat|Command to a dog
+sir|Polite address to a man|Knight's title
+tot|Small child|Little one, or a small measure of rum
+lit|Set alight|Illuminated
+rot|Decay|Nonsense, informally
+sat|Was seated|Took an exam, in Britain
+sin|Moral wrongdoing|Trig function, briefly
+not|Negative word|Opposite of "is" in logic
+ton|Very heavy weight|A lot, informally
+nil|Zero in a football score|Nothing at all
+nor|"Neither here ___ there"|Partner of neither
+too|Also|Excessively
+oil|Liquid for frying|Crude, before refining
+die|One of a pair of dice|Cube with pips
+gee|Mild exclamation of surprise|"Golly!"
+eye|You see with it|Center of a hurricane
+sec|Short moment, briefly|Dry, on a wine label
+rue|Regret|Feel sorry about
+pie|Baked dish with a crust|It's divided into slices on a chart
+lot|A great deal|Parcel of land, or one's fate
+ill|Sick|Not well
+red|Colour of a stop sign|In the ___ (owing money)
+son|Male child|Junior, perhaps
+tic|Involuntary twitch|Nervous habit
+ape|Gorilla or chimp|Copy, mockingly
+pea|Small green vegetable|Princess's mattress problem
+all|Every one|The whole lot
+den|Lion's home|Cozy room for TV
+end|Finish|Close, or a football position
+act|Part of a play|Behave, or a law
+cat|Pet that purrs|Kitten, grown up
+arc|Part of a circle|Story's shape
+car|Vehicle with four wheels|Train compartment
+pet|Animal kept at home|Teacher's favourite
+per|For each|Rate word
+rep|Sales agent, briefly|Single lift at the gym
+doe|Female deer|Fawn's mother
+ode|Poem of praise|Lofty lyric
+can|Tin container|Is able to
+bee|Honey maker|Spelling contest
+pen|Writing tool with ink|Pig's enclosure
+sue|Take to court|Seek damages
+use|Employ|Purpose
+met|Came across|Encountered
+aid|Help|Assistance in a crisis
+men|Adult males|Pieces in a board game
+sic|Thus, in quotations|"[___]" marks an error
+led|Was in front|Guided
+age|How old you are|Stone or Bronze period
+cot|Small bed for a baby|Camp bed
+rid|Free of|Get ___ of (discard)
+get|Obtain|Understand
+fee|Charge for a service|Cost of admission
+con|Swindle|Argument against
+the|Most common English word|Definite article
+yet|So far|Still, but
+tad|Small amount|Smidge
+her|Not him|She, as an object
+rye|Grain for bread or whiskey|Kind of bread
+din|Loud noise|Racket
+rut|Boring routine|Groove you might be stuck in
+tip|Pointed end|Gratuity
+pit|Stone in a cherry|Hole in the ground
+rip|Tear|Strong current
+coo|Pigeon's sound|Soft lovers' talk
+aim|Point at a target|Goal
+hen|Female chicken|___ party
+yen|Japanese money|Longing
+and|"Rock ___ roll"|Plus
+nut|Squirrel's snack|Fan, or a bolt's partner
+elm|Shade tree|Tree in the name of a nightmare street
+run|Move fast on foot|Series of wins, or a stocking flaw
+urn|Vase for ashes|Big coffee container
+apt|Suitable|Fitting
+pat|Gentle tap|Down ___ (memorised)
+tap|Faucet|Light knock
+nip|Small bite|Chill in the air
+pin|Small sharp fastener|Bowling target
+par|Expected golf score|Normal level
+rap|Sharp knock|Spoken music genre
+ego|Self-esteem|Sense of self
+cue|Signal to begin|Pool stick
+hoe|Garden tool for weeds|Tool with a long handle
+nun|Woman in a convent|Sister
+rim|Edge of a cup|Wheel's outer edge
+out|Not in|Unconscious, or published
+our|Belonging to us|Not their
+nap|Short sleep|Forty winks
+pan|Cooking utensil|Criticise harshly
+dis|Insult, in slang|Put down
+mat|Wipe your feet on it|Yoga surface
+arm|Limb with an elbow|Branch of a company
+ram|Male sheep|Batter into
+mar|Spoil|Blemish
+dot|Small round spot|Point on an i
+lid|Cover for a jar|Top of a box
+rod|Fishing pole|Long thin bar
+she|Not he|Pronoun for a ship
+yes|Opposite of no|Agreement
+bet|Wager|Gamble
+sad|Unhappy|Blue
+gel|Hair product|Set, like jelly
+leg|Limb with a knee|Stage of a journey
+man|Adult male|Staff, as a booth
+lad|Boy|Young fellow
+nod|Head movement for yes|Quiet approval
+eve|Night before|___ of destruction
+aha|Cry of discovery|"So that's it!"
+rig|Oil platform|Fix dishonestly
+sun|Star at the centre of our system|It rises in the east
+top|Highest point|Spinning toy
+opt|Choose|Make a choice
+pot|Cooking vessel|Kitty in poker
+lip|Edge of the mouth|Cheek
+hit|Strike|Chart topper
+pro|Expert, informally|Argument for
+sap|Tree fluid|Gullible person
+spa|Health resort|Place for a massage
+tag|Label|Playground chase game
+gin|Spirit made with juniper|___ and tonic
+rag|Cleaning cloth|Tabloid
+lap|One trip around a track|What a cat sits on
+pal|Friend|Buddy
+hat|Head covering|Fedora or beret
+ray|Beam of light|Flat sea fish
+nag|Pester|Old horse
+due|Owed|Expected
+ref|Match official, briefly|Whistle blower on the pitch
+any|Whichever|Some
+sod|Turf|Patch of lawn
+try|Attempt|Rugby score
+old|Not new|Aged
+ago|In the past|Long ___
+ewe|Female sheep|Lamb's mother
+wee|Very small|Tiny, to a Scot
+moo|Cow's sound|Barnyard call
+baa|Sheep's sound|Bleat
+his|Belonging to him|"___ and hers"
+bit|Small piece|Part of a bridle
+got|Obtained|Understood
+foe|Enemy|Adversary
+rib|Curved chest bone|Tease
+cut|Slice|Share of the profits
+eke|Barely manage, with "out"|Stretch, as a living
+lop|Chop off|Prune
+gas|Fuel for a car|Air, for one
+sag|Droop|Sink in the middle
+hot|Very warm|Popular, or spicy
+toy|Plaything|Fiddle (with)
+vie|Compete|Contend
+ash|What's left after a fire|Tree with grey bark
+has|Owns|Possesses
+say|Speak|Opinion
+bat|Flying mammal|Cricket club
+tab|Bar bill|Browser feature
+bin|Rubbish container|Storage box
+bar|Pub|Rod, or the legal profession
+bra|Undergarment|Support item
+gal|Girl, informally|Woman, in Westerns
+lag|Delay|Fall behind
+lay|Put down|Not clergy
+cap|Peaked hat|Limit
+med|___ school (doctor's training)|Like some students, briefly
+ban|Prohibit|Forbid
+nab|Catch|Arrest
+pep|Energy|Vim
+elf|Santa's helper|Small mischievous sprite
+goo|Sticky stuff|Gunk
+vet|Animal doctor|Check thoroughly
+rev|Race an engine|Turn over fast
+fit|Healthy|Seizure, or suit
+boa|Big snake|Feathery scarf
+fir|Evergreen tree|Christmas tree
+cod|Fish in fish and chips|Fish from the North Atlantic
+hue|Colour|Shade
+fat|Not thin|Butter or lard
+did|Performed|Carried out
+fin|Shark's back part|Five-dollar bill, in slang
+far|Distant|Not near

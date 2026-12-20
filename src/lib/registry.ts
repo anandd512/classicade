@@ -101,10 +101,16 @@ export const GAMES: GameMeta[] = [
     },
   },
   {
-    id: 'crossword', name: 'Crossword', color: 'var(--c-crossword)', available: false, phase: 'Phase 3',
-    tagline: 'Hand-crafted minis and full-size grids with fair clues.',
-    rules: ['Fill the grid from the clues.'],
-    levels: { 1: '', 2: '', 3: '', 4: '', 5: '' },
+    id: 'crossword', name: 'Crossword', color: 'var(--c-crossword)', available: true,
+    tagline: 'Fresh grids, original clues, from quick minis to full size.',
+    rules: ['Fill every square so each run of white squares spells the answer to its clue.', 'Tap a square to select it. Tap again to switch between across and down.', 'Every crossing letter is shared, so one answer helps solve the next.'],
+    levels: {
+      1: '5×5 mini. Straightforward clues.',
+      2: '7×7. Straightforward clues.',
+      3: '7×7. Trickier clues.',
+      4: '9×9. Straightforward clues.',
+      5: '9×9. Tricky clues, more open grid.',
+    },
   },
   {
     id: 'tiles', name: 'Tiles', color: 'var(--c-tiles)', available: false, phase: 'Coming soon',

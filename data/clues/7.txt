@@ -1,0 +1,160 @@
+# Classicade original crossword clues. Format: answer|easy clue|hard clue
+retiree|Pensioner|Former worker
+trainee|Apprentice|Learner
+terrier|Small dog breed|Scrappy pup
+retreat|Withdraw|Getaway
+release|Let go|Launch
+entreat|Beg|Implore
+restate|Say again|Repeat
+inertia|Sluggishness|Resistance to change
+entitle|Give a right to|Name a book
+intense|Extreme|Fierce
+earnest|Serious|Sincere
+eastern|From the east|Oriental
+lenient|Easygoing|Merciful
+eternal|Everlasting|Undying
+nitrate|Fertiliser salt|Chemical salt
+terrain|Land|Ground
+trainer|Coach|Sneaker
+secrete|Ooze|Hide away
+sterile|Germ-free|Barren
+narrate|Tell a story|Voice over
+restore|Fix up|Renovate
+reelect|Vote in again|Return to office
+airline|Carrier|Flight company
+detente|Easing of tension|Thaw in relations
+antenna|Insect feeler|Aerial
+caterer|Party food supplier|Feeder
+retrace|Go back over|Revisit
+terrace|Patio|Row of houses
+settler|Colonist|Pioneer
+trestle|Table support|Bridge frame
+entrant|Participant|Contestant
+retrial|New hearing|Second trial
+trailer|Movie preview|Caravan
+reenact|Act out again|Recreate
+arrears|Unpaid debts|Backlog
+latrine|Camp toilet|Barrack facility
+reliant|Dependent|Trusting
+canteen|Cafeteria|Water bottle
+starter|Appetiser|First course
+essence|Core|Extract
+rattler|Snake|Rattlesnake
+torrent|Flood|Downpour
+elitist|Snob|Snobbish
+toenail|Foot nail|Nail
+elation|Joy|Euphoria
+retinue|Entourage|Followers
+reunite|Bring together|Reconcile
+sincere|Genuine|Honest
+retired|Pensioned|In bed
+teenage|Adolescent|Young
+toaster|Bread browner|Kitchen gadget
+realist|Pragmatist|Practical person
+initial|First|Sign briefly
+recline|Lean back|Lie back
+referee|Umpire|Official
+lantern|Lamp|Light
+replete|Full|Stuffed
+incense|Fragrant smoke|Enrage
+literal|Exact|Word for word
+retread|Recycled tyre|Rehash
+salient|Notable|Prominent
+tension|Stress|Strain
+senator|Lawmaker|Politician
+treason|Betrayal|Disloyalty
+erratic|Unpredictable|Irregular
+cleaner|Janitor|Detergent
+carrier|Mail person|Airline
+emirate|Gulf state|Sheikhdom
+traitor|Betrayer|Turncoat
+lateral|Sideways|Side
+arsenal|Weapon store|Stockpile
+certain|Sure|Definite
+isolate|Separate|Seclude
+startle|Surprise|Shock
+erosion|Wearing away|Corrosion
+critter|Creature|Animal
+matinee|Afternoon show|Day show
+lectern|Reading stand|Podium
+termite|Wood-eating insect|Pest
+element|Component|Part
+artisan|Craftsperson|Maker
+ancient|Very old|Antique
+retract|Take back|Withdraw
+emanate|Come from|Issue
+austere|Severe|Plain
+rooster|Male chicken|Cock
+airless|Stuffy|Breathless
+license|Permit|Freedom
+silence|Quiet|Hush
+transit|Travel|Passage
+steeple|Church tower|Spire
+sleeper|Train bed|Dozer
+operate|Run|Perform surgery
+trustee|Guardian|Custodian
+eminent|Famous|Distinguished
+pioneer|Settler|Trailblazer
+radiate|Emit|Glow
+oration|Speech|Address
+instant|Moment|Immediate
+cleanse|Purify|Wash
+related|Linked|Kin
+respite|Break|Rest
+reprise|Repeat|Return
+recital|Performance|Concert
+article|Story|Item
+genteel|Refined|Polite
+prairie|Grassland|Plain
+creator|Maker|Author
+reactor|Nuclear unit|Responder
+trellis|Garden frame|Lattice
+treetop|Canopy|Leaf top
+reptile|Lizard or snake|Cold-blooded creature
+onetime|Former|Ex
+arsenic|Poison|Element
+disease|Illness|Sickness
+seaside|Beach|Shore
+learned|Scholarly|Educated
+station|Stop|Post
+rations|Supplies|Food allowance
+reissue|Release again|Reprint
+incline|Slope|Tend
+integer|Whole number|Number
+palette|Paint board|Colours
+stellar|Excellent|Of stars
+imitate|Copy|Mimic
+eyesore|Ugly sight|Blight
+aerosol|Spray can|Mist
+theater|Playhouse|Cinema
+tainted|Spoiled|Contaminated
+neither|Not either|Nor one
+therein|In that|In there
+leisure|Free time|Ease
+nominee|Candidate|Pick
+trained|Taught|Schooled
+scatter|Spread|Disperse
+cistern|Water tank|Reservoir
+session|Meeting|Sitting
+clatter|Noise|Rattle
+beeline|Direct route|Straight line
+calorie|Energy unit|Diet number
+hearten|Encourage|Cheer
+edition|Version|Printing
+trident|Three-pronged spear|Fork
+present|Gift|Current
+serpent|Snake|Viper
+enclose|Shut in|Surround
+patient|Calm|Hospital person
+liaison|Link|Affair
+content|Satisfied|Material
+pertain|Relate|Concern
+painter|Artist|Decorator
+animate|Bring to life|Lively
+central|Middle|Core
+science|Lab work|Knowledge
+endorse|Support|Sign
+interim|Temporary|Meantime
+scanner|Copier|Reader
+heroine|Brave woman|Protagonist
+reentry|Return|Re-admission

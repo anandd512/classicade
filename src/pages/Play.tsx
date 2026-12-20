@@ -12,6 +12,7 @@ import KakuroGame from '../games/kakuro/KakuroGame';
 import NonogramGame from '../games/nonogram/NonogramGame';
 import HunchGame from '../games/hunch/HunchGame';
 import MorphGame from '../games/morph/MorphGame';
+import CrosswordGame from '../games/crossword/CrosswordGame';
 import { RequireSignIn } from '../components/SignIn';
 
 /** Every game needs an account. */
@@ -52,5 +53,6 @@ function Play() {
   if (game === 'nonogram') return <NonogramGame key={k} {...props} />;
   if (game === 'hunch') return <HunchGame key={k} {...props} />;
   if (game === 'morph') return <MorphGame key={k} {...props} />;
+  if (game === 'crossword') return <CrosswordGame key={k} {...props} />;
   return null;
 }

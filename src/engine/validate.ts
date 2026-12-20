@@ -12,11 +12,12 @@ import type { KakuroPuzzle } from './kakuro/kakuro';
 import type { NonogramPuzzle } from './nonogram/nonogram';
 import { hardModeProblem, scoreGuess, type HunchPuzzle } from './hunch/hunch';
 import { oneApart, type MorphPuzzle } from './morph/morph';
+import type { CrosswordPuzzle } from './crossword/crossword';
 
 /** Word games check typed words against the dictionary when one is available (the server). */
 export interface WordCheck { isWord: (w: string) => boolean }
 
-export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram' | 'hunch' | 'morph';
+export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram' | 'hunch' | 'morph' | 'crossword';
 
 export interface SudokuBank { givens: string; solution: string }
 export interface CrownsBank { n: number; regions: string; solution: number[] }
@@ -49,6 +50,12 @@ export function isSolved(game: PlayableGame, puzzle: unknown, state: unknown, wo
       prev = w;
     }
     return prev === p.end;
+  }
+  if (game === 'crossword') {
+    const p = puzzle as CrosswordPuzzle;
+    const L = s.letters;
+    if (!Array.isArray(L) || L.length !== p.w * p.h) return false;
+    return Array.from(p.solution).every((ch, i) => ch === '#' || L[i] === ch);
   }
   if (game === 'sudoku') {
     const p = puzzle as SudokuBank;
@@ -127,6 +134,14 @@ export function ghostOf(game: PlayableGame, puzzle: unknown, state: unknown): Gh
     const cells: number[] = [];
     for (let r = 0; r < rows; r++) for (let i = 0; i < p.end.length; i++) cells.push(steps[r] ? (steps[r][i] === p.end[i] ? 1 : 0.3) : 0);
     return { progress: cur === p.end ? 1 : Math.min(0.95, match / p.end.length), cols: p.end.length, rows, cells };
+  }
+  if (game === 'crossword') {
+    const p = puzzle as CrosswordPuzzle;
+    const L = ((state ?? {}) as { letters?: string[] }).letters ?? [];
+    // Which squares hold a letter (never which letter); blocks show faintly for shape.
+    const cells = Array.from(p.grid, (ch, i) => (ch === '#' ? 0.15 : L[i] ? 1 : 0));
+    const whites = Array.from(p.grid).filter(ch => ch !== '#').length || 1;
+    return { progress: Array.from(p.grid).filter((ch, i) => ch !== '#' && L[i]).length / whites, cols: p.w, rows: p.h, cells };
   }
   if (game === 'kakuro') {
     const p = puzzle as KakuroPuzzle;

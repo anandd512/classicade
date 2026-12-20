@@ -18,11 +18,19 @@ import { generateNonogram } from '../src/engine/nonogram/nonogram';
 import { answerPools, generateHunch } from '../src/engine/hunch/hunch';
 import { generateMorph, morphGraphs, MORPH_LEVELS } from '../src/engine/morph/morph';
 import { isClean } from '../src/engine/words/blocklist';
+import { generateCrossword, makeVocab, parseClues } from '../src/engine/crossword/crossword';
 
 const readWords = (f: string) => readFileSync(`data/words/${f}`, 'utf8').split('\n').map(w => w.trim()).filter(Boolean);
 const ESL = readWords('3esl.txt'), TWO = readWords('2of12.txt');
 const HUNCH_POOLS = answerPools(ESL, TWO);
 const MORPH_GRAPHS = morphGraphs(ESL);
+const CLUES = (() => {
+  const { db, problems } = parseClues([3, 4, 5, 6, 7].map(n => readFileSync(`data/clues/${n}.txt`, 'utf8')).join('\n'));
+  if (problems.length) throw new Error(`clue database problems:\n${problems.join('\n')}`);
+  for (const w of Object.keys(db)) if (!isClean(w)) delete db[w];
+  return db;
+})();
+const XW_VOCAB = makeVocab(Object.keys(CLUES));
 const MORPH_ENDS = (n: number) => ESL.filter(w => w.length === n && isClean(w));
 
 const args = process.argv.slice(2);
@@ -63,6 +71,10 @@ const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; le
     perLevel: 200, oversample: 1, levelCounts: { 4: 150, 5: 150 },
     gen: (seed, level) => generateMorph(makeRng(seed), level, MORPH_GRAPHS[MORPH_LEVELS[level].length], MORPH_ENDS(MORPH_LEVELS[level].length)),
   },
+  crossword: {
+    perLevel: 150, oversample: 1.5, levelCounts: { 4: 100, 5: 100 },
+    gen: (seed, level) => generateCrossword(makeRng(seed), level, XW_VOCAB, CLUES),
+  },
   nonogram: {
     perLevel: 150, oversample: 2, levelCounts: { 4: 100, 5: 100 },
     gen: (seed, level) => {
@@ -78,6 +90,9 @@ const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; le
     },
   },
 };
+
+/** Bank id prefixes; most games use their first letter. */
+const PREFIX: Record<string, string> = { crossword: 'x' };
 
 function curate<T extends { grade: Grade }>(cands: T[], want: number): T[] {
   const buckets = new Map<string, T[]>();
@@ -108,7 +123,7 @@ for (const [game, cfg] of Object.entries(GAMES)) {
       cands.push({ seed, ...r });
     }
     const picked = curate(cands, perLevel);
-    picked.forEach((c, i) => bank.push({ id: `${game[0]}${level}-${String(i + 1).padStart(3, '0')}`, level, grade: c.grade, puzzle: c.puzzle }));
+    picked.forEach((c, i) => bank.push({ id: `${PREFIX[game] ?? game[0]}${level}-${String(i + 1).padStart(3, '0')}`, level, grade: c.grade, puzzle: c.puzzle }));
     const mix: Record<string, number> = {};
     for (const p of picked) mix[p.grade.hardest] = (mix[p.grade.hardest] ?? 0) + 1;
     console.log(`${game} L${level}: ${picked.length} curated from ${cands.length} (${tries} tries, ${((Date.now() - t) / 1000).toFixed(1)}s)`, mix);

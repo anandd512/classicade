@@ -34,6 +34,11 @@ export const TECHNIQUES: Partial<Record<GameId, Record<string, string>>> = {
     'What-If': 'Imagine a crown on a cell and follow the forced moves. If something runs out of room, that cell is empty.',
     'Check your work': 'A wrong crown or mark misleads every later deduction.',
   },
+  crossword: {
+    'Crossing Letters': 'Answers share their squares. The letters you already have from crossing words narrow down what fits.',
+    'Fresh Start': 'When an answer has no letters yet, start with the clue you are surest of, then work its crossings.',
+    'Check your work': 'One wrong letter spoils two answers at once. Fix it before going on.',
+  },
   minesweeper: {
     'Satisfied Number': 'A number that already touches its count of flags: every other neighbour is safe. Click it to chord-open them.',
     'Forced Mines': 'A number with exactly as many hidden neighbours as mines still needed: they are all mines.',

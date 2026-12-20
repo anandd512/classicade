@@ -77,8 +77,22 @@ Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hi
   - Flat surfaces with hairline borders.
   - SVG assets everywhere: no emoji or symbol glyphs remain in the UI.
 
-### Phase 3b: Crossword
+### Phase 3b: Crossword ✅
+- **Clues:** an original clue database in `data/clues/`, 1,400 everyday answers, each with a straightforward and a trickier clue. The bank build rejects any clue that contains its own answer.
+- **Grids:** 180°-symmetric templates (every answer at least 3 letters), filled by a fast bitset backtracker that never repeats a word.
+- **Levels:**
+  - 5×5 minis, then 7×7, then 9×9.
+  - Clue style sets the difficulty within a size.
+  - The Daily uses levels 1–3.
+- **Play:**
+  - Tap or type to fill; tap a square again to switch direction.
+  - A clue bar and live clue lists.
+  - Check (counts as a hint) and a coach that fixes errors first, then reveals a letter.
+- **Ghosts:** duel ghosts show filled squares, never letters.
+
 ### Phase 3c: Tiles (tile-placement word game)
+
+### Later
 - **Cloud sync of Classic progress** (dailies already sync) and move-log replay for stronger anti-cheat.
 - **Practice:** a course per game ordered by technique tier. Each lesson has:
   - an explanation;
@@ -86,9 +100,6 @@ Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hi
   - 5 drill puzzles that *require* that technique (bank entries filtered by technique profile);
   - a mastery check.
 - **New games:** Kakuro (sum-combination solver), Nonogram (line solver plus probing grader, curated pixel art).
-
-### Phase 3: Crossword
-Original clue database, 5×5 daily mini plus weekend full-size, and a difficulty model from clue type and crossing density.
 
 ### Phase 4: Market polish
 PWA (installable, offline), sound and haptics, achievements and seasonal events, accessibility audit (screen-reader grid navigation, colour-blind region patterns for Crowns), i18n, analytics funnel, premium tier, and store wrappers.

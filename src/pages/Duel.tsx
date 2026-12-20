@@ -17,8 +17,9 @@ import KakuroGame from '../games/kakuro/KakuroGame';
 import NonogramGame from '../games/nonogram/NonogramGame';
 import HunchGame from '../games/hunch/HunchGame';
 import MorphGame from '../games/morph/MorphGame';
+import CrosswordGame from '../games/crossword/CrosswordGame';
 
-const BOARDS = { sudoku: SudokuGame, crowns: CrownsGame, minesweeper: MinesGame, kakuro: KakuroGame, nonogram: NonogramGame, hunch: HunchGame, morph: MorphGame } as const;
+const BOARDS = { sudoku: SudokuGame, crowns: CrownsGame, minesweeper: MinesGame, kakuro: KakuroGame, nonogram: NonogramGame, hunch: HunchGame, morph: MorphGame, crossword: CrosswordGame } as const;
 
 // ---------------------------------------------------------------- socket + identity
 let socket: Socket | null = null;

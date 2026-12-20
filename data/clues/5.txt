@@ -1,0 +1,397 @@
+# Classicade original crossword clues. Format: answer|easy clue|hard clue
+eerie|Creepy|Unsettlingly strange
+eater|Diner|Picky ___ (fussy one)
+eaten|Consumed|Swallowed up
+tenet|Belief|Principle held true
+enter|Go in|Key on a keyboard
+elite|Best of the best|Upper crust
+tease|Make fun of|Kid
+erase|Rub out|Delete
+terse|Brief and blunt|Curt
+steer|Guide a car|Young ox
+irate|Angry|Fuming
+teens|Ages 13 to 19|Adolescent years
+tense|Nervous|Past or present, in grammar
+sneer|Scornful smile|Curled lip
+trite|Overused|Hackneyed
+inane|Silly|Pointless
+arena|Stadium|Sphere of activity
+treat|Reward|Pay for someone's meal
+inert|Not moving|Chemically inactive
+inter|Bury|Lay to rest
+easel|Artist's stand|Painting support
+lease|Rental agreement|Let
+inner|Inside|Private, as thoughts
+arise|Come up|Get out of bed
+raise|Lift|Pay rise
+niece|Brother's daughter|Aunt's relation
+sleet|Icy rain|Wintry mix
+steel|Strong alloy|Brace oneself
+tepee|Cone-shaped tent|Plains dwelling
+sense|Feeling|Wisdom
+riser|Early ___ (morning person)|Step height
+erect|Upright|Build
+alien|Being from another planet|Foreign
+title|Name of a book|Championship
+otter|Playful river mammal|Animal that floats on its back
+liter|Metric volume|About a quart
+state|Condition|Declare
+taste|Flavour|Style
+error|Mistake|Slip
+stare|Fixed look|Gaze
+resin|Tree sap|Sticky secretion
+rinse|Wash lightly|Hair colour treatment
+risen|Got up|Like bread dough
+siren|Ambulance alarm|Alluring woman
+tiara|Small crown|Pageant headwear
+inlet|Small bay|Narrow sea arm
+alert|Watchful|Warning
+alter|Change|Tailor
+later|Afterwards|"See you ___"
+tenor|Male singing voice|General drift
+liner|Ocean ship|Eye makeup
+snare|Trap|Drum type
+trait|Characteristic|Feature
+linen|Bed sheets|Flax fabric
+learn|Study|Find out
+cease|Stop|Halt
+aisle|Supermarket passage|Wedding walk
+noise|Sound|Din
+stern|Back of a ship|Strict
+arose|Got up|Emerged
+taint|Spoil|Contaminate
+train|Railway vehicle|Coach
+store|Shop|Keep
+elect|Vote in|Choose
+asset|Valuable item|Plus
+ratio|Proportion|Fraction
+alone|By yourself|Solo
+scene|Part of a play|Fuss
+melee|Brawl|Scuffle
+deter|Discourage|Prevent
+slate|Roof tile|Candidate list
+stale|Not fresh|Old
+steal|Rob|Bargain
+least|Smallest|Minimum
+notes|Memos|Musical tones
+stone|Rock|Fruit pit
+onset|Start|Beginning
+lines|Rows|Actor's words
+laser|Light beam|Pointer
+snore|Sleep sound|Bore
+loner|Solitary person|Lone wolf
+stair|Step|Single step
+cater|Supply food|Provide (for)
+react|Respond|Act in return
+crate|Wooden box|Packing box
+trace|Track|Copy through paper
+peter|Dwindle, with "out"|Fizzle, with "out"
+tarot|Fortune-telling cards|Card reading
+trail|Path|Lag behind
+trial|Court case|Test
+oases|Desert springs|Green spots in a desert
+geese|Honking birds|Gaggle
+saint|Holy person|Very patient person
+satin|Shiny fabric|Smooth cloth
+stain|Mark|Dye
+rains|Showers|Pours
+enact|Make law|Perform
+erode|Wear away|Corrode
+crane|Lifting machine|Long-necked bird
+noose|Loop in a rope|Lasso loop
+preen|Groom feathers|Primp
+altar|Church table|Wedding spot
+meter|Gauge|Rhythm of a poem
+stint|Period of work|Spell
+start|Begin|Jump
+stole|Took|Fur wrap
+ensue|Follow|Result
+loser|Not a winner|Runner-up
+sales|Discount events|Revenue
+alias|False name|Pen name
+elder|Older|Tree with berries
+canoe|Paddle boat|Kayak relative
+ocean|Atlantic or Pacific|Vast amount
+agree|Say yes|Concur
+eager|Keen|Enthusiastic
+dense|Thick|Slow-witted
+needs|Requires|Wants
+emcee|Host|Master of ceremonies
+relic|Ancient object|Remnant
+onion|Bulb vegetable|Tear jerker
+caste|Social class|Rank
+unite|Join together|Bond
+untie|Undo knots|Loosen
+since|From then|Because
+scare|Frighten|Fright
+tired|Sleepy|Weary
+steep|Sharp slope|Soak
+rotor|Helicopter blade|Spinner
+drier|Less wet|Clothes machine
+rider|Cyclist|Contract clause
+toast|Crisp bread|Drink tribute
+tails|Coin side|Formal coat
+spree|Binge|Splurge
+roast|Cook in an oven|Comic tribute
+cleat|Sports shoe spike|Rope holder
+greet|Say hello|Welcome
+clear|Transparent|Obvious
+loose|Not tight|Free
+teeth|Biters|Gear cogs
+total|Sum|Wreck
+repel|Drive away|Disgust
+leper|Outcast|Pariah
+ether|Upper air|Old anaesthetic
+three|Number of wishes|Crowd size
+there|In that place|Not here
+trade|Exchange|Craft
+tread|Step|Tyre grip
+diner|Small restaurant|Eater
+utter|Speak|Complete
+crest|Peak|Coat of arms
+atlas|Book of maps|Map collection
+attic|Room under the roof|Loft
+tacit|Unspoken|Implied
+slain|Killed|Murdered
+snail|Slow mover|Escargot
+arson|Fire setting|Torching
+stilt|Pole for walking tall|Long leg
+clean|Not dirty|Wash
+lance|Long spear|Pierce
+genre|Category|Kind
+green|Colour of grass|Eco-friendly
+tripe|Nonsense|Rubbish
+talon|Claw|Hawk's grip
+oasis|Desert spring|Refuge
+scent|Smell|Perfume
+siege|Blockade|Long attack
+tuner|Radio dial|Piano expert
+trill|Warble|Rolled r
+nasal|Of the nose|Twangy
+rerun|Repeat episode|Repeat
+carat|Diamond weight|Gold purity
+aside|To one side|Stage whisper
+snort|Pig sound|Scoff
+inept|Clumsy|Incompetent
+taper|Thin candle|Narrow
+suite|Hotel rooms|Musical set
+ripen|Mature|Age
+elope|Run off to wed|Abscond
+merit|Worth|Deserve
+remit|Payment|Scope
+timer|Kitchen clock|Stopwatch
+ideal|Perfect|Model
+trend|Fad|Tendency
+adore|Love|Worship
+slice|Cut|Portion
+route|Path|Way
+outer|External|Exterior
+slant|Slope|Bias
+score|Points|Twenty
+piece|Part|Chess figure
+tract|Area of land|Pamphlet
+snarl|Growl|Tangle
+eagle|Large bird of prey|Two under par
+torso|Trunk of the body|Body
+roost|Perch|Rule the ___
+roots|Plant bases|Origins
+matte|Not glossy|Flat finish
+creed|Belief|Faith
+radii|Circle lines|Spokes
+miner|Coal worker|Digger
+scale|Weighing machine|Climb
+peace|Calm|No war
+sleep|Slumber|Doze
+sheet|Bed cover|Page
+these|Not those|Here
+order|Command|Sequence
+sheer|See-through|Steep
+snide|Mocking|Sarcastic
+beret|Flat cap|French hat
+solar|Of the sun|Panel type
+meant|Intended|Signified
+opera|Sung drama|Musical drama
+clone|Copy|Twin
+salsa|Spicy dip|Latin dance
+allot|Assign|Distribute
+dealt|Gave out|Handled
+delta|River mouth|Greek letter
+noted|Famous|Written down
+leery|Wary|Suspicious
+spite|Malice|Ill will
+lined|Ruled|Wrinkled
+drone|Hum|Bee
+spire|Steeple|Tower top
+sheen|Gloss|Shine
+salon|Hair shop|Gathering
+sedan|Car type|Saloon
+ruler|Measuring stick|Monarch
+creep|Crawl|Weirdo
+crepe|Thin pancake|Fabric
+tonic|Mixer|Pick-me-up
+tiger|Striped big cat|Fierce person
+actor|Performer|Player
+still|Not moving|Yet
+nurse|Hospital worker|Hold a grudge
+peril|Danger|Risk
+their|Belonging to them|Not our
+paste|Glue|Spread
+spate|Flood|Rush
+laden|Loaded|Burdened
+snipe|Shoot from cover|Bird
+spine|Backbone|Book back
+spare|Extra|Ten pins in two rolls
+spear|Weapon|Pierce
+issue|Problem|Edition
+troll|Monster under a bridge|Online provoker
+oiled|Greased|Lubricated
+oldie|Golden ___ (classic song)|Past hit
+tinge|Faint colour|Trace
+rodeo|Cowboy show|Bronco event
+grate|Fireplace grid|Shred
+great|Wonderful|Large
+times|Occasions|Multiplied by
+stall|Market booth|Delay
+reign|Rule|Monarch's period
+acorn|Oak nut|Squirrel's find
+miser|Penny pincher|Scrooge
+petal|Flower part|Bloom part
+plate|Dish|Licence ___
+leapt|Jumped|Sprang
+pleat|Fold|Skirt fold
+belie|Contradict|Disguise
+pearl|Oyster gem|Gem
+earth|Our planet|Soil
+heart|Organ|Core
+prone|Lying flat|Inclined
+rouse|Wake up|Stir
+drain|Plug hole|Exhaust
+radar|Detection system|Scanner
+idiot|Fool|Dolt
+metro|Subway|City
+agent|Rep|Spy
+poise|Composure|Balance
+canal|Waterway|Channel
+steam|Vapour|Head of ___
+close|Near|Shut
+anger|Rage|Ire
+range|Stove|Scope
+smear|Smudge|Slander
+panel|Board|Group of experts
+penal|Of punishment|Prison-related
+plane|Aircraft|Flat surface
+refer|Mention|Direct
+stool|Seat|Footrest
+sidle|Edge sideways|Creep
+slide|Playground ride|Slip
+yearn|Long|Crave
+taunt|Mock|Jeer
+scant|Scarce|Meagre
+metal|Iron, e.g.|Heavy music
+cello|String instrument|Bow user
+beset|Trouble|Plague
+lasso|Rope loop|Lariat
+realm|Kingdom|Domain
+radio|Wireless|Broadcast
+stoic|Unemotional|Impassive
+spent|Used up|Exhausted
+means|Money|Way
+paint|Colour|Coat
+apart|Separated|Aside
+agile|Nimble|Quick
+mania|Craze|Obsession
+heels|Shoe backs|High shoes
+terms|Conditions|Words
+acute|Sharp|Angle under 90 degrees
+edict|Decree|Order
+tenth|One in ten|Fraction
+rebel|Rise up against authority|Mutineer
+cider|Apple drink|Fruit juice
+entry|Way in|Item in a list
+coast|Shoreline|Glide
+puree|Blended food|Smooth sauce
+ditto|Same again|Likewise
+sonic|Of sound|___ boom
+abate|Lessen|Subside
+ladle|Soup spoon|Dipper
+olden|Old|Days gone by
+spiel|Sales talk|Patter
+dress|Gown|Clothe
+heist|Robbery|Big theft
+algae|Pond scum|Seaweed
+levee|Embankment|River wall
+staid|Sedate|Serious
+prose|Writing|Text
+patio|Paved terrace|Outdoor area
+tribe|Clan|Group
+legit|Lawful, slangily|Genuine
+cadet|Trainee officer|Junior
+print|Type|Publish
+lilac|Purple shrub|Pale purple
+cheer|Shout of support|Gladness
+carol|Christmas song|Hymn
+coral|Reef builder|Pinkish orange
+cedar|Fragrant tree|Wood for chests
+cadre|Core group|Unit
+croon|Sing softly|Hum
+stage|Platform|Phase
+truce|Ceasefire|Peace
+lithe|Supple|Graceful
+singe|Scorch|Burn lightly
+tidal|Of tides|___ wave
+cacti|Desert plants|Spiny plants
+other|Different|Alternative
+recur|Happen again|Repeat
+union|Joining|Labour group
+aural|Of hearing|Heard
+circa|Around, with dates|Approximately
+obese|Very overweight|Heavy
+lapse|Slip|Expire
+haste|Speed|Hurry
+trout|Freshwater fish|Fish
+tutor|Private teacher|Coach
+yeast|Bread riser|Fungus
+ardor|Passion|Zeal
+shine|Glow|Polish
+sauna|Steam room|Hot room
+shear|Cut wool|Clip
+share|Portion|Divide
+years|Ages|Time spans
+price|Cost|Charge
+piano|Keyboard instrument|Soft, in music
+hence|Therefore|Thus
+brine|Salt water|Pickle juice
+dance|Move to music|Ball
+large|Big|Huge
+regal|Royal|Majestic
+glare|Harsh light|Angry stare
+crass|Crude|Tasteless
+miles|Distances|Long way
+slime|Goo|Sludge
+smile|Grin|Beam
+goner|Lost cause|Doomed one
+mores|Customs|Norms
+press|Push|Media
+prior|Previous|Earlier
+louse|Pest|Rat
+suede|Soft leather|Shoe fabric
+early|Before time|Premature
+layer|Level|Hen
+relay|Team race|Pass on
+heron|Wading bird|Fish catcher
+adorn|Decorate|Embellish
+radon|Radioactive gas|Element
+again|Once more|Repeat
+until|Up to|Till
+motel|Roadside hotel|Inn
+ashen|Pale|Grey
+scorn|Contempt|Disdain
+rural|Countryside|Rustic
+recap|Summary|Overview
+caper|Prank|Heist
+slept|Dozed|Rested
+spelt|Wrote letters|Wheat
+testy|Irritable|Touchy
+angel|Heavenly being|Sweetie
+angle|Viewpoint|Corner
+glean|Gather|Collect
