@@ -1,0 +1,212 @@
+/**
+ * Duel rooms: two players race on the same puzzle. Shared by link: /duel/<CODE>.
+ *
+ * Socket events (client → server, all with an ack callback):
+ *   duel:create  {game, level, name}       → {code, pid}
+ *   duel:join    {code, name, pid?}        → {pid}   (pid rejoins a seat after a refresh)
+ *   duel:ready   {ready}
+ *   duel:progress {ghost}                  relayed to the opponent (throttled by clients)
+ *   duel:solved  {state, penalties}        server checks the board; first valid solve wins
+ *   duel:react   {emoji}
+ *   duel:rematch
+ *   duel:leave
+ * Server → client: duel:room (snapshot, personalised with `you`), duel:progress, duel:react.
+ *
+ * The server owns the clock: it schedules the start and measures every finish itself.
+ */
+import crypto from 'node:crypto';
+import type { Server, Socket } from 'socket.io';
+import type { Level } from '../src/engine/types';
+import { isSolved, type PlayableGame } from '../src/engine/validate';
+import { entryById, isPlayable, randomEntry } from './bank';
+import { cleanDisplayName } from './auth/users';
+import type { Auth } from './auth';
+import type { Store } from './store';
+import type express from 'express';
+
+const COUNTDOWN_MS = 3500;
+const PENALTY_MS = 30_000;
+const ROOM_IDLE_MS = 2 * 60 * 60 * 1000;
+const EMOJIS = new Set(['👏', '🔥', '😅', '⚡', '🤯', '🎉']);
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+interface Player {
+  pid: string; name: string; userId: string | null; socketId: string | null;
+  ready: boolean; time: number | null; progress: number; ghost: unknown; rematch: boolean;
+}
+interface Room {
+  code: string; game: PlayableGame; level: Level; puzzleId: string | null; played: Set<string>;
+  state: 'lobby' | 'countdown' | 'playing' | 'finished';
+  startAt: number; winner: number | null; players: Player[]; lastActive: number; round: number;
+}
+
+const rooms = new Map<string, Room>();
+
+function newCode(): string {
+  for (;;) {
+    let c = '';
+    for (let i = 0; i < 6; i++) c += CODE_ALPHABET[crypto.randomInt(CODE_ALPHABET.length)];
+    if (!rooms.has(c)) return c;
+  }
+}
+
+/** What each player sees. Never includes the other player's pid (the rejoin secret). */
+function snapshot(room: Room, you: number) {
+  return {
+    code: room.code, game: room.game, level: room.level, state: room.state, round: room.round,
+    puzzleId: room.state === 'lobby' ? null : room.puzzleId,
+    startAt: room.startAt, serverNow: Date.now(), winner: room.winner, you,
+    players: room.players.map(p => ({ name: p.name, ready: p.ready, connected: !!p.socketId, time: p.time, progress: p.progress, rematch: p.rematch, signedIn: !!p.userId })),
+  };
+}
+
+export function attachDuel(io: Server, app: express.Express, { auth, store }: { auth: Auth; store: Store }) {
+  /** Duels are for signed-in players; their account name is what the opponent sees. */
+  const accountName = async (userId: string | null) => {
+    if (!userId) return null;
+    const user = await store.getUser(userId).catch(() => null);
+    return user ? cleanDisplayName(user.displayName) || 'Player' : null;
+  };
+
+  const broadcast = (room: Room) => {
+    room.players.forEach((p, i) => { if (p.socketId) io.to(p.socketId).emit('duel:room', snapshot(room, i)); });
+  };
+
+  const start = (room: Room) => {
+    const entry = randomEntry(room.game, room.level, room.played);
+    room.puzzleId = entry.id;
+    room.played.add(entry.id);
+    room.state = 'countdown';
+    room.round++;
+    room.startAt = Date.now() + COUNTDOWN_MS;
+    room.winner = null;
+    for (const p of room.players) { p.time = null; p.progress = 0; p.ghost = null; p.rematch = false; }
+    broadcast(room);
+    const round = room.round;
+    setTimeout(() => { if (room.round === round && room.state === 'countdown') { room.state = 'playing'; broadcast(room); } }, COUNTDOWN_MS);
+  };
+
+  // Invite preview: what a link shows before you join.
+  app.get('/api/duel/:code', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    const room = rooms.get(String(req.params.code || '').toUpperCase());
+    if (!room) return res.status(404).json({ error: 'not_found' });
+    res.json({ code: room.code, game: room.game, level: room.level, state: room.state, host: room.players[0]?.name ?? null, seats: 2 - room.players.length });
+  });
+
+  io.on('connection', (socket: Socket) => {
+    const userId = auth.userIdFromCookie(socket.request.headers.cookie);
+    let current: { room: Room; seat: number } | null = null;
+    type Ack = (r: unknown) => void;
+    const ack = (cb: unknown): Ack => (typeof cb === 'function' ? (cb as Ack) : () => undefined);
+
+    const seatIn = (room: Room, seat: number) => {
+      current = { room, seat };
+      room.players[seat].socketId = socket.id;
+      room.lastActive = Date.now();
+      socket.join(`duel:${room.code}`);
+    };
+
+    socket.on('duel:create', async (payload, cb) => {
+      const { game, level } = payload ?? {};
+      const name = await accountName(userId);
+      if (!name) return ack(cb)({ error: 'Sign in to start a duel.', signIn: true });
+      if (!isPlayable(game) || ![1, 2, 3, 4, 5].includes(level)) return ack(cb)({ error: 'Pick a game and level.' });
+      const room: Room = { code: newCode(), game, level, puzzleId: null, played: new Set(), state: 'lobby', startAt: 0, winner: null, players: [], lastActive: Date.now(), round: 0 };
+      const pid = crypto.randomBytes(16).toString('base64url');
+      room.players.push({ pid, name, userId, socketId: null, ready: false, time: null, progress: 0, ghost: null, rematch: false });
+      rooms.set(room.code, room);
+      seatIn(room, 0);
+      ack(cb)({ code: room.code, pid });
+      broadcast(room);
+    });
+
+    socket.on('duel:join', async (payload, cb) => {
+      const room = rooms.get(String(payload?.code || '').toUpperCase());
+      if (!room) return ack(cb)({ error: 'This duel has ended or the link is wrong.' });
+      const name = await accountName(userId);
+      if (!name) return ack(cb)({ error: 'Sign in to join this duel.', signIn: true });
+      // Rejoin: the seat's secret pid, from the same account.
+      const back = room.players.findIndex(p => typeof payload?.pid === 'string' && p.pid === payload.pid && p.userId === userId);
+      if (back >= 0) { seatIn(room, back); ack(cb)({ pid: room.players[back].pid }); return broadcast(room); }
+      if (room.players.some(p => p.userId === userId)) {
+        const seat = room.players.findIndex(p => p.userId === userId); // same account, new tab/device
+        seatIn(room, seat); ack(cb)({ pid: room.players[seat].pid }); return broadcast(room);
+      }
+      if (room.players.length >= 2) return ack(cb)({ error: 'This duel already has two players.' });
+      const pid = crypto.randomBytes(16).toString('base64url');
+      room.players.push({ pid, name, userId, socketId: null, ready: false, time: null, progress: 0, ghost: null, rematch: false });
+      seatIn(room, room.players.length - 1);
+      ack(cb)({ pid });
+      broadcast(room);
+    });
+
+    socket.on('duel:ready', (payload, cb) => {
+      if (!current || current.room.state !== 'lobby') return ack(cb)({ error: 'Not in a lobby.' });
+      const { room, seat } = current;
+      room.players[seat].ready = !!payload?.ready;
+      if (room.players.length === 2 && room.players.every(p => p.ready)) start(room); else broadcast(room);
+      ack(cb)({ ok: true });
+    });
+
+    socket.on('duel:progress', payload => {
+      if (!current || current.room.state !== 'playing') return;
+      const g = payload?.ghost;
+      if (!g || typeof g.progress !== 'number' || !Array.isArray(g.cells) || g.cells.length > 400) return;
+      const { room, seat } = current;
+      const p = room.players[seat];
+      p.progress = Math.max(0, Math.min(1, g.progress));
+      p.ghost = { progress: p.progress, cols: g.cols | 0, rows: g.rows | 0, cells: g.cells.map((x: unknown) => Math.max(0, Math.min(1, Number(x) || 0))) };
+      room.lastActive = Date.now();
+      socket.to(`duel:${room.code}`).emit('duel:progress', { seat, ghost: p.ghost });
+    });
+
+    socket.on('duel:solved', (payload, cb) => {
+      if (!current || current.room.state !== 'playing') return ack(cb)({ error: 'Not playing.' });
+      const { room, seat } = current;
+      const p = room.players[seat];
+      if (p.time !== null) return ack(cb)({ ok: true });
+      const entry = room.puzzleId ? entryById(room.game, room.puzzleId) : null;
+      if (!entry || !isSolved(room.game, entry.puzzle, payload?.state)) return ack(cb)({ error: "That board isn't solved." });
+      const penalties = Math.max(0, Math.min(50, Number.isInteger(payload?.penalties) ? payload.penalties : 0));
+      p.time = Date.now() - room.startAt + penalties * PENALTY_MS;
+      p.progress = 1;
+      room.winner = room.winner ?? seat;
+      room.state = 'finished';
+      ack(cb)({ ok: true });
+      broadcast(room);
+    });
+
+    socket.on('duel:react', payload => {
+      if (!current || !EMOJIS.has(payload?.emoji)) return;
+      io.to(`duel:${current.room.code}`).emit('duel:react', { seat: current.seat, emoji: payload.emoji });
+    });
+
+    socket.on('duel:rematch', (_p, cb) => {
+      if (!current || current.room.state !== 'finished') return ack(cb)({ error: 'Not finished.' });
+      const { room, seat } = current;
+      room.players[seat].rematch = true;
+      if (room.players.length === 2 && room.players.every(p => p.rematch)) start(room); else broadcast(room);
+      ack(cb)({ ok: true });
+    });
+
+    const leave = () => {
+      if (!current) return;
+      const { room, seat } = current;
+      const p = room.players[seat];
+      if (p && p.socketId === socket.id) p.socketId = null;
+      // A lobby seat that's left is freed so someone else can take it.
+      if (room.state === 'lobby' && seat === 1 && !p.socketId) room.players.splice(1, 1);
+      socket.leave(`duel:${room.code}`);
+      current = null;
+      broadcast(room);
+    };
+    socket.on('duel:leave', leave);
+    socket.on('disconnect', leave);
+  });
+
+  setInterval(() => {
+    const now = Date.now();
+    for (const [code, room] of rooms) if (now - room.lastActive > ROOM_IDLE_MS && room.players.every(p => !p.socketId)) rooms.delete(code);
+  }, 10 * 60 * 1000).unref();
+}

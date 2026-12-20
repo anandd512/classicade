@@ -1,0 +1,97 @@
+/**
+ * Talks to the Classicade server. The session is an HttpOnly cookie, so the client only
+ * keeps a cached copy of "who am I" for rendering.
+ */
+import { useSyncExternalStore } from 'react';
+import { mergeServerDailies, setStoreUser } from './store';
+import { clearBankCache } from './bank';
+
+export interface Me { id: string; email: string | null; displayName: string; providers: string[] }
+export interface AuthConfig { enabled: boolean; email: boolean; microsoft: boolean }
+
+export class ApiError extends Error { constructor(public status: number, message: string) { super(message); } }
+
+export async function api<T = unknown>(path: string, opts: { method?: string; body?: unknown } = {}): Promise<T> {
+  const res = await fetch(path, {
+    method: opts.method ?? (opts.body ? 'POST' : 'GET'),
+    headers: opts.body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    credentials: 'same-origin',
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error || 'Something went wrong.');
+  return data as T;
+}
+
+// ---------------------------------------------------------------- auth state
+interface AuthState { ready: boolean; online: boolean; me: Me | null; config: AuthConfig }
+let state: AuthState = { ready: false, online: false, me: null, config: { enabled: false, email: false, microsoft: false } };
+const subs = new Set<() => void>();
+const ME_KEY = 'classicade.me';
+const set = (patch: Partial<AuthState>) => {
+  state = { ...state, ...patch };
+  if ('me' in patch) {
+    // Remembered so a signed-in player can keep playing offline; progress follows the account.
+    if (patch.me) localStorage.setItem(ME_KEY, JSON.stringify(patch.me)); else if (state.online) localStorage.removeItem(ME_KEY);
+    setStoreUser(patch.me?.id ?? null);
+    if (!patch.me) clearBankCache();
+  }
+  subs.forEach(s => s());
+};
+
+export const useAuth = () => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb); }, () => state);
+export const getAuth = () => state;
+
+export async function refreshAuth() {
+  try {
+    const [config, me] = await Promise.all([api<AuthConfig>('/api/auth/config'), api<{ user: Me | null }>('/api/me')]);
+    set({ ready: true, online: true, config, me: me.user });
+    if (me.user) syncDailies();
+  } catch {
+    // Offline: whoever last signed in on this device can keep playing; their solves stay local.
+    let cached: Me | null = null;
+    try { cached = JSON.parse(localStorage.getItem(ME_KEY) || 'null'); } catch { /* ignore */ }
+    set({ ready: true, online: false, me: cached });
+  }
+}
+
+export async function syncDailies() {
+  try {
+    const { results } = await api<{ results: { day: string; game: string; time: number; hints: number; mistakes: number; stars: number }[] }>('/api/daily/mine');
+    mergeServerDailies(results);
+  } catch { /* offline: local record stands */ }
+}
+
+export const startEmail = (email: string) => api('/api/auth/email/start', { body: { email } });
+export async function verifyEmail(email: string, code: string) {
+  const { user } = await api<{ user: Me }>('/api/auth/email/verify', { body: { email, code } });
+  set({ me: user });
+  syncDailies();
+  return user;
+}
+export const microsoftUrl = (returnTo = location.pathname) => `/api/auth/oauth/microsoft/start?returnTo=${encodeURIComponent(returnTo)}`;
+export async function signOut() { await api('/api/auth/logout', { body: {} }); set({ me: null }); }
+export async function rename(displayName: string) {
+  const { user } = await api<{ user: Me }>('/api/me', { method: 'PATCH', body: { displayName } });
+  set({ me: user });
+}
+export async function deleteAccount() { await api('/api/me', { method: 'DELETE', body: {} }); set({ me: null }); }
+
+// ---------------------------------------------------------------- daily
+const tokenKey = (game: string, day: string) => `classicade.dailyToken.${day}.${game}`;
+
+/** Asks the server to start the clock on today's puzzle (once per game per day). */
+export async function ensureDailyToken(game: string, day: string) {
+  if (!state.online || localStorage.getItem(tokenKey(game, day))) return;
+  try {
+    const r = await api<{ day: string; token: string }>('/api/daily/start', { body: { game } });
+    if (r.day === day) localStorage.setItem(tokenKey(game, day), r.token);
+  } catch { /* offline: the solve will just be unranked */ }
+}
+
+export interface SubmitResult { first: boolean; ranked: boolean; rank: number | null; of: number; points: number }
+
+export async function submitDaily(game: string, day: string, payload: { state: unknown; time: number; hints: number; mistakes: number }): Promise<SubmitResult | null> {
+  if (!state.online || !state.me) return null;
+  return api<SubmitResult>('/api/daily/submit', { body: { game, day, token: localStorage.getItem(tokenKey(game, day)), ...payload, time: Math.round(payload.time) } });
+}

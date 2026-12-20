@@ -2,14 +2,22 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import type { BankEntry } from '../engine/types';
 import { loadBank } from '../lib/bank';
-import { dateKey, pickDaily } from '../lib/daily';
+import { DAILY_EPOCH_KEY, dateKey, pickDaily } from '../lib/daily';
 import { gameById, type GameId } from '../lib/registry';
 import type { Mode } from '../lib/store';
 import SudokuGame from '../games/sudoku/SudokuGame';
 import CrownsGame from '../games/crowns/CrownsGame';
 import MinesGame from '../games/minesweeper/MinesGame';
+import { RequireSignIn } from '../components/SignIn';
 
-export default function Play() {
+/** Every game needs an account. */
+export default function PlayGate() {
+  const { game } = useParams();
+  const meta = gameById(game ?? '');
+  return <RequireSignIn title={meta ? `Sign in to play ${meta.name}` : undefined}><Play /></RequireSignIn>;
+}
+
+function Play() {
   const { game, mode, id } = useParams() as { game: GameId; mode: Mode; id?: string };
   const [entry, setEntry] = useState<BankEntry<any> | null>(null);
   const [err, setErr] = useState('');
@@ -20,7 +28,9 @@ export default function Play() {
     setEntry(null);
     if (!meta?.available) return;
     loadBank(game).then(bank => {
-      const e = mode === 'daily' ? pickDaily(bank, game, today) : bank.find(b => b.id === id);
+      const archiveDay = mode === 'archive' && id && /^\d{4}-\d{2}-\d{2}$/.test(id) && id >= DAILY_EPOCH_KEY && id < today ? id : null;
+      if (mode === 'archive' && !archiveDay) return setErr(id === today ? "That's today's puzzle. Play it from the Daily page." : 'No daily was published for that date.');
+      const e = mode === 'daily' ? pickDaily(bank, game, today) : archiveDay ? pickDaily(bank, game, archiveDay) : bank.find(b => b.id === id);
       if (!e) setErr('Puzzle not found.'); else setEntry(e);
     }).catch(e => setErr(String(e.message ?? e)));
   }, [game, mode, id, meta, today]);
@@ -29,8 +39,8 @@ export default function Play() {
   if (err) return <div className="container page"><h1>Hmm.</h1><p className="muted">{err}</p><Link className="btn" to={`/g/${game}`}>Back</Link></div>;
   if (!entry) return <div className="container page"><p className="faint">Shuffling the deck…</p></div>;
 
-  const props = { entry, mode, dailyKey: mode === 'daily' ? today : undefined };
-  const k = `${mode}:${entry.id}`;
+  const props = { entry, mode, dailyKey: mode === 'daily' ? today : mode === 'archive' ? id : undefined };
+  const k = `${mode}:${id ?? ''}:${entry.id}`;
   if (game === 'sudoku') return <SudokuGame key={k} {...props} />;
   if (game === 'crowns') return <CrownsGame key={k} {...props} />;
   if (game === 'minesweeper') return <MinesGame key={k} {...props} />;

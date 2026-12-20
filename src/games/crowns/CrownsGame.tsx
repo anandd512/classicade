@@ -47,6 +47,7 @@ export default function CrownsGame({ entry, mode, dailyKey }: { entry: BankEntry
       commit({ marks });
     },
     session.addHint,
+    session.hintsAllowed,
   );
 
   const setCell = (i: number, v: number) => {
@@ -136,10 +137,10 @@ export default function CrownsGame({ entry, mode, dailyKey }: { entry: BankEntry
       <div className="crw-progress">
         {Array.from({ length: n }, (_, i) => <i key={i} className={i < crownsPlaced ? 'on' : ''} />)}
       </div>
-      <div className="sdk-tools" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
+      <div className="sdk-tools" style={{ gridTemplateColumns: `repeat(${session.hintsAllowed ? 3 : 2}, 1fr)` }}>
         <button className="tool" onClick={undo} disabled={hist.i === 0}><Icon.Undo /><span>Undo</span></button>
         <button className="tool" onClick={() => { ladder.close(); commit({ marks: cur.marks.map(m => (m === 1 ? 0 : m)) }); }}><Icon.Eraser /><span>Clear ✕</span></button>
-        <button className="tool hint" onClick={ladder.open}><Icon.Bulb /><span>Hint</span></button>
+        {session.hintsAllowed && <button className="tool hint" onClick={ladder.open}><Icon.Bulb /><span>Hint</span></button>}
       </div>
     </div>
   );

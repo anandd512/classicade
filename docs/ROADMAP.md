@@ -15,17 +15,30 @@
 | Expert | X-Wing, XY/XYZ-Wing, Swordfish, colouring | 9×9, pair/triple locks | 30×16/99, patterns and counting |
 | World-Class | Forcing chains, minimal grids | 10–11, deep locks and what-ifs | 30×20/130, frontier logic and endgames |
 
-Banks are curated round-robin across each level's *key technique*, so a level is a varied diet rather than one trick repeated. Daily difficulty ramps Mon→Sun (Casual → World-Class), the way newspaper puzzle editors schedule it.
+Banks are curated round-robin across each level's *key technique*, so a level is a varied diet rather than one trick repeated. Daily puzzles use only levels 1–3 so they appeal to everyone, ramping through the week: Mon–Tue Beginner, Wed–Fri Casual, Sat–Sun Skilled. Expert and World-Class live in Classic mode.
 
 ## Phases
 ### Phase 1: Foundation ✅
 Design system (dark/light), Home, Game hubs, level ladder, Daily set with streaks, Profile/stats/settings, save/resume, share results.
 Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hint coach.
 
-### Phase 2: Social and learning
-- **Backend:** accounts (guest → Google/Apple/email), cloud sync, server-pinned daily schedule (UTC), and move-log replay validation for anti-cheat.
-- **Leaderboards:** daily winner per game, all-time per game, and a cross-game "Crown of the day" (sum of normalised daily ranks).
-- **Duel:** `/duel/:code` room links, a WebSocket room, a countdown start, and the opponent's progress shown live as a *ghost*: Sudoku heat-map of filled cells (never digits), Crowns crown count, Minesweeper % cleared. Plus emotes and rematch.
+### Phase 2a: Accounts, leaderboards and duels ✅
+- **Hosting:** an Azure Web App running one Node 24 process (app, API and duel sockets), deployed by GitHub Actions, like CardArena.
+- **Accounts are required to play:** email codes or Microsoft. Puzzle banks are served to signed-in players only, and progress is kept per account.
+- **The daily resets at midnight India time for everyone.** Daily puzzles use levels 1–3 only. Solves are verified by the server (board check plus a start token), and hints add 30s each.
+- **Leaderboards:**
+  - today, per game and across games (1000 points to the fastest, a share for everyone else);
+  - all-time, with points folded in as each day ends.
+- **Daily calendar:** any past day can be replayed as practice, never ranked and never counted toward streaks.
+- **Duels:** `/duel/<code>` rooms, a server-timed countdown, live opponent progress ("ghosts" that never leak answers), reactions, rematch, and resume after a reload.
+- **Mobile web:**
+  - saves on every move and on page hide, so a reload or a killed tab never loses a game;
+  - no pull-to-refresh on game screens;
+  - touch fixes for iOS and Android;
+  - installable (manifest and icons).
+
+### Phase 2b: Learning and new games
+- **Cloud sync of Classic progress** (dailies already sync) and move-log replay for stronger anti-cheat.
 - **Practice:** a course per game ordered by technique tier. Each lesson has:
   - an explanation;
   - an animated demonstration, built by replaying the solver's own `Step` objects on a curated board (so every demo is exact and generated, not hand-animated);

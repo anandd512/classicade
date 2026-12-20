@@ -1,13 +1,21 @@
 /**
- * Local-first persistence. Everything a player does is saved on-device immediately;
- * the Phase 2 sync service will mirror this shape to the cloud for accounts and leaderboards.
+ * Local-first persistence, scoped to the signed-in account.
+ *   classicade.v1          device: settings (theme etc.)
+ *   classicade.v1.u.<id>   one account's progress: solves, dailies, archive
+ *   classicade.v1.u.<id>.saves  games in progress, written on every move so a reload
+ *                          (or a phone killing the tab) never loses a position
+ * Playing requires an account, so progress always belongs to someone. Progress made on this
+ * device before accounts were required is handed to the first account that signs in here.
+ * Daily solves are also recorded on the server, which is what leaderboards and cross-device
+ * streaks use (see mergeServerDailies).
  */
 import { useSyncExternalStore } from 'react';
 import type { Level } from '../engine/types';
 import type { GameId } from './registry';
-import { addDays, dateKey } from './daily';
+import { addDays, dailyLevel, dateKey } from './daily';
 
-export type Mode = 'classic' | 'daily';
+/** archive = a past day's daily, replayed as practice: never ranked, never part of a streak. */
+export type Mode = 'classic' | 'daily' | 'duel' | 'archive';
 
 export interface Settings {
   theme: 'dark' | 'light';
@@ -26,36 +34,68 @@ interface Data {
   settings: Settings;
   solves: Record<string, SolveRecord>;
   daily: Record<string, Partial<Record<GameId, SolveRecord>>>;
+  archive: Record<string, Partial<Record<GameId, SolveRecord>>>;
   saves: Record<string, SaveSlot>;
 }
 
-const KEY = 'classicade.v1';
+const DEVICE_KEY = 'classicade.v1';
+const userKey = (id: string) => `classicade.v1.u.${id}`;
+const PROGRESS = ['solves', 'daily', 'archive', 'saves'] as const;
 const DEFAULTS: Data = {
   v: 1,
   settings: { theme: 'dark', showMistakes: true, highlightPeers: true, autoCross: true, sound: true },
-  solves: {}, daily: {}, saves: {},
+  solves: {}, daily: {}, archive: {}, saves: {},
 };
 
-function load(): Data {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return structuredClone(DEFAULTS);
-    const d = JSON.parse(raw);
-    return { ...structuredClone(DEFAULTS), ...d, settings: { ...DEFAULTS.settings, ...d.settings } };
-  } catch {
-    return structuredClone(DEFAULTS);
+const read = (k: string): Record<string, any> | null => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch { return null; } };
+const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* quota */ } };
+const hasProgress = (d: Record<string, any> | null) => !!d && PROGRESS.some(p => d[p] && Object.keys(d[p]).length > 0);
+
+let userId: string | null = null;
+
+function loadFor(id: string | null): Data {
+  const device = read(DEVICE_KEY) ?? {};
+  const base: Data = { ...structuredClone(DEFAULTS), settings: { ...DEFAULTS.settings, ...device.settings } };
+  if (!id) return base;
+  let mine = read(userKey(id));
+  if (!mine && hasProgress(device)) {
+    // First account on this device inherits progress from before sign-in was required.
+    mine = Object.fromEntries(PROGRESS.map(p => [p, device[p] ?? {}]));
+    write(userKey(id), mine);
+    write(DEVICE_KEY, { v: 1, settings: base.settings });
   }
+  const saves = read(savesKey(id)) ?? mine?.saves ?? {};
+  return { ...base, ...Object.fromEntries(PROGRESS.map(p => [p, mine?.[p] ?? {}])), saves } as Data;
 }
 
-let data = load();
+const savesKey = (id: string) => `${userKey(id)}.saves`;
+const writeSaves = () => { if (userId) write(savesKey(userId), data.saves); };
+
+function persist() {
+  write(DEVICE_KEY, { ...(read(DEVICE_KEY) ?? {}), v: 1, settings: data.settings });
+  if (userId) write(userKey(userId), Object.fromEntries(PROGRESS.filter(p => p !== 'saves').map(p => [p, data[p]])));
+  writeSaves();
+}
+
+let data = loadFor(null);
 const subs = new Set<() => void>();
+const notify = () => subs.forEach(s => s());
+
+/** Switches progress to this account (null = signed out: settings only, nothing to play). */
+export function setStoreUser(id: string | null) {
+  if (id === userId) return;
+  persist();
+  userId = id;
+  data = loadFor(id);
+  notify();
+}
 
 export function update(fn: (d: Data) => void) {
   const next = structuredClone(data);
   fn(next);
   data = next;
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* quota */ }
-  subs.forEach(s => s());
+  persist();
+  notify();
 }
 
 export const getData = () => data;
@@ -72,15 +112,10 @@ export const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) => up
 export const saveKey = (game: GameId, mode: Mode, id: string) => `${game}:${mode}:${id}`;
 export const getSave = (k: string) => data.saves[k];
 export const writeSave = (k: string, slot: SaveSlot) => {
-  data.saves[k] = slot; // hot path: mutate without notifying, persist lazily
-  persistSoon();
+  data.saves[k] = slot; // hot path: no re-render, but written to storage immediately
+  writeSaves();
 };
 export const clearSave = (k: string) => update(d => { delete d.saves[k]; });
-let persistTimer: ReturnType<typeof setTimeout> | undefined;
-function persistSoon() {
-  clearTimeout(persistTimer);
-  persistTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* quota */ } }, 400);
-}
 
 // ---------------------------------------------------------------- results
 export interface SolveOutcome { isBest: boolean; prevBest?: number; streak: number; firstDailyToday: boolean }
@@ -92,12 +127,16 @@ export function recordSolve(game: GameId, puzzleId: string, rec: SolveRecord, da
     const k = `${game}:${puzzleId}`;
     const old = d.solves[k];
     if (!old || rec.time < old.time || rec.stars > old.stars) d.solves[k] = rec;
-    if (dailyKey) {
+    if (dailyKey && rec.mode === 'archive') {
+      d.archive[dailyKey] = d.archive[dailyKey] ?? {};
+      const prev = d.archive[dailyKey]![game];
+      if (!prev || rec.time < prev.time) d.archive[dailyKey]![game] = rec;
+    } else if (dailyKey) {
       firstDailyToday = !d.daily[dailyKey] || !Object.keys(d.daily[dailyKey]!).length;
       d.daily[dailyKey] = d.daily[dailyKey] ?? {};
       if (!d.daily[dailyKey]![game]) d.daily[dailyKey]![game] = rec;
     }
-    delete d.saves[`${game}:${rec.mode}:${puzzleId}`];
+    delete d.saves[`${game}:${rec.mode}:${rec.mode === 'archive' ? dailyKey : puzzleId}`];
   });
   return { isBest: prevBest === undefined || rec.time < prevBest, prevBest, streak: streakInfo().current, firstDailyToday };
 }
@@ -146,4 +185,18 @@ export function starsFor(hints: number, mistakes: number): number {
   if (hints === 0 && mistakes === 0) return 3;
   if (hints <= 1 && mistakes <= 2) return 2;
   return 1;
+}
+
+/** Folds daily solves recorded on the server (e.g. from another device) into this device's
+ * record, so streaks follow the account. Local entries win where both exist. */
+export function mergeServerDailies(rows: { day: string; game: string; time: number; hints: number; mistakes: number; stars: number }[]) {
+  const missing = rows.filter(r => !data.daily[r.day]?.[r.game as GameId]);
+  if (!missing.length) return;
+  update(d => {
+    for (const r of missing) {
+      const g = r.game as GameId;
+      d.daily[r.day] = d.daily[r.day] ?? {};
+      d.daily[r.day]![g] = { time: r.time, stars: r.stars, hints: r.hints, mistakes: r.mistakes, at: Date.now(), level: dailyLevel(g, r.day), mode: 'daily' };
+    }
+  });
 }

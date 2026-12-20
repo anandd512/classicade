@@ -71,8 +71,8 @@ export default function Home() {
               const [game, mode, id] = k.split(':');
               const g = GAMES.find(x => x.id === game)!;
               return (
-                <Link key={k} to={mode === 'daily' ? `/play/${game}/daily` : `/play/${game}/classic/${id}`} className="card game-card" style={{ ['--c' as any]: g.color, minHeight: 0 }}>
-                  <div className="row"><GameGlyph id={g.id} className="glyph" /><div><h3>{g.name}</h3><div className="faint" style={{ fontSize: 12.5 }}>{mode === 'daily' ? 'Daily' : `Puzzle ${id}`}</div></div></div>
+                <Link key={k} to={mode === 'daily' ? `/play/${game}/daily` : `/play/${game}/${mode}/${id}`} className="card game-card" style={{ ['--c' as any]: g.color, minHeight: 0 }}>
+                  <div className="row"><GameGlyph id={g.id} className="glyph" /><div><h3>{g.name}</h3><div className="faint" style={{ fontSize: 12.5 }}>{mode === 'daily' ? 'Daily' : mode === 'archive' ? `Daily archive · ${id}` : `Puzzle ${id}`}</div></div></div>
                   <div className="foot"><span className="chip"><Icon.Clock /> {fmtTime(s.elapsed)}</span><span className="chip game">Resume <Icon.Next /></span></div>
                 </Link>
               );

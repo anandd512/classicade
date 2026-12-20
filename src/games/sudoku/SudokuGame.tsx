@@ -32,6 +32,7 @@ export default function SudokuGame({ entry, mode, dailyKey }: { entry: BankEntry
     () => sudokuHint(cur.values, solution),
     m => { setSel(m.cell); place(m.cell, m.digit, true); },
     session.addHint,
+    session.hintsAllowed,
   );
 
   function place(cell: number, d: number, fromHint = false) {
@@ -138,13 +139,13 @@ export default function SudokuGame({ entry, mode, dailyKey }: { entry: BankEntry
 
   const controls = (
     <div className="sdk-controls">
-      <div className="sdk-tools">
+      <div className="sdk-tools" style={session.hintsAllowed ? undefined : { gridTemplateColumns: 'repeat(3, 1fr)' }}>
         <button className="tool" onClick={undo} disabled={hist.i === 0}><Icon.Undo /><span>Undo</span></button>
         <button className="tool" onClick={() => place(sel, 0)}><Icon.Eraser /><span>Erase</span></button>
         <button className={'tool' + (notesMode ? ' on' : '')} onClick={() => setNotesMode(m => !m)} aria-pressed={notesMode}>
           <Icon.Pencil /><span>Notes {notesMode ? 'on' : 'off'}</span>
         </button>
-        <button className="tool hint" onClick={ladder.open}><Icon.Bulb /><span>Hint</span></button>
+        {session.hintsAllowed && <button className="tool hint" onClick={ladder.open}><Icon.Bulb /><span>Hint</span></button>}
       </div>
       <div className="sdk-pad">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => (

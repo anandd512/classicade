@@ -1,0 +1,73 @@
+# Build, test and deploy Classicade to the Azure Web App "classicade".
+# Same shape as CardArena's pipeline: the release zip carries the built app and its
+# production node_modules, so nothing is built or installed on the server.
+name: Build and deploy Classicade to Azure Web App
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Build client and server
+        run: npm run build
+
+      # Keep only production dependencies in the package.
+      - name: Prune dev dependencies
+        run: npm prune --omit=dev
+
+      - name: Package
+        run: zip -qr release.zip dist build node_modules package.json package-lock.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: node-app
+          path: release.zip
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: build
+    environment: production
+    permissions:
+      id-token: write # OIDC login to Azure, no stored passwords
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: node-app
+
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # clean: wipe the app folder first, so files deleted from the repo leave the site too.
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: classicade
+          slot-name: Production
+          package: release.zip
+          type: zip
+          clean: true
+          restart: true

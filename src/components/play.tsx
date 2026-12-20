@@ -1,24 +1,49 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { BankEntry, Hint } from '../engine/types';
 import { LEVELS } from '../engine/types';
 import { Icon } from './icons';
 import { fmtTime } from '../lib/format';
 import { gameById, type GameId } from '../lib/registry';
-import { clearSave, getSave, recordSolve, saveKey, starsFor, writeSave, type Mode, type SolveOutcome } from '../lib/store';
+import { clearSave, getSave, recordSolve, saveKey, starsFor, writeSave, type Mode, type SaveSlot, type SolveOutcome } from '../lib/store';
 import { techniqueBlurb } from '../lib/techniques';
 import { dateKey, dayNumber } from '../lib/daily';
 import { loadBank } from '../lib/bank';
 import { getData } from '../lib/store';
+import { ensureDailyToken, submitDaily, useAuth, type SubmitResult } from '../lib/api';
+import { openSignIn } from './SignIn';
+
+// ============================================================ duel bridge
+/** Provided by the duel page: a game in duel mode reports moves and its finish here. */
+export interface DuelBridge {
+  onProgress: (state: unknown) => void;
+  onSolved: (state: unknown, penalties: number) => void;
+  /** Opponent panel shown in the side column, and a slim version above the board on phones. */
+  panel: ReactNode;
+  compact: ReactNode;
+  finished: boolean;
+  /** Where this round's board is kept, so a reload mid-race resumes the same position. */
+  saveKey: string;
+  /** When the race started, on this device's clock. */
+  startAtLocal: number;
+}
+const readDuelSave = (k: string) => { try { return JSON.parse(sessionStorage.getItem(k) || 'null') as SaveSlot & { penalties?: number } | null; } catch { return null; } };
+export const DuelContext = createContext<DuelBridge | null>(null);
 
 // ============================================================ session
-export interface SessionResult { time: number; stars: number; hints: number; mistakes: number; outcome: SolveOutcome }
+export interface SessionResult { time: number; stars: number; hints: number; mistakes: number; outcome: SolveOutcome; finalState?: unknown }
 
 export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankEntry<unknown>; dailyKey?: string }) {
   const { game, mode, entry, dailyKey } = opts;
-  const key = saveKey(game, mode, entry.id);
-  const saved = useMemo(() => getSave(key), [key]);
-  const [elapsed, setElapsed] = useState(saved?.elapsed ?? 0);
+  const duel = useContext(DuelContext);
+  const isDuel = mode === 'duel';
+  // Archive saves are per date (two dates can share a puzzle); everything else per puzzle.
+  const key = saveKey(game, mode, mode === 'archive' && dailyKey ? dailyKey : entry.id);
+  const saved = useMemo(() => (isDuel ? (duel ? readDuelSave(duel.saveKey) : null) ?? undefined : getSave(key)), [key, isDuel]); // eslint-disable-line react-hooks/exhaustive-deps
+  const penalties = useRef((saved as { penalties?: number } | undefined)?.penalties ?? 0);
+  useEffect(() => { if (mode === 'daily' && dailyKey) ensureDailyToken(game, dailyKey); }, [mode, dailyKey, game]);
+  // A race clock is the server's: after a reload it picks up from the shared start time.
+  const [elapsed, setElapsed] = useState(() => (isDuel && duel ? Math.max(0, Date.now() - duel.startAtLocal) + penalties.current * 30000 : saved?.elapsed ?? 0));
   const [paused, setPaused] = useState(false);
   const [hints, setHints] = useState(saved?.hints ?? 0);
   const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
@@ -27,40 +52,62 @@ export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankE
   const live = useRef({ elapsed, hints, mistakes, done: false });
   live.current = { elapsed, hints, mistakes, done: !!result };
 
+  const stopped = !!result || (isDuel && !!duel?.finished);
   useEffect(() => {
-    if (paused || result) return;
+    if (paused || stopped) return;
     let last = performance.now();
-    const id = setInterval(() => { const now = performance.now(); setElapsed(e => e + (now - last)); last = now; }, 200);
+    // Take the delta now: React may run the updater later, after `last` has moved on.
+    const id = setInterval(() => { const now = performance.now(); const dt = now - last; last = now; setElapsed(e => e + dt); }, 200);
     return () => clearInterval(id);
-  }, [paused, result]);
+  }, [paused, stopped]);
 
   useEffect(() => {
+    if (isDuel) return; // a race has no pause button
     const onHide = () => { if (document.hidden) setPaused(true); };
     document.addEventListener('visibilitychange', onHide);
     return () => document.removeEventListener('visibilitychange', onHide);
-  }, []);
+  }, [isDuel]);
 
   const flush = useCallback(() => {
     if (live.current.done || stateRef.current === undefined) return;
-    writeSave(key, { state: stateRef.current, elapsed: live.current.elapsed, hints: live.current.hints, mistakes: live.current.mistakes, updated: Date.now() });
-  }, [key]);
+    const slot = { state: stateRef.current, elapsed: live.current.elapsed, hints: live.current.hints, mistakes: live.current.mistakes, updated: Date.now() };
+    if (isDuel) { if (duel) try { sessionStorage.setItem(duel.saveKey, JSON.stringify({ ...slot, penalties: penalties.current })); } catch { /* quota */ } }
+    else writeSave(key, slot);
+  }, [key, isDuel, duel]);
 
+  // Saved on every move (track), every few seconds (for the clock), and whenever the page is
+  // hidden or torn down. Mobile browsers often skip beforeunload, so pagehide and
+  // visibilitychange carry the weight there.
   useEffect(() => {
     const id = setInterval(flush, 3000);
+    const onHidden = () => { if (document.visibilityState === 'hidden') flush(); };
+    window.addEventListener('pagehide', flush);
     window.addEventListener('beforeunload', flush);
-    return () => { clearInterval(id); window.removeEventListener('beforeunload', flush); flush(); };
+    document.addEventListener('visibilitychange', onHidden);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('beforeunload', flush);
+      document.removeEventListener('visibilitychange', onHidden);
+      flush();
+    };
   }, [flush]);
 
-  const track = useCallback((s: S) => { stateRef.current = s; flush(); }, [flush]);
+  const track = useCallback((s: S) => {
+    stateRef.current = s;
+    flush();
+    if (isDuel) duel?.onProgress(s);
+  }, [flush, isDuel, duel]);
 
   const complete = useCallback(() => {
     if (live.current.done) return;
+    live.current.done = true;
+    if (isDuel) { duel?.onSolved(stateRef.current, penalties.current); return; }
     const { elapsed: time, hints: h, mistakes: m } = live.current;
     const stars = starsFor(h, m);
     const outcome = recordSolve(game, entry.id, { time, stars, hints: h, mistakes: m, at: Date.now(), level: entry.level, mode }, dailyKey);
-    live.current.done = true;
-    setResult({ time, stars, hints: h, mistakes: m, outcome });
-  }, [game, entry, mode, dailyKey]);
+    setResult({ time, stars, hints: h, mistakes: m, outcome, finalState: stateRef.current });
+  }, [game, entry, mode, dailyKey, isDuel, duel]);
 
   const restart = useCallback(() => {
     clearSave(key);
@@ -70,17 +117,20 @@ export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankE
 
   return {
     saved: saved?.state as S | undefined, elapsed, paused, setPaused, hints, mistakes, result,
-    addHint: () => setHints(h => h + 1), addMistake: () => setMistakes(m => m + 1), penalize: (ms: number) => setElapsed(e => e + ms),
+    addHint: () => setHints(h => h + 1), addMistake: () => setMistakes(m => m + 1),
+    penalize: (ms: number) => { penalties.current++; setElapsed(e => e + ms); },
+    hintsAllowed: !isDuel, canPause: !isDuel, mode, dailyKey,
     track, complete, restart,
   };
 }
 export type Session = ReturnType<typeof usePlaySession<any>>;
 
 // ============================================================ hint ladder
-export function useHintLadder<M>(compute: () => Hint<M>, apply: (m: M) => void, onOpen: () => void) {
+export function useHintLadder<M>(compute: () => Hint<M>, apply: (m: M) => void, onOpen: () => void, enabled = true) {
   const [hint, setHint] = useState<Hint<M> | null>(null);
   const [rung, setRung] = useState(0);
   const open = () => {
+    if (!enabled) return;
     if (hint) { setRung(r => Math.min(3, r + 1)); return; }
     setHint(compute()); setRung(1); onOpen();
   };
@@ -128,6 +178,7 @@ export function PlayShell(props: {
   board: ReactNode; controls?: ReactNode; side?: ReactNode; onRestart: () => void;
 }) {
   const { game, entry, mode, session, ladder } = props;
+  const duel = useContext(DuelContext);
   const meta = gameById(game)!;
   const lvl = LEVELS[entry.level - 1];
   return (
@@ -135,20 +186,25 @@ export function PlayShell(props: {
       <div className="play">
         <div>
           <div className="play-bar">
-            <Link to={`/g/${game}`} className="btn ghost icon" aria-label="Back"><Icon.Back /></Link>
+            <Link to={mode === 'duel' ? '/duel' : `/g/${game}`} className="btn ghost icon" aria-label="Back"><Icon.Back /></Link>
             <div style={{ minWidth: 0 }}>
               <h1>{meta.name}</h1>
               <div className="row" style={{ gap: 6, marginTop: 2 }}>
                 <span className="chip game">{lvl.name}</span>
-                {mode === 'daily' && <span className="chip"><Icon.Calendar /> Daily #{dayNumber(dateKey())}</span>}
+                {mode === 'daily' && <span className="chip"><Icon.Calendar /> Daily #{dayNumber(session.dailyKey ?? dateKey())}</span>}
+                {mode === 'archive' && session.dailyKey && <span className="chip"><Icon.Calendar /> Daily #{dayNumber(session.dailyKey)} · archive</span>}
+                {mode === 'duel' && <span className="chip"><Icon.Swords /> Duel</span>}
               </div>
             </div>
             <div className="spacer" />
             <span className="timer" aria-label="Elapsed time"><Icon.Clock />{fmtTime(session.elapsed)}</span>
-            <button className="btn icon" onClick={() => session.setPaused(!session.paused)} aria-label={session.paused ? 'Resume' : 'Pause'}>
-              {session.paused ? <Icon.Play /> : <Icon.Pause />}
-            </button>
+            {session.canPause && (
+              <button className="btn icon" onClick={() => session.setPaused(!session.paused)} aria-label={session.paused ? 'Resume' : 'Pause'}>
+                {session.paused ? <Icon.Play /> : <Icon.Pause />}
+              </button>
+            )}
           </div>
+          {duel && <div className="mobile-only">{duel.compact}</div>}
           <div className="board-wrap">
             {props.board}
             {session.paused && !session.result && (
@@ -162,25 +218,29 @@ export function PlayShell(props: {
           </div>
           {props.controls}
           <div className="mobile-coach">{<HintCoach ladder={ladder} game={game} />}</div>
+          {duel && <div className="mobile-coach">{duel.panel}</div>}
         </div>
         <aside className="side">
+          {duel && <div className="desktop-coach">{duel.panel}</div>}
           <div className="desktop-coach"><HintCoach ladder={ladder} game={game} /></div>
           <div className="card panel">
             <h4>This puzzle</h4>
             <div className="row wrap" style={{ gap: 6 }}>
               <span className="chip">#{entry.id}</span>
-              <span className="chip"><Icon.Bulb /> {session.hints} hint{session.hints === 1 ? '' : 's'}</span>
+              {session.hintsAllowed && <span className="chip"><Icon.Bulb /> {session.hints} hint{session.hints === 1 ? '' : 's'}</span>}
               <span className="chip"><Icon.X /> {session.mistakes} mistake{session.mistakes === 1 ? '' : 's'}</span>
             </div>
             <p className="muted" style={{ fontSize: 13, margin: '12px 0 0' }}>{lvl.blurb}</p>
           </div>
           {props.side}
-          <div className="row">
-            <button className="btn sm ghost" onClick={props.onRestart}><Icon.Refresh /> Restart</button>
-          </div>
+          {mode !== 'duel' && (
+            <div className="row">
+              <button className="btn sm ghost" onClick={props.onRestart}><Icon.Refresh /> Restart</button>
+            </div>
+          )}
         </aside>
       </div>
-      {session.result && <ResultModal game={game} entry={entry} mode={mode} result={session.result} />}
+      {session.result && <ResultModal game={game} entry={entry} mode={mode} result={session.result} day={session.dailyKey} />}
     </div>
   );
 }
@@ -198,7 +258,37 @@ function Confetti() {
   );
 }
 
-function ResultModal({ game, entry, mode, result }: { game: GameId; entry: BankEntry<unknown>; mode: Mode; result: SessionResult }) {
+/** Submits a daily solve once the player is signed in (also right after signing in here). */
+function DailyRank({ game, day, result }: { game: GameId; day: string; result: SessionResult }) {
+  const auth = useAuth();
+  const [r, setR] = useState<SubmitResult | null>(null);
+  const [err, setErr] = useState('');
+  const sent = useRef(false);
+  useEffect(() => {
+    if (!auth.me || sent.current) return;
+    sent.current = true;
+    submitDaily(game, day, { state: result.finalState, time: result.time, hints: result.hints, mistakes: result.mistakes })
+      .then(setR).catch((e: Error) => setErr(e.message));
+  }, [auth.me, game, day, result]);
+  if (!auth.online || !auth.config.enabled) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Come back tomorrow to keep it alive.</div>;
+  if (!auth.me) return (
+    <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
+      <span className="muted" style={{ fontSize: 13 }}>Sign in to join today's leaderboard.</span>
+      <button className="btn sm primary" onClick={() => openSignIn()}>Sign in</button>
+    </div>
+  );
+  if (err) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>{err}</div>;
+  if (!r) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Ranking…</div>;
+  if (!r.ranked) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Saved to your account. This solve isn't ranked because its timer couldn't be verified.</div>;
+  return (
+    <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
+      <span><b style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>#{r.rank}</b> <span className="muted" style={{ fontSize: 13 }}>of {r.of} today · {r.points} pts</span></span>
+      <Link className="btn sm" to={`/leaderboard?game=${game}`}><Icon.Trophy /> Leaderboard</Link>
+    </div>
+  );
+}
+
+function ResultModal({ game, entry, mode, result, day }: { game: GameId; entry: BankEntry<unknown>; mode: Mode; result: SessionResult; day?: string }) {
   const nav = useNavigate();
   const meta = gameById(game)!;
   const [toast, setToast] = useState('');
@@ -208,7 +298,7 @@ function ResultModal({ game, entry, mode, result }: { game: GameId; entry: BankE
 
   const share = async () => {
     const stars = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
-    const head = mode === 'daily' ? `Classicade Daily #${dayNumber(dateKey())} · ${meta.name}` : `Classicade · ${meta.name} ${lvl.name}`;
+    const head = mode === 'daily' || mode === 'archive' ? `Classicade Daily #${dayNumber(day ?? dateKey())} · ${meta.name}` : `Classicade · ${meta.name} ${lvl.name}`;
     const text = `${head}\n${stars}  ${fmtTime(result.time)}${result.hints ? `  💡${result.hints}` : ''}${result.outcome.streak > 1 ? `  🔥${result.outcome.streak}` : ''}\n${location.origin}`;
     try {
       if (navigator.share) await navigator.share({ text });
@@ -229,7 +319,7 @@ function ResultModal({ game, entry, mode, result }: { game: GameId; entry: BankE
       {result.stars >= 2 && <Confetti />}
       <div className="modal-back">
         <div className="card modal" style={{ ['--game' as any]: meta.color }}>
-          <div className="eyebrow">{mode === 'daily' ? `Daily #${dayNumber(dateKey())} · ${meta.name}` : `${meta.name} · ${lvl.name}`}</div>
+          <div className="eyebrow">{mode === 'daily' || mode === 'archive' ? `Daily #${dayNumber(day ?? dateKey())}${mode === 'archive' ? ' (archive)' : ''} · ${meta.name}` : `${meta.name} · ${lvl.name}`}</div>
           <h2 style={{ marginTop: 6 }}>{title}</h2>
           <div className="stars">{[1, 2, 3].map(i => <Icon.Star key={i} className={i <= result.stars ? 'on' : ''} />)}</div>
           {result.outcome.isBest && result.hints === 0 && <div style={{ textAlign: 'center' }}><span className="badge-pb"><Icon.Trophy width={16} /> New personal best for {lvl.name}</span></div>}
@@ -238,10 +328,15 @@ function ResultModal({ game, entry, mode, result }: { game: GameId; entry: BankE
             <div><div className="v">{result.hints}</div><div className="k">Hints</div></div>
             <div><div className="v">{result.mistakes}</div><div className="k">Mistakes</div></div>
           </div>
+          {mode === 'archive' && (
+            <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none', marginBottom: 14 }}>
+              <div className="muted" style={{ fontSize: 13 }}>Archive solves are practice: they don't count toward leaderboards or your streak.</div>
+            </div>
+          )}
           {mode === 'daily' && (
             <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none', marginBottom: 14 }}>
               <div className="row"><span className="streak"><Icon.Flame /> {result.outcome.streak}-day streak</span></div>
-              <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Come back tomorrow to keep it alive. Global leaderboards arrive with accounts.</div>
+              {day && <DailyRank game={game} day={day} result={result} />}
             </div>
           )}
           <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none' }}>
@@ -251,8 +346,8 @@ function ResultModal({ game, entry, mode, result }: { game: GameId; entry: BankE
           </div>
           <div className="row" style={{ marginTop: 18, justifyContent: 'space-between' }}>
             <button className="btn" onClick={share}><Icon.Share /> Share</button>
-            {mode === 'daily'
-              ? <Link className="btn primary" to="/daily">Next daily <Icon.Next /></Link>
+            {mode === 'daily' || mode === 'archive'
+              ? <Link className="btn primary" to="/daily">{mode === 'daily' ? 'Next daily' : 'Back to calendar'} <Icon.Next /></Link>
               : <button className="btn primary" onClick={next}>Next puzzle <Icon.Next /></button>}
           </div>
         </div>

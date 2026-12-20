@@ -7,6 +7,8 @@ import { loadBank } from '../lib/bank';
 import { bestTime, gameStreak, getData, levelProgress, useStore } from '../lib/store';
 import { fmtTime } from '../lib/format';
 import { dailyLevel, dateKey } from '../lib/daily';
+import { useAuth } from '../lib/api';
+import { openSignIn } from '../components/SignIn';
 
 export default function GameHub() {
   const { game } = useParams() as { game: GameId };
@@ -14,13 +16,15 @@ export default function GameHub() {
   const nav = useNavigate();
   const [bank, setBank] = useState<BankEntry<unknown>[] | null>(null);
   const d = useStore(s => s);
-  useEffect(() => { if (meta?.available) loadBank(game).then(setBank); }, [game, meta]);
+  const me = useAuth().me;
+  useEffect(() => { setBank(null); if (meta?.available && me) loadBank(game).then(setBank).catch(() => setBank(null)); }, [game, meta, me]);
   if (!meta) return <div className="container page"><h1>Unknown game</h1></div>;
 
   const today = dateKey();
   const dailyDone = d.daily[today]?.[game];
 
   const playLevel = (level: Level) => {
+    if (!me) return openSignIn();
     if (!bank) return;
     const pool = bank.filter(e => e.level === level);
     const data = getData();
@@ -69,28 +73,27 @@ export default function GameHub() {
               <p>A guided course: every technique explained, demonstrated, then drilled.</p>
               <span className="chip" style={{ width: 'fit-content' }}><Icon.Lock /> Phase 2</span>
             </div>
-            <div className="card mode locked">
+            <Link to="/duel" className="card mode">
               <div className="ic"><Icon.Swords /></div><h3>Duel</h3>
               <p>Race a friend on the same puzzle via a room link, watching each other's progress live.</p>
-              <span className="chip" style={{ width: 'fit-content' }}><Icon.Lock /> Phase 2</span>
-            </div>
+            </Link>
           </div>
 
-          <div className="section-head" id="levels"><h2>Levels</h2><span className="faint" style={{ fontSize: 13 }}>{bank ? `${bank.length} hand-graded puzzles` : 'Loading…'}</span></div>
+          <div className="section-head" id="levels"><h2>Levels</h2><span className="faint" style={{ fontSize: 13 }}>{!me ? 'Sign in to play' : bank ? `${bank.length} hand-graded puzzles` : 'Loading…'}</span></div>
           <div className="ladder">
             {LEVELS.map(l => {
               const total = bank?.filter(e => e.level === l.id).length ?? 0;
               const prog = levelProgress(d, game, l.id);
               const best = bestTime(game, l.id);
               return (
-                <button key={l.id} className="card rung" onClick={() => playLevel(l.id)} disabled={!bank} style={{ textAlign: 'left', border: '1px solid var(--line)' }}>
+                <button key={l.id} className="card rung" onClick={() => playLevel(l.id)} disabled={!!me && !bank} style={{ textAlign: 'left', border: '1px solid var(--line)' }}>
                   <div className="lvl"><div className="pips">{[1, 2, 3, 4, 5].map(i => <i key={i} className={'pip' + (i <= l.id ? ' on' : '')} />)}</div></div>
                   <div>
                     <h3>{l.name}</h3>
                     <div className="meta">{meta.levels[l.id]}{best !== undefined && <> · Best <b>{fmtTime(best)}</b></>}</div>
                   </div>
                   <div className="progress">
-                    {prog.solved}/{total} solved
+                    {me ? `${prog.solved}/${total} solved` : 'Sign in to play'}
                     <div className="bar"><i style={{ width: `${total ? (prog.solved / total) * 100 : 0}%` }} /></div>
                   </div>
                 </button>

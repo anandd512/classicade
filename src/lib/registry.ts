@@ -41,7 +41,7 @@ export const GAMES: GameMeta[] = [
     },
   },
   {
-    id: 'minesweeper', name: 'Minesweeper', color: 'var(--c-minesweeper)', available: true, dailyMaxLevel: 4,
+    id: 'minesweeper', name: 'Minesweeper', color: 'var(--c-minesweeper)', available: true,
     tagline: 'Pure logic, zero guessing. Every board is provably fair.',
     rules: ['Numbers count the mines in the 8 surrounding cells.', 'Flag every mine, open every safe cell.', 'Every board is solvable without a single guess.'],
     levels: {

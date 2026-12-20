@@ -65,6 +65,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
       commit(next);
     },
     session.addHint,
+    session.hintsAllowed,
   );
 
   const toggleFlag = (i: number) => {
@@ -95,7 +96,9 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
 
   // ------------------------------------------------ pointer: click, right-click, long-press
   const press = useRef<{ i: number; t: ReturnType<typeof setTimeout>; long: boolean } | null>(null);
+  const lastPointer = useRef<string>('mouse');
   const onDown = (e: React.PointerEvent, i: number) => {
+    lastPointer.current = e.pointerType;
     if (e.button === 2 || boom !== null || session.result) return;
     const t = setTimeout(() => { if (press.current) { press.current.long = true; toggleFlag(i); navigator.vibrate?.(15); } }, 380);
     press.current = { i, t, long: false };
@@ -135,7 +138,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
     if (!started && i === p.start) cls += ' start' + (nudge ? ' nudge' : '');
     cells.push(
       <button key={i} className={cls} onPointerDown={e => onDown(e, i)} onPointerUp={() => onUp(i)} onPointerLeave={() => { if (press.current?.i === i) { clearTimeout(press.current.t); press.current = null; } }}
-        onContextMenu={e => { e.preventDefault(); toggleFlag(i); }} aria-label={`Row ${Math.floor(i / w) + 1} column ${(i % w) + 1}`}>
+        onContextMenu={e => { e.preventDefault(); if (lastPointer.current === 'mouse') toggleFlag(i); }} aria-label={`Row ${Math.floor(i / w) + 1} column ${(i % w) + 1}`}>
         {content}
       </button>,
     );
@@ -162,7 +165,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
         <button className={tool === 'dig' ? 'on' : ''} onClick={() => setTool('dig')} aria-pressed={tool === 'dig'}><Icon.Shovel /> Dig</button>
         <button className={tool === 'flag' ? 'on' : ''} onClick={() => setTool('flag')} aria-pressed={tool === 'flag'}><Icon.Flag /> Flag</button>
       </div>
-      <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game)' }}><Icon.Bulb /> Hint</button>
+      {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game)' }}><Icon.Bulb /> Hint</button>}
     </div>
   );
 
