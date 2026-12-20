@@ -64,7 +64,7 @@
    Boards follow the theme: on dark, a deep board with soft light ink and pastel numbers
    (no white glare); on light, a paper board with deep, high-contrast ink. */
 :root, :root[data-theme='dark'] {
-  --sdk-bg: #1b2140; --sdk-line: rgba(255, 255, 255, .09); --sdk-thick: #6d78a8;
+  --sdk-bg: #1b2140; --sdk-line: #343d68; --sdk-thick: #6d78a8;
   --sdk-given: #eef0fa; --sdk-user: #9cbcff; --sdk-note: #a3aac8;
   --sdk-peer: #283160; --sdk-same: #4a3f17; --sdk-sel: #6f5719;
   --sdk-bad: #ff8b99; --sdk-bad-bg: #4b2230;
@@ -75,7 +75,7 @@
   --n1: #7fb2ff; --n2: #6ee0a3; --n3: #ff8f9c; --n4: #c6a8ff; --n5: #ffb27a; --n6: #6fe2e2; --n7: #e6e9f5; --n8: #a3aac8;
 }
 :root[data-theme='light'] {
-  --sdk-bg: #ffffff; --sdk-line: rgba(26, 29, 46, .14); --sdk-thick: #1a1d2e;
+  --sdk-bg: #ffffff; --sdk-line: #c9cdda; --sdk-thick: #1a1d2e;
   --sdk-given: #1a1d2e; --sdk-user: #2f50c8; --sdk-note: #5c627e;
   --sdk-peer: #eef0f8; --sdk-same: #ffe7b8; --sdk-sel: #ffd27a;
   --sdk-bad: #c81e3a; --sdk-bad-bg: #ffe1e6;

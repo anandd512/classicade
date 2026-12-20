@@ -1,6 +1,6 @@
 /* Kakuro board: white cells reuse the Sudoku cell styles (theme tokens, notes, highlights). */
-:root, :root[data-theme='dark'] { --kk-block: #0f1329; --kk-clue: #d5dbf5; --kk-diag: rgba(255, 255, 255, .28); --kk-line: rgba(255, 255, 255, .12); }
-:root[data-theme='light'] { --kk-block: #2a3158; --kk-clue: #ffffff; --kk-diag: rgba(255, 255, 255, .4); --kk-line: rgba(26, 29, 46, .22); }
+:root, :root[data-theme='dark'] { --kk-block: #0f1329; --kk-clue: #d5dbf5; --kk-diag: rgba(255, 255, 255, .28); --kk-line: #3d4675; }
+:root[data-theme='light'] { --kk-block: #2a3158; --kk-clue: #ffffff; --kk-diag: rgba(255, 255, 255, .4); --kk-line: #b3b8c9; }
 
 .kk-board {
   --size: min(92vw, 560px, calc(100dvh - 330px));

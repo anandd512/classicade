@@ -1,5 +1,5 @@
-:root, :root[data-theme='dark'] { --ng-fill: #dfe4fb; --ng-line: rgba(255, 255, 255, .09); --ng-line5: rgba(255, 255, 255, .34); --ng-cross: #7d86ad; --ng-hair: #232a4d; }
-:root[data-theme='light'] { --ng-fill: #1f2440; --ng-line: rgba(26, 29, 46, .13); --ng-line5: rgba(26, 29, 46, .55); --ng-cross: #9aa0b8; --ng-hair: #eef0f8; }
+:root, :root[data-theme='dark'] { --ng-fill: #dfe4fb; --ng-line: #3d4675; --ng-line5: #8f99c9; --ng-cross: #7d86ad; --ng-hair: #232a4d; }
+:root[data-theme='light'] { --ng-fill: #1f2440; --ng-line: #c2c6d5; --ng-line5: #4a5070; --ng-cross: #9aa0b8; --ng-hair: #eef0f8; }
 
 .ng-wrap { width: 100%; min-width: 0; display: flex; justify-content: center; }
 .ng { display: grid; grid-template-columns: auto auto; grid-template-rows: auto auto; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
