@@ -232,7 +232,8 @@ h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing:
 .game-card .glyph { width: 52px; height: 52px; position: relative; z-index: 1; }
 .game-card h3 { font-size: 22px; }
 .game-card p { margin: 0; color: var(--text-2); font-size: 13.5px; flex: 1; }
-.game-card .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.game-card .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.game-card .foot .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .game-card.soon { cursor: default; }
 .game-card.soon:hover { transform: none; }
 .ribbon { position: absolute; top: 14px; right: 14px; z-index: 2; }
