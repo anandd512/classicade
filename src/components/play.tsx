@@ -1,17 +1,23 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { BankEntry, Hint } from '../engine/types';
 import { LEVELS } from '../engine/types';
 import { Icon } from './icons';
 import { fmtTime } from '../lib/format';
-import { gameById, type GameId } from '../lib/registry';
+import { GAMES, gameById, type GameId } from '../lib/registry';
 import { clearSave, getSave, recordSolve, saveKey, starsFor, writeSave, type Mode, type SaveSlot, type SolveOutcome } from '../lib/store';
 import { techniqueBlurb } from '../lib/techniques';
 import { dateKey, dayNumber } from '../lib/daily';
-import { loadBank } from '../lib/bank';
-import { getData } from '../lib/store';
-import { ensureDailyToken, submitDaily, useAuth, type SubmitResult } from '../lib/api';
+import { loadLevel } from '../lib/bank';
+import { getData, setSetting, streakInfo, useSettings, useStore } from '../lib/store';
+import { dailyDistribution, ensureDailyToken, submitDaily, useAuth, type Distribution, type SubmitResult } from '../lib/api';
+import { useT } from '../lib/i18n';
+import { shareCard } from '../lib/share';
+import { loadDefs, wordsOf } from '../lib/defs';
 import { openSignIn } from './SignIn';
+import { sfx } from '../lib/sfx';
+import { track } from '../lib/telemetry';
+import { addPending, isGuest } from '../lib/store';
 
 // ============================================================ duel bridge
 /** Provided by the duel page: a game in duel mode reports moves and its finish here. */
@@ -31,7 +37,7 @@ const readDuelSave = (k: string) => { try { return JSON.parse(sessionStorage.get
 export const DuelContext = createContext<DuelBridge | null>(null);
 
 // ============================================================ session
-export interface SessionResult { time: number; stars: number; hints: number; mistakes: number; outcome: SolveOutcome; finalState?: unknown }
+export interface SessionResult { time: number; stars: number; hints: number; mistakes: number; outcome: SolveOutcome; finalState?: unknown; trace: number[] }
 
 export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankEntry<unknown>; dailyKey?: string }) {
   const { game, mode, entry, dailyKey } = opts;
@@ -49,6 +55,10 @@ export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankE
   const [mistakes, setMistakes] = useState(saved?.mistakes ?? 0);
   const [result, setResult] = useState<SessionResult | null>(null);
   const stateRef = useRef<S | undefined>(saved?.state as S | undefined);
+  // When each input happened (ms of play time): the server uses it to tell people from bots.
+  const trace = useRef<number[]>(Array.isArray((saved as SaveSlot | undefined)?.trace) ? [...(saved as SaveSlot).trace!] : []);
+  const primed = useRef(false);
+  useEffect(() => { if (!saved) track('puzzle_start', { game, level: entry.level, mode }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const live = useRef({ elapsed, hints, mistakes, done: false });
   live.current = { elapsed, hints, mistakes, done: !!result };
 
@@ -70,7 +80,7 @@ export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankE
 
   const flush = useCallback(() => {
     if (live.current.done || stateRef.current === undefined) return;
-    const slot = { state: stateRef.current, elapsed: live.current.elapsed, hints: live.current.hints, mistakes: live.current.mistakes, updated: Date.now() };
+    const slot = { state: stateRef.current, elapsed: live.current.elapsed, hints: live.current.hints, mistakes: live.current.mistakes, updated: Date.now(), trace: trace.current };
     if (isDuel) { if (duel) try { sessionStorage.setItem(duel.saveKey, JSON.stringify({ ...slot, penalties: penalties.current })); } catch { /* quota */ } }
     else writeSave(key, slot);
   }, [key, isDuel, duel]);
@@ -93,8 +103,14 @@ export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankE
     };
   }, [flush]);
 
-  const track = useCallback((s: S) => {
+  const trackState = useCallback((s: S) => {
     stateRef.current = s;
+    // The first call just registers the starting position; every later one is an input.
+    if (primed.current) {
+      if (trace.current.length < 5000) trace.current.push(Math.round(live.current.elapsed));
+      sfx.tick();
+    }
+    primed.current = true;
     flush();
     if (isDuel) duel?.onProgress(s);
   }, [flush, isDuel, duel]);
@@ -106,21 +122,26 @@ export function usePlaySession<S>(opts: { game: GameId; mode: Mode; entry: BankE
     const { elapsed: time, hints: h, mistakes: m } = live.current;
     const stars = starsFor(h, m);
     const outcome = recordSolve(game, entry.id, { time, stars, hints: h, mistakes: m, at: Date.now(), level: entry.level, mode }, dailyKey);
-    setResult({ time, stars, hints: h, mistakes: m, outcome, finalState: stateRef.current });
+    sfx.solve();
+    track('puzzle_solve', { game, level: entry.level, mode, stars, guest: isGuest() });
+    if (mode === 'daily' && dailyKey && isGuest()) addPending({ game, day: dailyKey, state: stateRef.current, time, hints: h, mistakes: m, trace: trace.current });
+    setResult({ time, stars, hints: h, mistakes: m, outcome, finalState: stateRef.current, trace: trace.current });
   }, [game, entry, mode, dailyKey, isDuel, duel]);
 
   const restart = useCallback(() => {
     clearSave(key);
     stateRef.current = undefined;
+    trace.current = []; primed.current = false;
     setElapsed(0); setHints(0); setMistakes(0); setResult(null); setPaused(false);
   }, [key]);
 
   return {
     saved: saved?.state as S | undefined, elapsed, paused, setPaused, hints, mistakes, result,
-    addHint: () => setHints(h => h + 1), addMistake: () => setMistakes(m => m + 1),
+    addHint: () => { sfx.hint(); track('hint', { game, level: entry.level }); setHints(h => h + 1); },
+    addMistake: () => { sfx.error(); setMistakes(m => m + 1); },
     penalize: (ms: number) => { penalties.current++; setElapsed(e => e + ms); },
     hintsAllowed: !isDuel, canPause: !isDuel, mode, dailyKey,
-    track, complete, restart,
+    track: trackState, complete, restart,
   };
 }
 export type Session = ReturnType<typeof usePlaySession<any>>;
@@ -173,14 +194,67 @@ export function HintCoach({ ladder, game }: { ladder: Ladder; game: GameId }) {
 }
 
 // ============================================================ shell
+export interface MenuItem { label: string; icon?: ReactNode; onClick: () => void; danger?: boolean }
+
+function OverflowMenu({ items }: { items: MenuItem[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  if (!items.length) return null;
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button className="btn icon" aria-haspopup="menu" aria-expanded={open} aria-label="More options" onClick={() => setOpen(o => !o)}><Icon.More /></button>
+      {open && (
+        <div className="menu card" role="menu">
+          {items.map(it => (
+            <button key={it.label} role="menuitem" className={'menu-item' + (it.danger ? ' danger' : '')} onClick={() => { setOpen(false); it.onClick(); }}>
+              {it.icon}{it.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** "Beat Asha's 3:12": a challenge link's target, shown above the board. */
+function useChallenge() {
+  const [params] = useSearchParams();
+  const vs = Number(params.get('vs'));
+  const by = (params.get('by') || 'A friend').slice(0, 20);
+  return Number.isFinite(vs) && vs > 0 ? { vs, by } : null;
+}
+
 export function PlayShell(props: {
   game: GameId; entry: BankEntry<unknown>; mode: Mode; session: Session; ladder: Ladder;
   board: ReactNode; controls?: ReactNode; side?: ReactNode; onRestart: () => void;
+  /** Extra actions for the ⋯ menu (e.g. Sudoku's "Fill all candidates"). */
+  menu?: MenuItem[];
 }) {
   const { game, entry, mode, session, ladder } = props;
   const duel = useContext(DuelContext);
   const meta = gameById(game)!;
   const lvl = LEVELS[entry.level - 1];
+  const settings = useSettings();
+  const T = useT();
+  const auth = useAuth();
+  const challenge = useChallenge();
+  const [rules, setRules] = useState(false);
+  const hideClock = settings.hideTimer && mode === 'classic' && !challenge;
+  const guest = auth.ready && !auth.me && auth.config.enabled;
+  const menu: MenuItem[] = [
+    ...(props.menu ?? []),
+    { label: 'How to play', icon: <Icon.Book />, onClick: () => setRules(true) },
+    ...(mode === 'classic' ? [{ label: settings.hideTimer ? 'Show the timer' : 'Hide the timer', icon: <Icon.Clock />, onClick: () => setSetting('hideTimer', !settings.hideTimer) }] : []),
+    { label: settings.sound ? 'Sound off' : 'Sound on', icon: <Icon.Sound />, onClick: () => setSetting('sound', !settings.sound) },
+    ...(mode !== 'duel' ? [{ label: T('play.restart'), icon: <Icon.Refresh />, onClick: props.onRestart, danger: true }] : []),
+  ];
   return (
     <div className="container" style={{ ['--game' as any]: meta.color }}>
       <div className="play">
@@ -192,26 +266,40 @@ export function PlayShell(props: {
               <div className="row" style={{ gap: 6, marginTop: 2 }}>
                 <span className="chip game">{lvl.name}</span>
                 {mode === 'daily' && <span className="chip"><Icon.Calendar /> Daily #{dayNumber(session.dailyKey ?? dateKey())}</span>}
-                {mode === 'archive' && session.dailyKey && <span className="chip"><Icon.Calendar /> Daily #{dayNumber(session.dailyKey)} · archive</span>}
+                {mode === 'archive' && session.dailyKey && <span className="chip"><Icon.Calendar /> #{dayNumber(session.dailyKey)} · archive</span>}
                 {mode === 'duel' && <span className="chip"><Icon.Swords /> Duel</span>}
               </div>
             </div>
             <div className="spacer" />
-            <span className="timer" aria-label="Elapsed time"><Icon.Clock />{fmtTime(session.elapsed)}</span>
+            {!hideClock && <span className="timer" aria-label="Elapsed time" role="timer"><Icon.Clock />{fmtTime(session.elapsed)}</span>}
             {session.canPause && (
-              <button className="btn icon" onClick={() => session.setPaused(!session.paused)} aria-label={session.paused ? 'Resume' : 'Pause'}>
+              <button className="btn icon" onClick={() => session.setPaused(!session.paused)} aria-label={session.paused ? T('play.resume') : 'Pause'}>
                 {session.paused ? <Icon.Play /> : <Icon.Pause />}
               </button>
             )}
+            <OverflowMenu items={menu} />
           </div>
+          <div className="play-meta mobile-only" aria-live="polite">
+            <span>#{entry.id}</span>
+            {session.hintsAllowed && <span><Icon.Bulb /> {session.hints}</span>}
+            <span><Icon.X /> {session.mistakes}</span>
+            {guest && mode !== 'duel' && <button className="link" onClick={() => { track('signin_open', { from: 'play_meta' }); openSignIn(); }}>Guest · save progress</button>}
+          </div>
+          {challenge && mode === 'classic' && (
+            <div className={'challenge-bar' + (session.elapsed > challenge.vs ? ' behind' : '')}>
+              <Icon.Swords /> Beat {challenge.by}'s <b className="mono">{fmtTime(challenge.vs)}</b>
+              <span className="spacer" />
+              <span className="mono">{session.elapsed <= challenge.vs ? `${fmtTime(challenge.vs - session.elapsed)} left` : `+${fmtTime(session.elapsed - challenge.vs)}`}</span>
+            </div>
+          )}
           {duel && <div className="mobile-only">{duel.compact}</div>}
-          <div className="board-wrap">
+          <div className="board-wrap" role="region" aria-label={`${meta.name} board`}>
             {props.board}
             {session.paused && !session.result && (
               <div className="pause-veil">
                 <div style={{ textAlign: 'center' }}>
-                  <h2 style={{ marginBottom: 12 }}>Paused</h2>
-                  <button className="btn primary" onClick={() => session.setPaused(false)}><Icon.Play /> Resume</button>
+                  <h2 style={{ marginBottom: 12 }}>{T('play.paused')}</h2>
+                  <button className="btn primary" onClick={() => session.setPaused(false)}><Icon.Play /> {T('play.resume')}</button>
                 </div>
               </div>
             )}
@@ -223,24 +311,36 @@ export function PlayShell(props: {
         <aside className="side">
           {duel && <div className="desktop-coach">{duel.panel}</div>}
           <div className="desktop-coach"><HintCoach ladder={ladder} game={game} /></div>
-          <div className="card panel">
+          <div className="card panel desktop-only">
             <h4>This puzzle</h4>
             <div className="row wrap" style={{ gap: 6 }}>
               <span className="chip">#{entry.id}</span>
-              {session.hintsAllowed && <span className="chip"><Icon.Bulb /> {session.hints} hint{session.hints === 1 ? '' : 's'}</span>}
-              <span className="chip"><Icon.X /> {session.mistakes} mistake{session.mistakes === 1 ? '' : 's'}</span>
+              {session.hintsAllowed && <span className="chip"><Icon.Bulb /> {session.hints} {T('play.hints')}</span>}
+              <span className="chip"><Icon.X /> {session.mistakes} {T('play.mistakes')}</span>
             </div>
             <p className="muted" style={{ fontSize: 13, margin: '12px 0 0' }}>{lvl.blurb}</p>
           </div>
-          {props.side}
-          {mode !== 'duel' && (
-            <div className="row">
-              <button className="btn sm ghost" onClick={props.onRestart}><Icon.Refresh /> Restart</button>
+          {guest && mode !== 'duel' && (
+            <div className="card panel desktop-only">
+              <h4>Playing as a guest</h4>
+              <p className="muted" style={{ fontSize: 13, margin: '0 0 10px' }}>Your progress is saved on this device. Sign in to keep it everywhere and join the leaderboards.</p>
+              <button className="btn sm primary" onClick={() => { track('signin_open', { from: 'play_side' }); openSignIn(); }}>{T('signin')}</button>
             </div>
           )}
+          {props.side}
         </aside>
       </div>
-      {session.result && <ResultModal game={game} entry={entry} mode={mode} result={session.result} day={session.dailyKey} />}
+      {rules && (
+        <div className="modal-back" onMouseDown={e => { if (e.target === e.currentTarget) setRules(false); }}>
+          <div className="card modal" role="dialog" aria-label={`How to play ${meta.name}`}>
+            <div className="row" style={{ justifyContent: 'space-between' }}><span className="eyebrow">How to play</span><button className="btn ghost sm icon" onClick={() => setRules(false)} aria-label="Close"><Icon.X /></button></div>
+            <h2 style={{ margin: '6px 0 12px' }}>{meta.name}</h2>
+            <ol className="rules-list">{meta.rules.map((r, i) => <li key={i}>{r}</li>)}</ol>
+            <p className="muted" style={{ fontSize: 13.5 }}>{lvl.name}: {meta.levels[entry.level]}</p>
+          </div>
+        </div>
+      )}
+      {session.result && <ResultModal game={game} entry={entry} mode={mode} result={session.result} day={session.dailyKey} challenge={challenge} />}
     </div>
   );
 }
@@ -258,6 +358,30 @@ function Confetti() {
   );
 }
 
+/** Where today's solvers landed, and where you are among them. */
+function Histogram({ game, refreshKey }: { game: GameId; refreshKey: unknown }) {
+  const [d, setD] = useState<Distribution | null>(null);
+  useEffect(() => { dailyDistribution(game).then(setD).catch(() => undefined); }, [game, refreshKey]);
+  if (!d || d.total < 3) return null;
+  const max = Math.max(...d.buckets.map(b => b.count));
+  const mine = d.you;
+  return (
+    <div className="histo" aria-label="How today's solvers did">
+      <div className="histo-bars">
+        {d.buckets.map((b, i) => {
+          const me = mine !== null && mine >= b.from && (mine < b.to || i === d.buckets.length - 1);
+          return <i key={i} className={me ? 'me' : ''} style={{ height: `${Math.max(6, (b.count / max) * 100)}%` }} title={`${fmtTime(b.from)}–${fmtTime(b.to)}: ${b.count}`} />;
+        })}
+      </div>
+      <div className="row faint" style={{ justifyContent: 'space-between', fontSize: 11.5 }}>
+        <span>{fmtTime(d.buckets[0].from)}</span>
+        {d.fasterThan !== null && <span>Faster than {Math.round((d.fasterThan / Math.max(1, d.total - 1)) * 100)}% of {d.total} solvers</span>}
+        <span>{fmtTime(d.buckets[d.buckets.length - 1].to)}+</span>
+      </div>
+    </div>
+  );
+}
+
 /** Submits a daily solve once the player is signed in (also right after signing in here). */
 function DailyRank({ game, day, result }: { game: GameId; day: string; result: SessionResult }) {
   const auth = useAuth();
@@ -267,50 +391,110 @@ function DailyRank({ game, day, result }: { game: GameId; day: string; result: S
   useEffect(() => {
     if (!auth.me || sent.current) return;
     sent.current = true;
-    submitDaily(game, day, { state: result.finalState, time: result.time, hints: result.hints, mistakes: result.mistakes })
+    submitDaily(game, day, { state: result.finalState, time: result.time, hints: result.hints, mistakes: result.mistakes, trace: result.trace })
       .then(setR).catch((e: Error) => setErr(e.message));
   }, [auth.me, game, day, result]);
   if (!auth.online || !auth.config.enabled) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Come back tomorrow to keep it alive.</div>;
-  if (!auth.me) return (
-    <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
-      <span className="muted" style={{ fontSize: 13 }}>Sign in to join today's leaderboard.</span>
-      <button className="btn sm primary" onClick={() => openSignIn()}>Sign in</button>
-    </div>
-  );
+  // Guests already see the "Save this solve" card above; this just says what signing in adds.
+  if (!auth.me) return <div className="faint" style={{ fontSize: 12.5, marginTop: 6 }}>Sign in and this solve joins today's leaderboard, even now that you've finished.</div>;
   if (err) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>{err}</div>;
   if (!r) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Ranking…</div>;
-  if (!r.ranked) return <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Saved to your account. This solve isn't ranked because its timer couldn't be verified.</div>;
   return (
-    <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
-      <span><b style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>#{r.rank}</b> <span className="muted" style={{ fontSize: 13 }}>of {r.of} today · {r.points} pts</span></span>
-      <Link className="btn sm" to={`/leaderboard?game=${game}`}><Icon.Trophy /> Leaderboard</Link>
+    <>
+      {!r.ranked
+        ? <div className="faint" style={{ fontSize: 12.5, marginTop: 4 }}>Saved to your account. This solve isn't ranked because its timing couldn't be verified.</div>
+        : (
+          <div className="row" style={{ justifyContent: 'space-between', marginTop: 8 }}>
+            <span><b style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>#{r.rank}</b> <span className="muted" style={{ fontSize: 13 }}>of {r.of} today · {r.points} pts</span></span>
+            <Link className="btn sm" to={`/leaderboard?game=${game}`}><Icon.Trophy /> Leaderboard</Link>
+          </div>
+        )}
+      <Histogram game={game} refreshKey={r} />
+    </>
+  );
+}
+
+function Definitions({ words }: { words: string[] }) {
+  const [defs, setDefs] = useState<Record<string, string> | null>(null);
+  useEffect(() => { if (words.length) loadDefs().then(setDefs); }, [words.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const known = words.filter(w => defs?.[w]);
+  if (!known.length) return null;
+  return (
+    <div className="card panel defs" style={{ background: 'var(--surface-2)', boxShadow: 'none', marginTop: 12 }}>
+      <div className="eyebrow">{known.length === 1 ? 'The word' : 'Words in this puzzle'}</div>
+      <dl>{known.map(w => <div key={w}><dt>{w}</dt><dd>{defs![w]}</dd></div>)}</dl>
     </div>
   );
 }
 
-function ResultModal({ game, entry, mode, result, day }: { game: GameId; entry: BankEntry<unknown>; mode: Mode; result: SessionResult; day?: string }) {
+/** Today's set at a glance once a daily is done: progress, the perfect-day moment, a set share card. */
+function SetProgress({ day }: { day: string }) {
+  const d = useStore(s => s);
+  const live = GAMES.filter(g => g.available);
+  const done = d.daily[day] ?? {};
+  const n = live.filter(g => done[g.id]).length;
+  const [toast, setToast] = useState('');
+  const complete = n === live.length;
+  useEffect(() => { if (complete) track('set_complete', { day }); }, [complete, day]);
+  const shareSet = async () => {
+    const streak = streakInfo(d).current;
+    const msg = await shareCard({ kind: 'set', heading: `Classicade Daily #${dayNumber(day)}`, streak, games: live.map(g => ({ id: g.id, name: g.name, time: done[g.id]?.time, stars: done[g.id]?.stars })) },
+      `Classicade Daily #${dayNumber(day)}: ${n}/${live.length} solved${streak > 1 ? ` · ${streak}-day streak` : ''}\n${location.origin}/daily`);
+    if (msg) { setToast(msg); setTimeout(() => setToast(''), 2600); }
+  };
+  return (
+    <div className={'set-progress' + (complete ? ' complete' : '')}>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <span className="eyebrow">{complete ? 'Perfect day' : "Today's set"}</span>
+        <span className="faint" style={{ fontSize: 12.5 }}>{n} of {live.length}</span>
+      </div>
+      <div className="set-dots">{live.map(g => <i key={g.id} style={{ ['--c' as any]: g.color }} className={done[g.id] ? 'on' : ''} title={g.name} />)}</div>
+      {complete
+        ? <button className="btn sm" onClick={shareSet}><Icon.Share /> Share your set</button>
+        : <Link className="faint" style={{ fontSize: 12.5 }} to="/daily">{live.length - n} more to a perfect day →</Link>}
+      {toast && <div className="toast">{toast}</div>}
+    </div>
+  );
+}
+
+function ResultModal({ game, entry, mode, result, day, challenge }: { game: GameId; entry: BankEntry<unknown>; mode: Mode; result: SessionResult; day?: string; challenge: { vs: number; by: string } | null }) {
   const nav = useNavigate();
   const meta = gameById(game)!;
+  const auth = useAuth();
+  const T = useT();
+  const d = useStore(s => s);
   const [toast, setToast] = useState('');
   const lvl = LEVELS[entry.level - 1];
   const key = entry.grade.hardest;
-  const title = result.stars === 3 ? 'Flawless.' : result.stars === 2 ? 'Well solved.' : 'Solved!';
+  const title = result.stars === 3 ? T('result.flawless') : result.stars === 2 ? T('result.well') : T('result.solved');
+  const guest = auth.ready && auth.config.enabled && !auth.me;
+  const streak = streakInfo(d);
+  const words = wordsOf(game, entry as BankEntry<any>, result.finalState);
+  const say = (m: string) => { if (!m) return; setToast(m); setTimeout(() => setToast(''), 2600); };
 
   const share = async () => {
-    const head = mode === 'daily' || mode === 'archive' ? `Classicade Daily #${dayNumber(day ?? dateKey())} · ${meta.name}` : `Classicade · ${meta.name} ${lvl.name}`;
+    track('share', { game, mode });
+    const daily = mode === 'daily' || mode === 'archive';
+    const heading = daily ? `Daily #${dayNumber(day ?? dateKey())} · ${lvl.name}` : `${lvl.name} · puzzle ${entry.id}`;
     const parts = [`${result.stars}/3 stars`, fmtTime(result.time), result.hints ? `${result.hints} hint${result.hints > 1 ? 's' : ''}` : 'no hints'];
     if (result.outcome.streak > 1) parts.push(`${result.outcome.streak}-day streak`);
-    const text = `${head}\n${parts.join(' · ')}\n${location.origin}`;
+    const text = `Classicade ${meta.name} · ${heading}\n${parts.join(' · ')}\n${location.origin}${daily ? '/daily' : `/g/${game}`}`;
+    say(await shareCard({ kind: 'result', game, gameName: meta.name, heading, time: result.time, stars: result.stars, hints: result.hints, streak: result.outcome.streak }, text));
+  };
+
+  const challengeLink = async () => {
+    const name = auth.me?.displayName ?? 'A friend';
+    const url = `${location.origin}/play/${game}/classic/${entry.id}?vs=${Math.round(result.time)}&by=${encodeURIComponent(name)}`;
+    const text = `Can you beat my ${fmtTime(result.time)} on this ${meta.name} puzzle?`;
     try {
-      if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); setToast('Result copied. Paste it anywhere.'); setTimeout(() => setToast(''), 2200); }
+      if (navigator.share) await navigator.share({ text, url });
+      else { await navigator.clipboard.writeText(`${text}\n${url}`); say('Challenge link copied.'); }
     } catch { /* cancelled */ }
   };
 
   const next = async () => {
-    const bank = await loadBank(game);
+    const pool = await loadLevel(game, entry.level);
     const solved = getData().solves;
-    const pool = bank.filter(e => e.level === entry.level);
     const nxt = pool.find(e => !solved[`${game}:${e.id}`] && e.id !== entry.id) ?? pool[(pool.indexOf(pool.find(e => e.id === entry.id)!) + 1) % pool.length];
     nav(`/play/${game}/classic/${nxt.id}`);
   };
@@ -319,16 +503,29 @@ function ResultModal({ game, entry, mode, result, day }: { game: GameId; entry: 
     <>
       {result.stars >= 2 && <Confetti />}
       <div className="modal-back">
-        <div className="card modal" style={{ ['--game' as any]: meta.color }}>
+        <div className="card modal" style={{ ['--game' as any]: meta.color }} role="dialog" aria-label="Puzzle solved">
           <div className="eyebrow">{mode === 'daily' || mode === 'archive' ? `Daily #${dayNumber(day ?? dateKey())}${mode === 'archive' ? ' (archive)' : ''} · ${meta.name}` : `${meta.name} · ${lvl.name}`}</div>
           <h2 style={{ marginTop: 6 }}>{title}</h2>
           <div className="stars">{[1, 2, 3].map(i => <Icon.Star key={i} className={i <= result.stars ? 'on' : ''} />)}</div>
           {result.outcome.isBest && result.hints === 0 && <div style={{ textAlign: 'center' }}><span className="badge-pb"><Icon.Trophy width={16} /> New personal best for {lvl.name}</span></div>}
           <div className="result-stats">
-            <div><div className="v">{fmtTime(result.time)}</div><div className="k">Time</div></div>
+            <div><div className="v">{fmtTime(result.time)}</div><div className="k">{T('result.time')}</div></div>
             <div><div className="v">{result.hints}</div><div className="k">Hints</div></div>
             <div><div className="v">{result.mistakes}</div><div className="k">Mistakes</div></div>
           </div>
+          {challenge && mode === 'classic' && (
+            <div className={'challenge-result ' + (result.time <= challenge.vs ? 'won' : 'lost')}>
+              {result.time <= challenge.vs
+                ? <><Icon.Trophy width={18} /> You beat {challenge.by} by <b className="mono">{fmtTime(challenge.vs - result.time)}</b></>
+                : <><Icon.Clock width={18} /> {challenge.by} was faster by <b className="mono">{fmtTime(result.time - challenge.vs)}</b></>}
+            </div>
+          )}
+          {guest && (
+            <div className="card panel save-cta">
+              <div><b>{T('result.saveTitle')}</b><div className="muted" style={{ fontSize: 13 }}>{T('result.saveBody')}</div></div>
+              <button className="btn sm primary" onClick={() => { track('signin_open', { from: 'result' }); openSignIn(); }}>{T('signin')}</button>
+            </div>
+          )}
           {mode === 'archive' && (
             <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none', marginBottom: 14 }}>
               <div className="muted" style={{ fontSize: 13 }}>Archive solves are practice: they don't count toward leaderboards or your streak.</div>
@@ -336,8 +533,14 @@ function ResultModal({ game, entry, mode, result, day }: { game: GameId; entry: 
           )}
           {mode === 'daily' && (
             <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none', marginBottom: 14 }}>
-              <div className="row"><span className="streak"><Icon.Flame /> {result.outcome.streak}-day streak</span></div>
+              <div className="row" style={{ justifyContent: 'space-between' }}>
+                <span className="streak"><Icon.Flame /> {result.outcome.streak}-day streak</span>
+                <span className="faint" style={{ fontSize: 12 }} title="Every 7 days in a row earns a freeze that covers one missed day">
+                  <Icon.Snow width={13} style={{ verticalAlign: -2 }} /> {streak.freezes} freeze{streak.freezes === 1 ? '' : 's'}
+                </span>
+              </div>
               {day && <DailyRank game={game} day={day} result={result} />}
+              {day && <SetProgress day={day} />}
             </div>
           )}
           <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none' }}>
@@ -345,11 +548,13 @@ function ResultModal({ game, entry, mode, result, day }: { game: GameId; entry: 
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 400, margin: '4px 0' }}>{key}</div>
             <div className="muted" style={{ fontSize: 13 }}>{techniqueBlurb(game, key)}</div>
           </div>
-          <div className="row" style={{ marginTop: 18, justifyContent: 'space-between' }}>
-            <button className="btn" onClick={share}><Icon.Share /> Share</button>
+          <Definitions words={words} />
+          <div className="result-actions">
+            <button className="btn" onClick={share}><Icon.Share /> {T('result.share')}</button>
+            <button className="btn" onClick={challengeLink}><Icon.Swords /> {T('result.challenge')}</button>
             {mode === 'daily' || mode === 'archive'
-              ? <Link className="btn primary" to="/daily">{mode === 'daily' ? 'Next daily' : 'Back to calendar'} <Icon.Next /></Link>
-              : <button className="btn primary" onClick={next}>Next puzzle <Icon.Next /></button>}
+              ? <Link className="btn primary" to="/daily">{mode === 'daily' ? T('result.nextDaily') : 'Back to calendar'} <Icon.Next /></Link>
+              : <button className="btn primary" onClick={next}>{T('result.next')} <Icon.Next /></button>}
           </div>
         </div>
       </div>

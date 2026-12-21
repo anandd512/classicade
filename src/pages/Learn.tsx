@@ -4,11 +4,12 @@ import { GameGlyph, Icon } from '../components/icons';
 import { RequireSignIn } from '../components/SignIn';
 import { LEVELS } from '../engine/types';
 import { allLessons, COURSES, courseFor, lessonBySlug, slug, type CourseGame, type Lesson } from '../lib/course';
-import { gameById, type GameId } from '../lib/registry';
+import { gameById } from '../lib/registry';
 import { lessonKey, markWatched, recordDrill, useStore, type LessonProgress } from '../lib/store';
 import { loadLessons, splitPositions, type LessonData } from '../learn/lessons';
 import { Drill, LessonPlayer } from '../learn/Practice';
-import { loadBank } from '../lib/bank';
+import { GuideApply, GuideExample, GuideQuiz } from '../learn/Guide';
+import { levelOfId } from '../lib/bank';
 
 function useLearn(game: string) {
   return useStore(d => {
@@ -144,8 +145,9 @@ export function LessonPage() {
   const lessons = allLessons(game);
   const idx = lessons.indexOf(lesson);
   const prev = lessons[idx - 1], next = lessons[idx + 1];
+  const guide = lesson?.task === 'guide';
   const tabs: [Tab, string, boolean][] = [
-    ['learn', 'Learn', true], ['watch', 'Watch', !!p?.watched], ['practice', 'Practice', !!p?.mastered], ['apply', 'Apply', false],
+    ['learn', 'Learn', true], ['watch', guide ? 'Example' : 'Watch', !!p?.watched], ['practice', guide ? 'Quiz' : 'Practice', !!p?.mastered], ['apply', 'Apply', false],
   ];
 
   return (
@@ -168,7 +170,8 @@ export function LessonPage() {
       </div>
 
       {tab === 'learn' && <LearnTab lesson={lesson} onNext={() => setTab('watch')} />}
-      {tab !== 'learn' && (
+      {tab !== 'learn' && guide && <LessonContent game={game} lesson={lesson} tab={tab} setTab={setTab} />}
+      {tab !== 'learn' && !guide && (
         <RequireSignIn compact title={`Sign in to ${tab === 'watch' ? 'watch the demonstration' : tab === 'practice' ? 'practise' : 'play'}`}
           detail="Lessons are free. Your account keeps your progress through every course.">
           <LessonContent game={game} lesson={lesson} tab={tab} setTab={setTab} />
@@ -200,13 +203,23 @@ function LearnTab({ lesson, onNext }: { lesson: Lesson; onNext: () => void }) {
         <ul className="perks">{lesson.spot.map((s, i) => <li key={i}><Icon.Check /> {s}</li>)}</ul>
       </div>
       <div className="row" style={{ justifyContent: 'flex-end' }}>
-        <button className="btn primary" onClick={onNext}><Icon.Play /> Watch it in action</button>
+        <button className="btn primary" onClick={onNext}><Icon.Play /> {lesson.task === 'guide' ? 'See an example' : 'Watch it in action'}</button>
       </div>
     </div>
   );
 }
 
-function LessonContent({ game, lesson, tab, setTab }: { game: CourseGame; lesson: Lesson; tab: Tab; setTab: (t: Tab) => void }) {
+function LessonContent(props: { game: CourseGame; lesson: Lesson; tab: Tab; setTab: (t: Tab) => void }) {
+  const { game, lesson, tab, setTab } = props;
+  if (lesson.task === 'guide') {
+    if (tab === 'watch') return <GuideExample game={game} lesson={lesson} onDone={() => setTab('practice')} />;
+    if (tab === 'practice') return <GuideQuiz game={game} lesson={lesson} onDone={() => setTab('apply')} />;
+    return <GuideApply game={game} lesson={lesson} />;
+  }
+  return <SolverLessonContent {...props} />;
+}
+
+function SolverLessonContent({ game, lesson, tab, setTab }: { game: CourseGame; lesson: Lesson; tab: Tab; setTab: (t: Tab) => void }) {
   const [data, setData] = useState<LessonData | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => { setData(null); loadLessons(game).then(d => setData(d[lesson.technique] ?? { positions: [], apply: [] })).catch(e => setErr(e.message)); }, [game, lesson]);
@@ -257,8 +270,7 @@ function DrillRun({ game, lesson, drills, onDone }: { game: CourseGame; lesson: 
 
 function ApplyTab({ game, lesson, ids }: { game: CourseGame; lesson: Lesson; ids: string[] }) {
   const nav = useNavigate();
-  const [levels, setLevels] = useState<Record<string, number>>({});
-  useEffect(() => { loadBank(game as GameId).then(b => setLevels(Object.fromEntries(b.filter(e => ids.includes(e.id)).map(e => [e.id, e.level])))).catch(() => undefined); }, [game, ids]);
+  const levels: Record<string, number> = Object.fromEntries(ids.map(id => [id, levelOfId(id) ?? 0]));
   if (!ids.length) return <p className="muted">This technique is too rare to appear in our puzzle bank yet. You'll meet it in World-Class puzzles.</p>;
   return (
     <div className="lesson-apply">

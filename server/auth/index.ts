@@ -68,7 +68,8 @@ export function createAuth({ store, sendCode = sendSignInCode, exchangeCode = oa
   });
 
   router.get('/api/me', async (req, res) => {
-    const user = await currentUser(req);
+    let user = await currentUser(req);
+    if (user && users.legacyEmailName(user)) user = (await store.updateUser(user.id, u => ({ ...u, displayName: users.generatedName(u.id) }))) ?? user;
     if (!user && session.readCookie(req.headers.cookie, session.SESSION_COOKIE)) session.clearSessionCookie(res);
     res.json({ user: users.publicProfile(user) });
   });
@@ -78,7 +79,8 @@ export function createAuth({ store, sendCode = sendSignInCode, exchangeCode = oa
     if (!user) return;
     const name = users.cleanDisplayName(req.body?.displayName);
     if (!name) return res.status(400).json({ error: 'Enter a name.' });
-    const updated = await store.updateUser(user.id, u => ({ ...u, displayName: name }));
+    if (!users.isAcceptableName(name)) return res.status(400).json({ error: 'Please choose a different name.' });
+    const updated = await store.updateUser(user.id, u => ({ ...u, displayName: name, nameChosen: true }));
     res.json({ user: users.publicProfile(updated) });
   });
 

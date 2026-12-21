@@ -10,6 +10,9 @@
  *   duel:react   {id}            one of the reaction ids (art is drawn client-side)
  *   duel:rematch
  *   duel:leave
+ *   duel:quick   {game, level}             → {code, pid}  join a waiting stranger, or wait for one;
+ *                                           after BOT_WAIT_MS a ghost runner (paced on real solve
+ *                                           times) takes the other seat
  * Server → client: duel:room (snapshot, personalised with `you`), duel:progress, duel:react.
  *
  * The server owns the clock: it schedules the start and measures every finish itself.
@@ -24,6 +27,11 @@ import { cleanDisplayName } from './auth/users';
 import type { Auth } from './auth';
 import type { Store } from './store';
 import type express from 'express';
+import { addDays, dailyLevel, dateKey } from '../src/lib/daily';
+import { log } from './telemetry';
+import { parMs } from '../src/lib/par';
+
+const BOT_WAIT_MS = 12_000;
 
 const COUNTDOWN_MS = 3500;
 const PENALTY_MS = 30_000;
@@ -34,11 +42,14 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 interface Player {
   pid: string; name: string; userId: string | null; socketId: string | null;
   ready: boolean; time: number | null; progress: number; ghost: unknown; rematch: boolean;
+  /** A ghost runner: finishes at botTime ms unless the human gets there first. */
+  bot?: boolean; botTime?: number;
 }
 interface Room {
   code: string; game: PlayableGame; level: Level; puzzleId: string | null; played: Set<string>;
   state: 'lobby' | 'countdown' | 'playing' | 'finished';
   startAt: number; winner: number | null; players: Player[]; lastActive: number; round: number;
+  quick?: boolean;
 }
 
 const rooms = new Map<string, Room>();
@@ -57,7 +68,8 @@ function snapshot(room: Room, you: number) {
     code: room.code, game: room.game, level: room.level, state: room.state, round: room.round,
     puzzleId: room.state === 'lobby' ? null : room.puzzleId,
     startAt: room.startAt, serverNow: Date.now(), winner: room.winner, you,
-    players: room.players.map(p => ({ name: p.name, ready: p.ready, connected: !!p.socketId, time: p.time, progress: p.progress, rematch: p.rematch, signedIn: !!p.userId })),
+    quick: !!room.quick,
+    players: room.players.map(p => ({ name: p.name, ready: p.ready, connected: !!p.socketId || !!p.bot, time: p.time, progress: p.progress, rematch: p.rematch, signedIn: !!p.userId, bot: !!p.bot })),
   };
 }
 
@@ -85,6 +97,54 @@ export function attachDuel(io: Server, app: express.Express, { auth, store }: { 
     broadcast(room);
     const round = room.round;
     setTimeout(() => { if (room.round === round && room.state === 'countdown') { room.state = 'playing'; broadcast(room); } }, COUNTDOWN_MS);
+    const botSeat = room.players.findIndex(p => p.bot);
+    if (botSeat >= 0) runBot(room, botSeat, round);
+  };
+
+  /** How long the ghost takes: a recent real daily solve at this level when there is one. */
+  const botTimeFor = async (game: PlayableGame, level: Level) => {
+    const times: number[] = [];
+    for (let i = 1; i <= 7 && times.length < 40; i++) {
+      const day = addDays(dateKey(), -i);
+      if (dailyLevel(game, day) !== level) continue;
+      const rows = await store.listResults(day, game).catch(() => []);
+      for (const r of rows) if (r.ranked) times.push(r.time);
+    }
+    if (times.length >= 3) return times[Math.floor(Math.random() * times.length)];
+    const par = parMs(game, level);
+    return Math.round(par * (0.75 + Math.random() * 0.6));
+  };
+
+  const runBot = (room: Room, seat: number, round: number) => {
+    const bot = room.players[seat];
+    const total = bot.botTime ?? 300_000;
+    const tick = setInterval(() => {
+      if (room.round !== round || room.state === 'finished' || room.state === 'lobby') return clearInterval(tick);
+      if (room.state !== 'playing') return;
+      const t = Date.now() - room.startAt;
+      if (t >= total) {
+        clearInterval(tick);
+        bot.time = total; bot.progress = 1;
+        room.winner = room.winner ?? seat;
+        room.state = 'finished';
+        return broadcast(room);
+      }
+      // Steady with a little wobble, the way people actually solve.
+      bot.progress = Math.min(0.97, Math.max(bot.progress, (t / total) * (0.9 + Math.random() * 0.15)));
+      const cols = 10;
+      const ghost = { progress: bot.progress, cols, rows: 1, cells: Array.from({ length: cols }, (_, i) => (i < Math.floor(bot.progress * cols) ? 1 : 0)) };
+      bot.ghost = ghost;
+      io.to(`duel:${room.code}`).emit('duel:progress', { seat, ghost });
+    }, 1500);
+  };
+
+  const addBot = async (room: Room) => {
+    if (room.state !== 'lobby' || room.players.length !== 1 || !room.players[0].socketId) return;
+    const botTime = await botTimeFor(room.game, room.level);
+    if (room.state !== 'lobby' || room.players.length !== 1) return;
+    room.players.push({ pid: 'bot', name: 'Ghost runner', userId: null, socketId: null, ready: true, time: null, progress: 0, ghost: null, rematch: false, bot: true, botTime });
+    room.players[0].ready = true;
+    start(room);
   };
 
   // Invite preview: what a link shows before you join.
@@ -120,6 +180,31 @@ export function attachDuel(io: Server, app: express.Express, { auth, store }: { 
       seatIn(room, 0);
       ack(cb)({ code: room.code, pid });
       broadcast(room);
+    });
+
+    socket.on('duel:quick', async (payload, cb) => {
+      const { game, level } = payload ?? {};
+      const name = await accountName(userId);
+      if (!name) return ack(cb)({ error: 'Sign in to find an opponent.', signIn: true });
+      if (!isPlayable(game) || ![1, 2, 3, 4, 5].includes(level)) return ack(cb)({ error: 'Pick a game and level.' });
+      const pid = crypto.randomBytes(16).toString('base64url');
+      const waiting = [...rooms.values()].find(r => r.quick && r.state === 'lobby' && r.game === game && r.level === level
+        && r.players.length === 1 && !!r.players[0].socketId && r.players[0].userId !== userId);
+      if (waiting) {
+        waiting.players.push({ pid, name, userId, socketId: null, ready: true, time: null, progress: 0, ghost: null, rematch: false });
+        waiting.players[0].ready = true;
+        seatIn(waiting, 1);
+        ack(cb)({ code: waiting.code, pid });
+        log('duel_matched', { game, level });
+        return start(waiting);
+      }
+      const room: Room = { code: newCode(), game, level, puzzleId: null, played: new Set(), state: 'lobby', startAt: 0, winner: null, players: [], lastActive: Date.now(), round: 0, quick: true };
+      room.players.push({ pid, name, userId, socketId: null, ready: false, time: null, progress: 0, ghost: null, rematch: false });
+      rooms.set(room.code, room);
+      seatIn(room, 0);
+      ack(cb)({ code: room.code, pid });
+      broadcast(room);
+      setTimeout(() => { addBot(room).catch(() => undefined); }, BOT_WAIT_MS);
     });
 
     socket.on('duel:join', async (payload, cb) => {
@@ -187,6 +272,7 @@ export function attachDuel(io: Server, app: express.Express, { auth, store }: { 
       if (!current || current.room.state !== 'finished') return ack(cb)({ error: 'Not finished.' });
       const { room, seat } = current;
       room.players[seat].rematch = true;
+      for (const b of room.players) if (b.bot) { b.rematch = true; b.botTime = Math.round((b.botTime ?? 300_000) * (0.85 + Math.random() * 0.3)); }
       if (room.players.length === 2 && room.players.every(p => p.rematch)) start(room); else broadcast(room);
       ack(cb)({ ok: true });
     });

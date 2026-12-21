@@ -16,13 +16,14 @@
  */
 import express, { type Request, type Response } from 'express';
 import { addDays, dateKey } from '../src/lib/daily';
-import { isSolved } from '../src/engine/validate';
+import { isSolved, minInputs, plausibleTrace } from '../src/engine/validate';
 import { wordCheck } from './words';
 import { dailyEntry, isPlayable, PLAYABLE } from './bank';
 import { signToken, verifyToken } from './auth/session';
 import { noStore, rateLimit, sameOriginJson } from './http';
 import type { Auth } from './auth';
 import type { ResultDoc, StandingDoc, Store } from './store';
+import { log } from './telemetry';
 
 export const HINT_PENALTY_MS = 30_000;
 const CLOCK_SLACK_MS = 5_000;
@@ -50,8 +51,8 @@ export function createDailyRouter({ store, auth }: { store: Store; auth: Auth })
   const submitLimit = rateLimit({ windowMs: 15 * 60 * 1000, max: 60 });
   router.use(['/api/daily', '/api/leaderboard'], noStore);
 
+  // Guests may start the clock too: if they sign in at the end, the solve can still be ranked.
   router.post('/api/daily/start', sameOriginJson, json, async (req, res) => {
-    if (!(await auth.requireUser(req, res))) return;
     const game = req.body?.game;
     if (!isPlayable(game)) return res.status(400).json({ error: 'Unknown game.' });
     const day = dateKey();
@@ -72,11 +73,17 @@ export function createDailyRouter({ store, auth }: { store: Store; auth: Auth })
 
     const t = verifyToken<{ game: string; day: string; startedAt: number }>(token, 'daily');
     const serverElapsed = t && t.game === game && t.day === day ? Date.now() - t.startedAt : -1;
-    const ranked = serverElapsed >= 0 && time >= MIN_SOLVE_MS && time <= serverElapsed + CLOCK_SLACK_MS;
+    // Move trace: offsets (ms) of the player's inputs. Solves with too few inputs, or inputs
+    // faster than a person can make them, are kept but never ranked.
+    const trace = Array.isArray(req.body?.trace) ? (req.body.trace as unknown[]).slice(0, 5000) : null;
+    const plausible = plausibleTrace(game, entry.puzzle, state, trace, time);
+    const ranked = plausible && serverElapsed >= 0 && time >= Math.max(MIN_SOLVE_MS, minInputs(game, entry.puzzle, state) * 100) && time <= serverElapsed + CLOCK_SLACK_MS;
+    if (!plausible) log('daily_flagged', { game, day, user: user.id, time, inputs: trace?.length ?? 0 });
 
     const doc: ResultDoc = {
       id: `${day}:${game}:${user.id}`, day, game, userId: user.id, name: user.displayName,
       time, hints, mistakes, adjusted: time + hints * HINT_PENALTY_MS, ranked, at: Date.now(),
+      ...(plausible ? {} : { flagged: true }),
     };
     const created = await store.createResult(doc);
     const mine = created ? doc : (await store.getResult(day, doc.id))!;
@@ -84,6 +91,23 @@ export function createDailyRouter({ store, auth }: { store: Store; auth: Auth })
     const rankedAll = all.filter(r => r.ranked).sort((a, b) => a.adjusted - b.adjusted);
     const rank = mine.ranked ? rankedAll.findIndex(r => r.userId === user.id) + 1 : null;
     res.json({ first: created, ranked: mine.ranked, rank, of: rankedAll.length, points: pointsFor(all).get(user.id) ?? 0 });
+  });
+
+  /** How today's ranked solvers of a game spread out, for the result screen's histogram. */
+  router.get('/api/daily/distribution', async (req, res) => {
+    const game = req.query.game;
+    if (!isPlayable(game)) return res.status(400).json({ error: 'Unknown game.' });
+    const me = await auth.currentUser(req);
+    const results = (await store.listResults(dateKey(), game)).filter(r => r.ranked);
+    const times = results.map(r => r.adjusted).sort((a, b) => a - b);
+    if (!times.length) return res.json({ total: 0, buckets: [], you: null });
+    const lo = times[0], hi = times[Math.min(times.length - 1, Math.floor(times.length * 0.95))];
+    const n = 12, width = Math.max(1000, Math.ceil((hi - lo + 1) / n));
+    const buckets = Array.from({ length: n }, (_, i) => ({ from: lo + i * width, to: lo + (i + 1) * width, count: 0 }));
+    for (const t of times) buckets[Math.min(n - 1, Math.floor((t - lo) / width))].count++;
+    const mine = me ? results.find(r => r.userId === me.id) : null;
+    const median = times[Math.floor(times.length / 2)];
+    res.json({ total: times.length, buckets, median, you: mine ? mine.adjusted : null, fasterThan: mine ? times.filter(t => t > mine.adjusted).length : null });
   });
 
   router.get('/api/daily/mine', async (req, res) => {
@@ -98,10 +122,13 @@ export function createDailyRouter({ store, auth }: { store: Store; auth: Auth })
     const scope = req.query.scope === 'all' ? 'all' : 'today';
     const game = req.query.game === 'all' || isPlayable(req.query.game) ? String(req.query.game) : 'all';
     const me = await auth.currentUser(req);
+    const friendsOnly = req.query.friends === '1' && !!me;
+    const circle = new Set([...(me?.friends ?? []), ...(me ? [me.id] : [])]);
+    const keep = (userId: string) => !friendsOnly || circle.has(userId);
 
     if (scope === 'today') {
       const day = dateKey();
-      const results = await store.listResults(day);
+      const results = (await store.listResults(day)).filter(r => keep(r.userId));
       type Row = { userId: string; name: string; points: number; time?: number; hints?: number; games?: number };
       let rows: Row[];
       if (game !== 'all') {
@@ -127,7 +154,10 @@ export function createDailyRouter({ store, auth }: { store: Store; auth: Auth })
 
     await finalizeThrough(store, addDays(dateKey(), -1));
     const field = game === 'all' ? 'total' : `points.${game}`;
-    const top = await store.topStandings(field, LIMIT);
+    const val0 = (s: StandingDoc) => (game === 'all' ? s.total : s.points[game] ?? 0);
+    const top = friendsOnly
+      ? (await Promise.all([...circle].map(id => store.getStanding(id)))).filter((s): s is StandingDoc => !!s && val0(s) > 0).sort((a, b) => val0(b) - val0(a))
+      : await store.topStandings(field, LIMIT);
     const val = (s: StandingDoc) => (game === 'all' ? s.total : s.points[game] ?? 0);
     const rows = top.map(s => ({ userId: s.id, name: s.name, points: val(s), wins: game === 'all' ? sum(s.wins) : s.wins[game] ?? 0, solves: game === 'all' ? sum(s.solves) : s.solves[game] ?? 0 }));
     let meRow: typeof rows[number] | null = null;

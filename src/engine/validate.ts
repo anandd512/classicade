@@ -13,11 +13,12 @@ import type { NonogramPuzzle } from './nonogram/nonogram';
 import { hardModeProblem, scoreGuess, type HunchPuzzle } from './hunch/hunch';
 import { oneApart, type MorphPuzzle } from './morph/morph';
 import type { CrosswordPuzzle } from './crossword/crossword';
+import { replay as replayTiles, type TilesPuzzle } from './tiles/tiles';
 
 /** Word games check typed words against the dictionary when one is available (the server). */
 export interface WordCheck { isWord: (w: string) => boolean }
 
-export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram' | 'hunch' | 'morph' | 'crossword';
+export type PlayableGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram' | 'hunch' | 'morph' | 'crossword' | 'tiles';
 
 export interface SudokuBank { givens: string; solution: string }
 export interface CrownsBank { n: number; regions: string; solution: number[] }
@@ -50,6 +51,12 @@ export function isSolved(game: PlayableGame, puzzle: unknown, state: unknown, wo
       prev = w;
     }
     return prev === p.end;
+  }
+  if (game === 'tiles') {
+    // Every move is replayed: tiles must come from the rack the bag dealt, and every word must be real.
+    const p = puzzle as TilesPuzzle;
+    const st = replayTiles(p, s.moves, w => (words ? words.isWord(w) : true));
+    return !!st && st.total >= p.target;
   }
   if (game === 'crossword') {
     const p = puzzle as CrosswordPuzzle;
@@ -135,6 +142,14 @@ export function ghostOf(game: PlayableGame, puzzle: unknown, state: unknown): Gh
     for (let r = 0; r < rows; r++) for (let i = 0; i < p.end.length; i++) cells.push(steps[r] ? (steps[r][i] === p.end[i] ? 1 : 0.3) : 0);
     return { progress: cur === p.end ? 1 : Math.min(0.95, match / p.end.length), cols: p.end.length, rows, cells };
   }
+  if (game === 'tiles') {
+    // Score per turn against the pace the target needs; never the board or the rack.
+    const p = puzzle as TilesPuzzle;
+    const st = replayTiles(p, ((state ?? {}) as { moves?: unknown }).moves ?? [], () => true);
+    const pace = p.target / p.turns;
+    const cells = Array.from({ length: p.turns }, (_, i) => (st && i < st.scores.length ? Math.max(0.15, Math.min(1, st.scores[i] / pace)) : 0));
+    return { progress: st ? Math.min(1, st.total / p.target) : 0, cols: p.turns, rows: 1, cells };
+  }
   if (game === 'crossword') {
     const p = puzzle as CrosswordPuzzle;
     const L = ((state ?? {}) as { letters?: string[] }).letters ?? [];
@@ -179,4 +194,42 @@ export function ghostOf(game: PlayableGame, puzzle: unknown, state: unknown): Gh
   }
   const opened = open.reduce((a: number, b: number) => a + (b ? 1 : 0), 0);
   return { progress: opened / safe, cols, rows, cells: cells.map((c, b) => Math.round((c / sizes[b]) * 4) / 4) };
+}
+
+// ---------------------------------------------------------------- fair play
+/**
+ * The fewest inputs a person needs to reach this solved state (deliberately lenient: hints,
+ * drags and cascades all count as inputs on the client).
+ */
+export function minInputs(game: PlayableGame, puzzle: unknown, state: unknown): number {
+  const s = (state ?? {}) as Record<string, unknown>;
+  const len = (v: unknown) => (Array.isArray(v) ? v.length : 0);
+  switch (game) {
+    case 'sudoku': return parseGrid((puzzle as SudokuBank).givens).filter(v => !v).length;
+    case 'crowns': return (puzzle as CrownsBank).n;
+    case 'kakuro': return Array.from((puzzle as KakuroPuzzle).grid).filter(ch => ch === '.').length;
+    case 'nonogram': return Math.ceil(Array.from((puzzle as NonogramPuzzle).solution).filter(ch => ch === '1').length / 10);
+    case 'hunch': return len(s.guesses);
+    case 'morph': return len(s.steps);
+    case 'tiles': return len(s.moves);
+    case 'crossword': return Math.ceil(Array.from((puzzle as CrosswordPuzzle).grid).filter(ch => ch !== '#').length * 0.6);
+    default: return 1;
+  }
+}
+
+/** Games where a player types one input at a time (drags and cascades excluded). */
+const STEPPED: PlayableGame[] = ['sudoku', 'kakuro', 'crossword', 'hunch', 'morph'];
+
+/** Does a client's move trace (ms offsets of each input) look like a person playing? */
+export function plausibleTrace(game: PlayableGame, puzzle: unknown, state: unknown, trace: unknown[] | null, time: number): boolean {
+  if (!trace) return false;
+  if (!trace.every(t => typeof t === 'number' && Number.isFinite(t) && t >= 0 && t <= time + 5000)) return false;
+  const ts = trace as number[];
+  for (let i = 1; i < ts.length; i++) if (ts[i] < ts[i - 1]) return false;
+  if (ts.length < minInputs(game, puzzle, state)) return false;
+  if (STEPPED.includes(game) && ts.length > 10) {
+    const gaps = ts.slice(1).map((t, i) => t - ts[i]).sort((a, b) => a - b);
+    if (gaps[Math.floor(gaps.length / 2)] < 50) return false; // sustained 20+ inputs a second
+  }
+  return true;
 }

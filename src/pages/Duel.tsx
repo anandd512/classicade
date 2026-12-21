@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState , Suspense } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { io, type Socket } from 'socket.io-client';
 import { GameGlyph, Icon, REACTIONS, type ReactionId } from '../components/icons';
@@ -7,19 +7,12 @@ import { LEVELS, type BankEntry, type Level } from '../engine/types';
 import { ghostOf, type Ghost, type PlayableGame } from '../engine/validate';
 import { useAuth } from '../lib/api';
 import { RequireSignIn } from '../components/SignIn';
-import { loadBank } from '../lib/bank';
+import { levelOfId, loadLevel } from '../lib/bank';
+import { track } from '../lib/telemetry';
 import { fmtTime } from '../lib/format';
 import { GAMES, gameById } from '../lib/registry';
-import SudokuGame from '../games/sudoku/SudokuGame';
-import CrownsGame from '../games/crowns/CrownsGame';
-import MinesGame from '../games/minesweeper/MinesGame';
-import KakuroGame from '../games/kakuro/KakuroGame';
-import NonogramGame from '../games/nonogram/NonogramGame';
-import HunchGame from '../games/hunch/HunchGame';
-import MorphGame from '../games/morph/MorphGame';
-import CrosswordGame from '../games/crossword/CrosswordGame';
+import { BOARDS, preloadBoard } from '../games/boards';
 
-const BOARDS = { sudoku: SudokuGame, crowns: CrownsGame, minesweeper: MinesGame, kakuro: KakuroGame, nonogram: NonogramGame, hunch: HunchGame, morph: MorphGame, crossword: CrosswordGame } as const;
 
 // ---------------------------------------------------------------- socket + identity
 let socket: Socket | null = null;
@@ -29,8 +22,8 @@ const LIVE = GAMES.filter(g => g.available);
 
 interface Snap {
   code: string; game: PlayableGame; level: Level; state: 'lobby' | 'countdown' | 'playing' | 'finished'; round: number;
-  puzzleId: string | null; startAt: number; serverNow: number; winner: number | null; you: number;
-  players: { name: string; ready: boolean; connected: boolean; time: number | null; progress: number; rematch: boolean; signedIn: boolean }[];
+  puzzleId: string | null; startAt: number; serverNow: number; winner: number | null; you: number; quick?: boolean;
+  players: { name: string; ready: boolean; connected: boolean; time: number | null; progress: number; rematch: boolean; signedIn: boolean; bot?: boolean }[];
 }
 
 export default function Duel() {
@@ -52,23 +45,25 @@ function DuelCreate() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const create = () => {
+  const go = (event: 'duel:create' | 'duel:quick') => {
     setBusy(true); setErr('');
-    getSocket().timeout(8000).emit('duel:create', { game, level }, (e: Error | null, r: { code?: string; pid?: string; error?: string }) => {
+    track(event === 'duel:quick' ? 'duel_quick' : 'duel_create', { game, level });
+    getSocket().timeout(8000).emit(event, { game, level }, (e: Error | null, r: { code?: string; pid?: string; error?: string }) => {
       setBusy(false);
       if (e || !r?.code) return setErr(r?.error || "Couldn't reach the duel server. Check your connection.");
       sessionStorage.setItem(pidKey(r.code), r.pid!);
       nav(`/duel/${r.code}`, { replace: true });
     });
   };
+  const create = () => go('duel:create');
 
   const meta = gameById(game)!;
   return (
     <div className="container page" style={{ ['--game' as any]: meta.color }}>
       <section style={{ padding: '26px 0 8px' }}>
         <div className="eyebrow">Duel</div>
-        <h1 style={{ fontSize: 'clamp(30px, 4.6vw, 46px)', marginTop: 6 }}>Race a friend. Same puzzle, live.</h1>
-        <p className="muted" style={{ maxWidth: 620, fontSize: 16 }}>Create a room, send the link, and watch each other's progress fill in as you both race to the finish. No hints, no pauses: pure solving.</p>
+        <h1 style={{ fontSize: 'clamp(30px, 4.6vw, 46px)', marginTop: 6 }}>Race someone. Same puzzle, live.</h1>
+        <p className="muted" style={{ maxWidth: 620, fontSize: 16 }}>Quick match pairs you with another player at your level, or a ghost runner paced on real solve times if nobody's around. Or create a room and send a friend the link. No hints, no pauses: pure solving.</p>
       </section>
       <div className="duel-grid">
         <div className="card panel" style={{ padding: 20, display: 'grid', gap: 18 }}>
@@ -88,13 +83,17 @@ function DuelCreate() {
             <p className="faint" style={{ fontSize: 12.5, margin: '8px 0 0' }}>{meta.levels[level]}</p>
           </div>
           <p className="faint" style={{ fontSize: 12.5, margin: 0 }}>You'll appear as <b style={{ color: 'var(--text)' }}>{me.displayName}</b>. Change it on your profile.</p>
-          <button className="btn primary" disabled={busy} onClick={create}><Icon.Swords /> {busy ? 'Creating…' : 'Create duel room'}</button>
+          <div className="duel-actions">
+            <button className="btn primary" disabled={busy} onClick={() => go('duel:quick')}><Icon.Bolt /> {busy ? 'Connecting…' : 'Quick match'}</button>
+            <button className="btn" disabled={busy} onClick={create}><Icon.Link /> Room for a friend</button>
+          </div>
           {err && <p style={{ color: 'var(--bad)', margin: 0, fontSize: 13.5 }}>{err}</p>}
         </div>
         <div className="card panel" style={{ padding: 20 }}>
           <h4>How a duel works</h4>
           <ol className="muted" style={{ margin: 0, paddingLeft: 18, display: 'grid', gap: 8, fontSize: 14 }}>
-            <li>Share the room link by WhatsApp, chat or anything else.</li>
+            <li>Quick match finds an opponent at your game and level within seconds; a ghost runner steps in if nobody's waiting.</li>
+            <li>Or create a room and share its link by WhatsApp, chat or anything else.</li>
             <li>When you're both ready, a 3-2-1 countdown starts the clock for both of you at the same instant.</li>
             <li>You see your opponent's board fill up live (where they've written, never what).</li>
             <li>The first correct solve wins. The server checks every board and keeps the time.</li>
@@ -149,10 +148,12 @@ function DuelRoom({ code }: { code: string }) {
     };
   }, [code]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Fetch the board's code as soon as we know the game, so the race never starts on a spinner.
+  useEffect(() => { if (room?.game) preloadBoard(room.game); }, [room?.game]);
   // Load the puzzle once the server deals it.
   useEffect(() => {
     if (!room?.puzzleId) { setEntry(null); return; }
-    loadBank(room.game).then(b => setEntry(b.find(e => e.id === room.puzzleId) ?? null));
+    loadLevel(room.game, levelOfId(room.puzzleId) ?? room.level).then(b => setEntry(b.find(e => e.id === room.puzzleId) ?? null));
     setOppGhost(null); setMyGhost(null);
   }, [room?.puzzleId, room?.round, room?.game]);
 
@@ -214,6 +215,18 @@ function DuelRoom({ code }: { code: string }) {
   const react = (id: ReactionId) => getSocket().emit('duel:react', { id });
 
   // ---- lobby
+  if (room.state === 'lobby' && room.quick) {
+    return (
+      <div className="container page" style={{ ['--game' as any]: meta.color }}>
+        <div className="card empty-state finding">
+          <span className="pulse-dot" aria-hidden />
+          <h1>Finding an opponent…</h1>
+          <p className="muted">{meta.name} · {LEVELS[room.level - 1].name}. If nobody joins in a few seconds, a ghost runner paced on real solve times takes the other seat.</p>
+          <Link className="btn" to="/duel">Cancel</Link>
+        </div>
+      </div>
+    );
+  }
   if (room.state === 'lobby') {
     const share = async () => { try { await navigator.share?.({ title: 'Classicade duel', text: `Duel me at ${meta.name}!`, url: link }); } catch { /* cancelled */ } };
     return (
@@ -306,7 +319,7 @@ function DuelRoom({ code }: { code: string }) {
       {room.state === 'countdown' && <div className="countdown"><div style={{ textAlign: 'center' }}><b key={left}>{left > 0 ? left : 'Go!'}</b><p className="muted">{me.name} vs {opp?.name}</p></div></div>}
       {entry && bridge && room.state !== 'countdown' && (
         <DuelContext.Provider value={{ ...bridge, panel, compact }}>
-          <Game key={room.round} entry={entry} mode="duel" />
+          <Suspense fallback={<div className="board-skeleton" />}><Game key={room.round} entry={entry} mode="duel" /></Suspense>
         </DuelContext.Provider>
       )}
       {room.state === 'finished' && <DuelResult room={room} oppProgress={oppGhost?.progress ?? opp?.progress ?? 0} />}

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { GameGlyph, Icon } from '../components/icons';
 import { gameById, type GameId } from '../lib/registry';
 import { LEVELS, type BankEntry, type Level } from '../engine/types';
-import { loadBank } from '../lib/bank';
+import { GUEST_CLASSIC_MAX, loadLevel } from '../lib/bank';
+import { ratingFor, ratingLabel, recommendedLevel } from '../lib/rating';
+import { track } from '../lib/telemetry';
 import { bestTime, gameStreak, getData, levelProgress, useStore } from '../lib/store';
 import { fmtTime } from '../lib/format';
 import { dailyLevel, dateKey } from '../lib/daily';
@@ -17,15 +19,27 @@ export default function GameHub() {
   const nav = useNavigate();
   const [bank, setBank] = useState<BankEntry<unknown>[] | null>(null);
   const d = useStore(s => s);
-  const me = useAuth().me;
-  useEffect(() => { setBank(null); if (meta?.available && me) loadBank(game).then(setBank).catch(() => setBank(null)); }, [game, meta, me]);
+  const auth = useAuth();
+  const me = auth.me;
+  const [params] = useSearchParams();
+  // Guests load the levels they can play; everyone sees how many puzzles each level holds.
+  useEffect(() => {
+    setBank(null);
+    if (!meta?.available) return;
+    const levels = ([1, 2, 3, 4, 5] as Level[]).filter(l => me || l <= GUEST_CLASSIC_MAX);
+    Promise.all(levels.map(l => loadLevel(game, l))).then(b => setBank(b.flat())).catch(() => setBank([]));
+  }, [game, meta, me]);
   if (!meta) return <div className="container page"><h1>Unknown game</h1></div>;
+  const canPlay = (l: Level) => !!me || l <= GUEST_CLASSIC_MAX || !auth.config.enabled;
+  const rec = recommendedLevel(d.solves, game);
+  const focus = (Number(params.get('level')) || rec.level) as Level;
+  const skill = ratingFor(d.solves, game);
 
   const today = dateKey();
   const dailyDone = d.daily[today]?.[game];
 
   const playLevel = (level: Level) => {
-    if (!me) return openSignIn();
+    if (!canPlay(level)) { track('guest_gate', { game, level, from: 'hub' }); return openSignIn(); }
     if (!bank) return;
     const pool = bank.filter(e => e.level === level);
     const data = getData();
@@ -79,21 +93,23 @@ export default function GameHub() {
             </Link>
           </div>
 
-          <div className="section-head" id="levels"><h2>Levels</h2><span className="faint" style={{ fontSize: 13 }}>{!me ? 'Sign in to play' : bank ? `${bank.length} hand-graded puzzles` : 'Loading…'}</span></div>
+          <div className="section-head" id="levels"><h2>Levels</h2><span className="faint" style={{ fontSize: 13 }}>{skill.games ? `Your rating ${skill.rating} · ${ratingLabel(skill.rating)}` : !me ? 'Beginner and Casual are open to everyone' : 'Hand-graded puzzles'}</span></div>
           <div className="ladder">
             {LEVELS.map(l => {
               const total = bank?.filter(e => e.level === l.id).length ?? 0;
               const prog = levelProgress(d, game, l.id);
               const best = bestTime(game, l.id);
+              const locked = !canPlay(l.id);
+              const isRec = l.id === focus;
               return (
-                <button key={l.id} className="card rung" onClick={() => playLevel(l.id)} disabled={!!me && !bank} style={{ textAlign: 'left', border: '1px solid var(--line)' }}>
+                <button key={l.id} className={'card rung' + (isRec ? ' recommended' : '') + (locked ? ' locked' : '')} onClick={() => playLevel(l.id)} disabled={!locked && !bank} style={{ textAlign: 'left' }}>
                   <div className="lvl"><div className="pips">{[1, 2, 3, 4, 5].map(i => <i key={i} className={'pip' + (i <= l.id ? ' on' : '')} />)}</div></div>
                   <div>
-                    <h3>{l.name}</h3>
+                    <h3>{l.name}{isRec && <span className="chip game rec-chip">{skill.games ? rec.why : 'Start here'}</span>}</h3>
                     <div className="meta">{meta.levels[l.id]}{best !== undefined && <> · Best <b>{fmtTime(best)}</b></>}</div>
                   </div>
                   <div className="progress">
-                    {me ? `${prog.solved}/${total} solved` : 'Sign in to play'}
+                    {locked ? <><Icon.Lock width={13} style={{ verticalAlign: -2 }} /> Free account</> : total ? `${prog.solved}/${total} solved` : `${prog.solved} solved`}
                     <div className="bar"><i style={{ width: `${total ? (prog.solved / total) * 100 : 0}%` }} /></div>
                   </div>
                 </button>

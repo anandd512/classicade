@@ -4,8 +4,8 @@
  *   classicade.v1.u.<id>   one account's progress: solves, dailies, archive
  *   classicade.v1.u.<id>.saves  games in progress, written on every move so a reload
  *                          (or a phone killing the tab) never loses a position
- * Playing requires an account, so progress always belongs to someone. Progress made on this
- * device before accounts were required is handed to the first account that signs in here.
+ *   classicade.v1.u.guest  a signed-out player's progress; merged into the account they sign in to
+ * Progress made on this device before accounts existed is handed to the first account here.
  * Daily solves are also recorded on the server, which is what leaderboards and cross-device
  * streaks use (see mergeServerDailies).
  */
@@ -17,17 +17,28 @@ import { addDays, dailyLevel, dateKey } from './daily';
 /** archive = a past day's daily, replayed as practice: never ranked, never part of a streak. */
 export type Mode = 'classic' | 'daily' | 'duel' | 'archive';
 
+export type BoardTheme = 'classic' | 'paper' | 'contrast' | 'winter';
+export type Lang = 'en' | 'hi';
 export interface Settings {
   theme: 'dark' | 'light';
   showMistakes: boolean;
   highlightPeers: boolean;
   autoCross: boolean;
   sound: boolean;
+  haptics: boolean;
+  /** Classic only: the clock still runs, it just isn't shown. */
+  hideTimer: boolean;
+  boardTheme: BoardTheme;
+  /** Patterns as well as colours (Crowns regions, Hunch marks). */
+  colorblind: boolean;
+  lang: Lang;
+  /** Crossword: mark wrong letters as you type (Classic only, counts as one hint). */
+  autoCheck: boolean;
 }
 
 export interface SolveRecord { time: number; stars: number; hints: number; mistakes: number; at: number; level: Level; mode: Mode }
 
-export interface SaveSlot { state: unknown; elapsed: number; hints: number; mistakes: number; updated: number }
+export interface SaveSlot { state: unknown; elapsed: number; hints: number; mistakes: number; updated: number; trace?: number[] }
 
 interface Data {
   v: 1;
@@ -38,31 +49,37 @@ interface Data {
   saves: Record<string, SaveSlot>;
   /** Practice progress, keyed "<game>:<technique>". */
   learn: Record<string, LessonProgress>;
+  /** Achievements earned (id → when). */
+  ach: Record<string, number>;
 }
 
 export interface LessonProgress { watched: boolean; drills: Record<number, { ok: boolean; mistakes: number; shown: boolean }>; mastered: boolean; at: number }
 
 const DEVICE_KEY = 'classicade.v1';
 const userKey = (id: string) => `classicade.v1.u.${id}`;
-const PROGRESS = ['solves', 'daily', 'archive', 'saves', 'learn'] as const;
+const PROGRESS = ['solves', 'daily', 'archive', 'saves', 'learn', 'ach'] as const;
 const DEFAULTS: Data = {
   v: 1,
-  settings: { theme: 'dark', showMistakes: true, highlightPeers: true, autoCross: true, sound: true },
-  solves: {}, daily: {}, archive: {}, saves: {}, learn: {},
+  settings: {
+    theme: 'dark', showMistakes: true, highlightPeers: true, autoCross: true, sound: true, haptics: true, hideTimer: false,
+    boardTheme: 'classic', colorblind: false, autoCheck: false,
+    lang: typeof navigator !== 'undefined' && /^hi\b/i.test(navigator.language || '') ? 'hi' : 'en',
+  },
+  solves: {}, daily: {}, archive: {}, saves: {}, learn: {}, ach: {},
 };
 
 const read = (k: string): Record<string, any> | null => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch { return null; } };
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* quota */ } };
 const hasProgress = (d: Record<string, any> | null) => !!d && PROGRESS.some(p => d[p] && Object.keys(d[p]).length > 0);
 
-let userId: string | null = null;
+export const GUEST = 'guest';
+let userId: string = GUEST;
 
-function loadFor(id: string | null): Data {
+function loadFor(id: string): Data {
   const device = read(DEVICE_KEY) ?? {};
   const base: Data = { ...structuredClone(DEFAULTS), settings: { ...DEFAULTS.settings, ...device.settings } };
-  if (!id) return base;
   let mine = read(userKey(id));
-  if (!mine && hasProgress(device)) {
+  if (!mine && id !== GUEST && hasProgress(device)) {
     // First account on this device inherits progress from before sign-in was required.
     mine = Object.fromEntries(PROGRESS.map(p => [p, device[p] ?? {}]));
     write(userKey(id), mine);
@@ -73,26 +90,46 @@ function loadFor(id: string | null): Data {
 }
 
 const savesKey = (id: string) => `${userKey(id)}.saves`;
-const writeSaves = () => { if (userId) write(savesKey(userId), data.saves); };
+const writeSaves = () => { write(savesKey(userId), data.saves); };
 
 function persist() {
   write(DEVICE_KEY, { ...(read(DEVICE_KEY) ?? {}), v: 1, settings: data.settings });
-  if (userId) write(userKey(userId), Object.fromEntries(PROGRESS.filter(p => p !== 'saves').map(p => [p, data[p]])));
+  write(userKey(userId), Object.fromEntries(PROGRESS.filter(p => p !== 'saves').map(p => [p, data[p]])));
   writeSaves();
 }
 
-let data = loadFor(null);
+/** Folds a guest's progress into an account: best solves win, nothing already there is lost. */
+function mergeGuestInto(target: Data, guest: Data) {
+  for (const [k, r] of Object.entries(guest.solves)) { const o = target.solves[k]; if (!o || r.time < o.time || r.stars > o.stars) target.solves[k] = r; }
+  for (const bucket of ['daily', 'archive'] as const) for (const [day, games] of Object.entries(guest[bucket])) {
+    target[bucket][day] = target[bucket][day] ?? {};
+    for (const [g, r] of Object.entries(games ?? {})) if (!target[bucket][day]![g as GameId]) target[bucket][day]![g as GameId] = r;
+  }
+  for (const [k, s] of Object.entries(guest.saves)) if (!target.saves[k]) target.saves[k] = s;
+  for (const [k, l] of Object.entries(guest.learn)) { const o = target.learn[k]; if (!o || (l.mastered && !o.mastered)) target.learn[k] = l; }
+}
+
+let data = loadFor(GUEST);
 const subs = new Set<() => void>();
 const notify = () => subs.forEach(s => s());
 
-/** Switches progress to this account (null = signed out: settings only, nothing to play). */
+/** Switches progress to this account (null = signed out: the guest's own progress). */
 export function setStoreUser(id: string | null) {
-  if (id === userId) return;
+  const next = id ?? GUEST;
+  if (next === userId) return;
   persist();
-  userId = id;
-  data = loadFor(id);
+  const from = userId;
+  const guest = from === GUEST ? data : null;
+  userId = next;
+  data = loadFor(next);
+  if (guest && next !== GUEST && hasProgress(guest as unknown as Record<string, any>)) {
+    mergeGuestInto(data, guest);
+    persist();
+    try { localStorage.removeItem(userKey(GUEST)); localStorage.removeItem(savesKey(GUEST)); } catch { /* ignore */ }
+  }
   notify();
 }
+export const isGuest = () => userId === GUEST;
 
 export function update(fn: (d: Data) => void) {
   const next = structuredClone(data);
@@ -160,17 +197,39 @@ export function levelProgress(d: Data, game: GameId, level: Level) {
   return { solved, three };
 }
 
-/** A day counts toward the streak when at least one daily puzzle is solved. */
+export const FREEZE_EVERY = 7;
+export const MAX_FREEZES = 2;
+
+/**
+ * A day counts toward the streak when at least one daily puzzle is solved. Every 7 days in a
+ * row earns a streak freeze (up to 2 banked); a missed day spends one instead of ending the run.
+ * Derived entirely from the record, so it's the same on every device.
+ */
 export function streakInfo(d: Data = data) {
   const played = (k: string) => !!d.daily[k] && Object.keys(d.daily[k]!).length > 0;
   const today = dateKey();
-  let cur = 0;
-  let k = played(today) ? today : addDays(today, -1);
-  while (played(k)) { cur++; k = addDays(k, -1); }
   const keys = Object.keys(d.daily).filter(played).sort();
-  let best = 0, run = 0, prev = '';
-  for (const key of keys) { run = prev && addDays(prev, 1) === key ? run + 1 : 1; best = Math.max(best, run); prev = key; }
-  return { current: cur, best, playedToday: played(today) };
+  let run = 0, best = 0, freezes = 0, sinceEarn = 0;
+  const frozen: string[] = [];
+  if (keys.length) {
+    for (let k = keys[0]; k <= today; k = addDays(k, 1)) {
+      if (played(k)) {
+        run++; sinceEarn++;
+        if (sinceEarn >= FREEZE_EVERY) { sinceEarn = 0; if (freezes < MAX_FREEZES) freezes++; }
+      } else if (k === today) {
+        // Today isn't over yet.
+      } else if (run > 0 && freezes > 0) {
+        freezes--; frozen.push(k);
+      } else { run = 0; sinceEarn = 0; }
+      best = Math.max(best, run);
+    }
+  }
+  return { current: run, best, playedToday: played(today), freezes, frozen, nextFreezeIn: FREEZE_EVERY - sinceEarn };
+}
+
+/** Days on which every live game's daily was solved. */
+export function perfectDays(d: Data, liveGames: string[]) {
+  return Object.entries(d.daily).filter(([, g]) => liveGames.every(id => g?.[id as GameId])).map(([k]) => k).sort();
 }
 
 export function gameStreak(d: Data, game: GameId) {
@@ -204,6 +263,14 @@ export function mergeServerDailies(rows: { day: string; game: string; time: numb
     }
   });
 }
+
+// ---------------------------------------------------------------- guest daily claims
+/** A guest's daily solve, kept until they sign in so it can still be submitted (and ranked). */
+export interface PendingDaily { game: GameId; day: string; state: unknown; time: number; hints: number; mistakes: number; trace: number[] }
+const PENDING_KEY = 'classicade.pendingDaily';
+export const readPending = (): PendingDaily[] => (read(PENDING_KEY) as PendingDaily[] | null) ?? [];
+export const addPending = (p: PendingDaily) => write(PENDING_KEY, [...readPending().filter(x => !(x.game === p.game && x.day === p.day)), p].slice(-12));
+export const clearPending = () => { try { localStorage.removeItem(PENDING_KEY); } catch { /* ignore */ } };
 
 // ---------------------------------------------------------------- practice
 export const lessonKey = (game: string, technique: string) => `${game}:${technique}`;

@@ -8,7 +8,7 @@
  * Usage: npm run bank [-- sudoku|crowns|minesweeper] [--count N]
  */
 import { writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { makeRng } from '../src/engine/rng';
+import { hashString, makeRng } from '../src/engine/rng';
 import type { Grade, Level } from '../src/engine/types';
 import { generatePuzzle } from '../src/engine/sudoku/sudoku';
 import { generateCrowns, encodeRegions } from '../src/engine/crowns/crowns';
@@ -19,6 +19,7 @@ import { answerPools, generateHunch } from '../src/engine/hunch/hunch';
 import { generateMorph, morphGraphs, MORPH_LEVELS } from '../src/engine/morph/morph';
 import { isClean } from '../src/engine/words/blocklist';
 import { generateCrossword, makeVocab, parseClues } from '../src/engine/crossword/crossword';
+import { generateTiles } from '../src/engine/tiles/tiles';
 
 const readWords = (f: string) => readFileSync(`data/words/${f}`, 'utf8').split('\n').map(w => w.trim()).filter(Boolean);
 const ESL = readWords('3esl.txt'), TWO = readWords('2of12.txt');
@@ -31,6 +32,10 @@ const CLUES = (() => {
   return db;
 })();
 const XW_VOCAB = makeVocab(Object.keys(CLUES));
+// Tiles: the target comes from a greedy player using only everyday words; any ENABLE word is legal.
+const VALID = new Set(readFileSync('public/words/valid.txt', 'utf8').split('\n'));
+const TILES_COMMON = JSON.parse(readFileSync('public/words/common.json', 'utf8')) as Record<number, string[]>;
+const TILES_STARTERS = [...TILES_COMMON[5], ...TILES_COMMON[6]].filter(isClean);
 const MORPH_ENDS = (n: number) => ESL.filter(w => w.length === n && isClean(w));
 
 const args = process.argv.slice(2);
@@ -73,7 +78,17 @@ const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; le
   },
   crossword: {
     perLevel: 150, oversample: 1.5, levelCounts: { 4: 100, 5: 100 },
-    gen: (seed, level) => generateCrossword(makeRng(seed), level, XW_VOCAB, CLUES),
+    // About a third of Expert and World-Class puzzles are themed (smaller grids are too tight to fill around theme answers).
+    gen: (seed, level) => {
+      if (level < 4 || hashString(seed) % 3 !== 0) return generateCrossword(makeRng(seed), level, XW_VOCAB, CLUES);
+      // Pre-placed theme answers make a grid harder to fill: give themed seeds more templates.
+      for (let k = 0; k < (level === 5 ? 12 : 40); k++) { const r = generateCrossword(makeRng(`${seed}:${k}`), level, XW_VOCAB, CLUES, true); if (r) return r; }
+      return null;
+    },
+  },
+  tiles: {
+    perLevel: 150, oversample: 1.2, levelCounts: { 4: 100, 5: 100 },
+    gen: (seed, level) => generateTiles(makeRng(seed), level, TILES_COMMON, w => VALID.has(w), TILES_STARTERS),
   },
   nonogram: {
     perLevel: 150, oversample: 2, levelCounts: { 4: 100, 5: 100 },
@@ -92,7 +107,7 @@ const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; le
 };
 
 /** Bank id prefixes; most games use their first letter. */
-const PREFIX: Record<string, string> = { crossword: 'x' };
+const PREFIX: Record<string, string> = { crossword: 'x', tiles: 't' };
 
 function curate<T extends { grade: Grade }>(cands: T[], want: number): T[] {
   const buckets = new Map<string, T[]>();

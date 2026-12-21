@@ -12,7 +12,8 @@
     "test": "vitest run",
     "bank": "tsx scripts/build-bank.ts",
     "lessons": "tsx scripts/build-lessons.ts",
-    "words": "tsx scripts/build-words.ts"
+    "words": "tsx scripts/build-words.ts",
+    "defs": "tsx scripts/build-defs.ts"
   },
   "dependencies": {
     "@azure/communication-email": "^1.1.0",

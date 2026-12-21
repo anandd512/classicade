@@ -68,7 +68,12 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
     session.hintsAllowed,
   );
 
+  // One-time coach mark for touch players: long-press flags.
+  const TIP = 'classicade.tip.msFlag';
+  const [tip, setTip] = useState(() => { try { return !localStorage.getItem(TIP) && matchMedia('(pointer: coarse)').matches; } catch { return false; } });
+  const dismissTip = () => { try { localStorage.setItem(TIP, '1'); } catch { /* ignore */ } setTip(false); };
   const toggleFlag = (i: number) => {
+    if (tip) dismissTip();
     if (st.open[i] || !started) return;
     const flags = st.flags.slice();
     flags[i] = flags[i] ? 0 : 1;
@@ -138,7 +143,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
     if (!started && i === p.start) cls += ' start' + (nudge ? ' nudge' : '');
     cells.push(
       <button key={i} className={cls} onPointerDown={e => onDown(e, i)} onPointerUp={() => onUp(i)} onPointerLeave={() => { if (press.current?.i === i) { clearTimeout(press.current.t); press.current = null; } }}
-        onContextMenu={e => { e.preventDefault(); if (lastPointer.current === 'mouse') toggleFlag(i); }} aria-label={`Row ${Math.floor(i / w) + 1} column ${(i % w) + 1}`}>
+        onContextMenu={e => { e.preventDefault(); if (lastPointer.current === 'mouse') toggleFlag(i); }} aria-label={`Row ${Math.floor(i / w) + 1} column ${(i % w) + 1}, ${isOpen ? (nums[i] > 0 ? nums[i] : 'clear') : st.flags[i] ? 'flagged' : 'hidden'}`}>
         {content}
       </button>,
     );
@@ -159,6 +164,13 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
   );
 
   const controls = (
+    <>
+    {tip && started && !session.result && (
+      <div className="coach-mark" role="note">
+        <Icon.Flag width={16} /> <span><b>Tip:</b> press and hold a square to flag it, or switch the tap action to Flag.</span>
+        <button className="btn ghost sm icon" onClick={dismissTip} aria-label="Got it"><Icon.X /></button>
+      </div>
+    )}
     <div className="ms-controls">
       <span className="chip"><Icon.Mine /> {minesLeft}</span>
       <div className="seg" role="radiogroup" aria-label="Tap action">
@@ -167,6 +179,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
       </div>
       {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Hint</button>}
     </div>
+    </>
   );
 
   const side = (

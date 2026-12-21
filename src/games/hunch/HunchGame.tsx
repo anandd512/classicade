@@ -6,7 +6,7 @@ import { PlayShell, useHintLadder, usePlaySession } from '../../components/play'
 import Keyboard, { usePhysicalKeys, type KeyState } from '../../components/Keyboard';
 import { Icon } from '../../components/icons';
 import { loadWordKit, type WordKit } from '../../lib/words';
-import { loadBank } from '../../lib/bank';
+import { loadLevel } from '../../lib/bank';
 import { getData, type Mode } from '../../lib/store';
 import './hunch.css';
 
@@ -76,9 +76,8 @@ export default function HunchGame({ entry, mode, dailyKey }: { entry: BankEntry<
   }, [turns]);
 
   const nextPuzzle = async () => {
-    const bank = await loadBank('hunch');
+    const pool2 = await loadLevel('hunch', entry.level);
     const solved = getData().solves;
-    const pool2 = bank.filter(e => e.level === entry.level);
     const nxt = pool2.find(e => !solved[`hunch:${e.id}`] && e.id !== entry.id) ?? pool2[0];
     nav(`/play/hunch/classic/${nxt.id}`);
   };

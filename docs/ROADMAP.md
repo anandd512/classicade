@@ -90,9 +90,59 @@ Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hi
   - Check (counts as a hint) and a coach that fixes errors first, then reveals a letter.
 - **Ghosts:** duel ghosts show filled squares, never letters.
 
-### Phase 3c: Tiles (tile-placement word game)
+### Phase 3c: Tiles ✅
+- **The puzzle:** a score-attack word puzzle, not a head-to-head game.
+  - Everyone gets the same seeded tile bag and a starter word on an 11×11 board.
+  - You reach a target score within a fixed number of turns (4 to 6).
+  - The board's bonus layout, letter values and 100-tile mix are Classicade's own.
+- **Targets:** set by a greedy player that uses only everyday words. Any word in ENABLE is legal for you.
+- **Server replay:** the server replays every move, which checks the rack, the placement rules, every word and the score.
+- **Coach:** a move generator finds the best play, and plays that win outright are preferred.
+- **Duels:** ghosts show per-turn scores only.
+
+### Phase 4: Product layer ✅
+- **Try before you sign in:**
+  - Guests can play the Daily, the archive and Classic levels 1–2. Their progress lives on the device and merges into their account at sign-in.
+  - A guest's daily solve can still be ranked after sign-in, because the start token isn't tied to an account.
+- **Banks per level:** each level is its own file (`/bank/<game>/<level>.json`). Levels 1–3 are public, and Expert and World-Class need an account.
+- **Names and moderation:**
+  - New accounts get generated names (“Quiet Falcon 42”), and old email-derived names are replaced once.
+  - Names pass a blocklist that also catches digit-disguised words, and anyone can report a name.
+- **Fair play:** daily submissions carry a move trace. Solves with too few inputs, or a sustained pace faster than a person can type, are stored but never ranked.
+- **Retention:**
+  - Streak freezes: every 7 days earns one, up to 2.
+  - Perfect days and a set-progress meter.
+  - A shareable daily set card and a live “leading today” board.
+- **Skill:**
+  - A per-game rating from your own solves, with a recommended next level on Home and in each hub.
+  - Profile trends, averages per level, and today's time histogram on the result screen.
+- **Social:**
+  - Friend codes and invite links, and a friends leaderboard (today and all-time).
+  - Quick-match duels, with a ghost runner paced on real solve times when nobody's waiting.
+  - Challenge links ("Beat my 3:12").
+  - Image share cards.
+- **Play:**
+  - Synthesised sound and haptics, an option to hide the timer, and an overflow menu.
+  - A slimmer mobile play layout.
+  - Sudoku multi-cell notes, the Morph par route, and a Minesweeper flag tip.
+  - Crossword pencil mode, auto-check, themed puzzles (levels 4–5) and an 11×11 top level.
+- **Learning:** WordNet definitions after word-game solves, and guide-style courses for Hunch, Morph, Crossword and Tiles.
+- **Polish:**
+  - Achievements and seasonal events.
+  - Board themes: Paper, High contrast and Winter.
+  - A colour-blind mode, visible keyboard focus, reduced motion and fuller screen-reader labels.
+- **Platform:**
+  - A PWA with an offline service worker and an install prompt.
+  - Hindi UI.
+  - Per-route search metadata, Open Graph images, a sitemap and robots.txt.
+  - Privacy and terms pages, a cookie notice, and a Premium plan page (everything unlocked during beta).
+- **Observability:** event and error endpoints, daily counters, an optional Application Insights forwarder, and admin metrics.
 
 ### Later
+- **Bigger crosswords:** 13×13 needs a larger clue database (today's is 1,400 answers).
+- **Payments:** Premium limits are wired behind one switch (`ENFORCE` in `src/lib/premium.ts`).
+- **Fuller translation:** puzzles, rules and clues in Hindi.
+- **Store wrappers:** packaging the PWA for the app stores.
 - **Cloud sync of Classic progress** (dailies already sync) and move-log replay for stronger anti-cheat.
 - **Practice:** a course per game ordered by technique tier. Each lesson has:
   - an explanation;
@@ -101,5 +151,4 @@ Sudoku, Crowns and Minesweeper, each with generator, grader, curated bank and hi
   - a mastery check.
 - **New games:** Kakuro (sum-combination solver), Nonogram (line solver plus probing grader, curated pixel art).
 
-### Phase 4: Market polish
-PWA (installable, offline), sound and haptics, achievements and seasonal events, accessibility audit (screen-reader grid navigation, colour-blind region patterns for Crowns), i18n, analytics funnel, premium tier, and store wrappers.
+

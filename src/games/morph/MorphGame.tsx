@@ -107,6 +107,12 @@ export default function MorphGame({ entry, mode, dailyKey }: { entry: BankEntry<
         </div>
         <Word word={p.end} kind={won ? 'step' : 'end'} />
       </div>
+      {won && p.path?.length > 0 && (
+        <div className="mp-par card" aria-label="Shortest route">
+          <span className="eyebrow">{st.steps.length <= p.par ? 'You matched par' : `Par route · ${p.par} steps`}</span>
+          <div className="mp-route">{[p.start, ...p.path.filter(w => w !== p.start)].map((w, i) => <span key={i}>{w.toUpperCase()}</span>)}</div>
+        </div>
+      )}
     </div>
   );
 

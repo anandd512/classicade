@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { BankEntry } from '../../engine/types';
-import { crownsHint, decodeRegions, geometry, type CrownsMove, type CrownsPuzzle } from '../../engine/crowns/crowns';
+import { COLOR_NAMES, crownsHint, decodeRegions, geometry, type CrownsMove, type CrownsPuzzle } from '../../engine/crowns/crowns';
 import { PlayShell, hintClasses, useHintLadder, usePlaySession } from '../../components/play';
 import { Icon } from '../../components/icons';
 import { setSetting, useSettings, type Mode } from '../../lib/store';
@@ -126,8 +126,8 @@ export default function CrownsGame({ entry, mode, dailyKey }: { entry: BankEntry
         if (conflicts.has(i)) cls += ' bad';
         cls += hc(i);
         return (
-          <div key={i} data-i={i} className={cls} style={{ background: REGION_COLORS[g] }} role="gridcell"
-            aria-label={`Row ${r + 1} column ${c + 1}, ${m === 2 ? 'crown' : m === 1 ? 'crossed' : 'empty'}`}>
+          <div key={i} data-i={i} data-r={g} className={cls} style={{ background: REGION_COLORS[g] }} role="gridcell"
+            aria-label={`Row ${r + 1} column ${c + 1}, ${COLOR_NAMES[g]} region, ${m === 2 ? 'crown' : m === 1 ? 'crossed' : 'empty'}`}>
             {m === 2 ? <Icon.Crown className="crown" /> : m === 1 ? <Icon.Cross className="cross" /> : implied.has(i) ? <Icon.Cross className="cross auto" /> : null}
           </div>
         );

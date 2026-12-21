@@ -15,6 +15,10 @@ export interface IdentityRef { provider: string; subject: string; email: string 
 export interface UserDoc {
   id: string; email: string | null; identities: IdentityRef[]; displayName: string;
   createdAt: string; lastSignInAt: string; _etag?: string;
+  /** Set once the player picks their own name (generated names may be replaced). */
+  nameChosen?: boolean;
+  /** Short shareable code for friend links, and the accounts this player follows. */
+  friendCode?: string; friends?: string[];
 }
 export interface CodeDoc {
   id: string; codeHash: string | null; attempts: number; issuedAt: number; expiresAt: number;
@@ -23,6 +27,8 @@ export interface CodeDoc {
 export interface ResultDoc {
   id: string; day: string; game: string; userId: string; name: string;
   time: number; hints: number; mistakes: number; adjusted: number; ranked: boolean; at: number;
+  /** Kept but never ranked: the move trace didn't look like a person playing. */
+  flagged?: boolean;
 }
 export interface StandingDoc {
   id: string; name: string; points: Record<string, number>; wins: Record<string, number>;
@@ -34,6 +40,7 @@ export interface Store {
   getUser(id: string): Promise<UserDoc | null>;
   findUserByIdentity(provider: string, subject: string): Promise<UserDoc | null>;
   findUserByEmail(email: string): Promise<UserDoc | null>;
+  findUserByFriendCode(code: string): Promise<UserDoc | null>;
   createUser(user: UserDoc): Promise<UserDoc>;
   updateUser(id: string, mutate: (u: UserDoc) => UserDoc): Promise<UserDoc | null>;
   deleteUser(id: string): Promise<void>;
@@ -63,7 +70,7 @@ const strip = <T extends object>(doc: T): T => {
   return out as T;
 };
 /** Cosmos can't ORDER BY arbitrary user input; only these fields are sortable. */
-const SORT_FIELDS = new Set(['total', 'points.sudoku', 'points.crowns', 'points.minesweeper', 'points.kakuro', 'points.nonogram', 'points.crossword']);
+const SORT_FIELDS = new Set(['total', ...['sudoku', 'crowns', 'minesweeper', 'kakuro', 'nonogram', 'hunch', 'morph', 'crossword', 'tiles'].map(g => `points.${g}`)]);
 const fieldValue = (s: StandingDoc, field: string) => (field === 'total' ? s.total : s.points[field.split('.')[1]] ?? 0);
 
 export async function createCosmosStore(connectionString: string, databaseId = 'classicade'): Promise<Store> {
@@ -126,6 +133,10 @@ export async function createCosmosStore(connectionString: string, databaseId = '
     async findUserByEmail(email) {
       const { users } = await containers();
       return (await query<UserDoc>(users, 'SELECT * FROM c WHERE c.email = @e', [{ name: '@e', value: email }]))[0] ?? null;
+    },
+    async findUserByFriendCode(code) {
+      const { users } = await containers();
+      return (await query<UserDoc>(users, 'SELECT * FROM c WHERE c.friendCode = @c', [{ name: '@c', value: code }]))[0] ?? null;
     },
     async createUser(user) { const { users } = await containers(); await users.items.create(user); return user; },
     async updateUser(id, mutate) { const { users } = await containers(); return updateWithEtag<UserDoc>(users, id, cur => (cur ? mutate(cur) : null)); },
@@ -190,6 +201,7 @@ export function createMemoryStore(): Store {
       return null;
     },
     async findUserByEmail(email) { for (const u of users.values()) if (u.email === email) return clone(u); return null; },
+    async findUserByFriendCode(code) { for (const u of users.values()) if (u.friendCode === code) return clone(u); return null; },
     async createUser(user) { users.set(user.id, clone(user)); return clone(user); },
     async updateUser(id, mutate) {
       const cur = users.get(id);

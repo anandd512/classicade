@@ -35,9 +35,21 @@ export const TECHNIQUES: Partial<Record<GameId, Record<string, string>>> = {
     'Check your work': 'A wrong crown or mark misleads every later deduction.',
   },
   crossword: {
+    'Straight Clues': 'Definitions you can take at face value. Start with the answers you are surest of.',
+    'Tricky Clues': 'Clues with a twist: a word may be used in a less common sense. Let the crossing letters confirm your hunch.',
+    'Themed Puzzle': 'Several answers share a theme, named above the grid. Once you spot one, the others get easier.',
     'Crossing Letters': 'Answers share their squares. The letters you already have from crossing words narrow down what fits.',
     'Fresh Start': 'When an answer has no letters yet, start with the clue you are surest of, then work its crossings.',
     'Check your work': 'One wrong letter spoils two answers at once. Fix it before going on.',
+  },
+  tiles: {
+    'Simple Play': 'A word laid through or beside the tiles on the board. Solid, but look for bonus squares first.',
+    Hook: 'Add a letter to a word on the board while your word runs across it, and score both.',
+    'Letter Bonus': 'Put a high-value letter on a 2L or 3L square.',
+    'Word Bonus': 'Stretch a word across a 2W or 3W square: the whole word is multiplied.',
+    'Parallel Play': 'Lay a word alongside another so every touching pair makes a short word. Each one scores.',
+    'Full Rack': 'Use all seven tiles in one turn for a 40-point bonus.',
+    Swap: 'When nothing fits, trade your rack for seven new tiles. It uses a turn.',
   },
   minesweeper: {
     'Satisfied Number': 'A number that already touches its count of flags: every other neighbour is safe. Click it to chord-open them.',

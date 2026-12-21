@@ -109,14 +109,20 @@ export const GAMES: GameMeta[] = [
       2: '7×7. Straightforward clues.',
       3: '7×7. Trickier clues.',
       4: '9×9. Straightforward clues.',
-      5: '9×9. Tricky clues, more open grid.',
+      5: '11×11. Tricky clues, the biggest grids.',
     },
   },
   {
-    id: 'tiles', name: 'Tiles', color: 'var(--c-tiles)', available: false, phase: 'Coming soon',
-    tagline: 'Build words on the board from a rack of letter tiles.',
-    rules: ['Place tiles to form words across or down.'],
-    levels: { 1: '', 2: '', 3: '', 4: '', 5: '' },
+    id: 'tiles', name: 'Tiles', color: 'var(--c-tiles)', available: true,
+    tagline: 'Seven tiles, a few turns, one target score. Every letter counts.',
+    rules: ['Build words crossword-style from your rack of seven tiles. Every new word must connect to the board.', 'Rarer letters are worth more. Bonus squares multiply a letter (2L, 3L) or the whole word (2W, 3W). Using all seven tiles adds 40.', 'Reach the target score before you run out of turns.'],
+    levels: {
+      1: '4 turns. A friendly target.',
+      2: '5 turns.',
+      3: '5 turns. A target that needs bonus squares.',
+      4: '6 turns. Hooks and parallel plays.',
+      5: '6 turns. Near-perfect play.',
+    },
   },
 ];
 

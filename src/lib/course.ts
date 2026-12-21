@@ -5,8 +5,14 @@
  * Pure data: shared by the browser and the build script.
  */
 import type { Level } from '../engine/types';
+import { WORD_COURSES } from './wordCourses';
 
-export type CourseGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram';
+export type CourseGame = 'sudoku' | 'crowns' | 'minesweeper' | 'kakuro' | 'nonogram' | 'hunch' | 'morph' | 'crossword' | 'tiles';
+/** Courses whose lessons are guides (worked example + quiz) rather than solver demonstrations. */
+export const GUIDE_GAMES: CourseGame[] = ['hunch', 'morph', 'crossword', 'tiles'];
+
+export interface GuideStep { caption: string; rows: { word: string; marks?: string; note?: string }[] }
+export interface QuizItem { q: string; options: string[]; answer: number; why: string }
 
 export interface Lesson {
   technique: string;
@@ -21,7 +27,10 @@ export interface Lesson {
   spot: string[];
   /** Drill task: 'place' a value/crown, 'eliminate' candidates/cells, 'deduce' (Minesweeper: reveal
    * and/or flag), 'paint' (Nonogram: fill and cross the cells a deduction proves). */
-  task: 'place' | 'eliminate' | 'deduce' | 'paint';
+  task: 'place' | 'eliminate' | 'deduce' | 'paint' | 'guide';
+  /** Guide lessons: a worked example shown step by step, and a short quiz. */
+  example?: GuideStep[];
+  quiz?: QuizItem[];
 }
 
 export interface Module { title: string; blurb: string; lessons: Lesson[] }
@@ -487,6 +496,8 @@ export const COURSES: Course[] = [
     ],
   },
 ];
+
+COURSES.push(...WORD_COURSES);
 
 export const courseFor = (game: string) => COURSES.find(c => c.game === game) ?? null;
 export const allLessons = (game: string) => courseFor(game)?.modules.flatMap(m => m.lessons) ?? [];

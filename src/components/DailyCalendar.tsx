@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { GameGlyph, Icon, Stars } from './icons';
 import { LEVELS } from '../engine/types';
 import { GAMES, type GameId } from '../lib/registry';
-import { DAILY_EPOCH_KEY, dailyLevel, dateKey, dayNumber, parseKey } from '../lib/daily';
+import { DAILY_EPOCH_KEY, dailyLevel, dateKey, dayNumber, parseKey , addDays } from '../lib/daily';
 import { fmtTime } from '../lib/format';
 import { useStore } from '../lib/store';
 
@@ -21,7 +21,8 @@ export default function DailyCalendar() {
   const [ty, tm] = today.split('-').map(Number);
   const [ey, em] = DAILY_EPOCH_KEY.split('-').map(Number);
   const [view, setView] = useState({ y: ty, m: tm - 1 });
-  const [sel, setSel] = useState(today);
+  // Today's set has its own list on the Daily page, so the calendar opens on yesterday.
+  const [sel, setSel] = useState(() => (addDays(today, -1) >= DAILY_EPOCH_KEY ? addDays(today, -1) : today));
   const d = useStore(s => s);
 
   const solvedOn = (k: string, g: GameId) => d.daily[k]?.[g] ?? d.archive[k]?.[g];
@@ -73,7 +74,7 @@ export default function DailyCalendar() {
         <p className="muted" style={{ fontSize: 13.5, margin: '0 0 12px' }}>
           {selLive ? 'Counts toward the leaderboard and your streak.' : 'Practice run: past dailies never count toward leaderboards or your streak.'}
         </p>
-        <div className="grid" style={{ gap: 8 }}>
+        {selLive ? <p className="faint" style={{ fontSize: 13, margin: 0 }}>Today's puzzles are listed above. Pick an earlier day to replay it.</p> : <div className="grid" style={{ gap: 8 }}>
           {LIVE.map(g => {
             const rec = solvedOn(sel, g.id as GameId);
             const to = selLive ? `/play/${g.id}/daily` : `/play/${g.id}/archive/${sel}`;
@@ -88,7 +89,7 @@ export default function DailyCalendar() {
               </Link>
             );
           })}
-        </div>
+        </div>}
       </div>
     </div>
   );

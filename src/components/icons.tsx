@@ -43,6 +43,14 @@ export const Icon = {
   Smile: (p: P) => <S {...p}><circle cx="12" cy="12" r="9" /><path d="M8.5 14.5c.9 1.3 2.1 2 3.5 2s2.6-.7 3.5-2" /><path d="M9 9.5h.01M15 9.5h.01" strokeWidth={3} /></S>,
   ThumbsUp: (p: P) => <S {...p}><path d="M7 11v9H4v-9h3ZM7 11l4-7c1.5 0 2.5 1 2.5 2.5V9h5a2 2 0 0 1 2 2.3l-1.2 6.5A2.5 2.5 0 0 1 16.8 20H7" /></S>,
   Cross: (p: P) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden {...p}><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg>,
+  More: (p: P) => <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...p}><circle cx="5" cy="12" r="1.9" /><circle cx="12" cy="12" r="1.9" /><circle cx="19" cy="12" r="1.9" /></svg>,
+  Sound: (p: P) => <S {...p}><path d="M4 9.5h3.5L12 5v14l-4.5-4.5H4v-5Z" /><path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" /></S>,
+  Snow: (p: P) => <S {...p}><path d="M12 2v20M4.2 6.5l15.6 11M19.8 6.5l-15.6 11" /><path d="m9.5 4 2.5 2 2.5-2M9.5 20l2.5-2 2.5 2" /></S>,
+  Users: (p: P) => <S {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0" /><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6" /></S>,
+  Flag2: (p: P) => <S {...p}><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></S>,
+  Globe: (p: P) => <S {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></S>,
+  Download: (p: P) => <S {...p}><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></S>,
+  Link: (p: P) => <S {...p}><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1" /><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" /></S>,
   Refresh: (p: P) => <S {...p}><path d="M20 11A8 8 0 0 0 6 6.3L4 8M4 3v5h5M4 13a8 8 0 0 0 14 4.7l2-1.7M20 21v-5h-5" /></S>,
 };
 

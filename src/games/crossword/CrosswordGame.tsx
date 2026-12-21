@@ -4,11 +4,11 @@ import { crosswordHint, slotsOf, type CrosswordMove, type CrosswordPuzzle, type 
 import { hintClasses, PlayShell, useHintLadder, usePlaySession } from '../../components/play';
 import Keyboard, { usePhysicalKeys } from '../../components/Keyboard';
 import { Icon } from '../../components/icons';
-import type { Mode } from '../../lib/store';
+import { useSettings, type Mode } from '../../lib/store';
 import './crossword.css';
 
 type Dir = 'across' | 'down';
-interface S { letters: string[]; cur: number; dir: Dir; wrong: number[]; revealed: number[] }
+interface S { letters: string[]; cur: number; dir: Dir; wrong: number[]; revealed: number[]; pencil?: number[]; autoUsed?: boolean }
 
 export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEntry<CrosswordPuzzle>; mode: Mode; dailyKey?: string }) {
   const p = entry.puzzle;
@@ -23,6 +23,11 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
   const fresh = (): S => ({ letters: Array.from(p.grid, () => ''), cur: slots[0].cells[0], dir: slots[0].dir, wrong: [], revealed: [] });
   const [st, setSt] = useState<S>(() => session.saved ?? fresh());
   const [toast, setToast] = useState('');
+  const settings = useSettings();
+  const [pencilMode, setPencilMode] = useState(false);
+  // Auto-check marks wrong letters as you type (Classic only); switching it on costs one hint.
+  const autoCheck = settings.autoCheck && mode === 'classic';
+  const themeSlots = useMemo(() => new Set(p.theme?.slots ?? []), [p]);
   const toastTimer = useRef(0);
   const say = (msg: string) => { setToast(msg); window.clearTimeout(toastTimer.current); toastTimer.current = window.setTimeout(() => setToast(''), 1800); };
 
@@ -75,6 +80,10 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
     const locked = st.revealed.includes(st.cur);
     if (!locked) L[st.cur] = ch;
     const wrong = st.wrong.filter(c => c !== st.cur);
+    const pencil = (st.pencil ?? []).filter(c => c !== st.cur);
+    if (pencilMode && !locked) pencil.push(st.cur);
+    let autoUsed = st.autoUsed;
+    if (autoCheck && !autoUsed) { autoUsed = true; session.addHint(); }
     // Advance to the next empty square in this answer, else the next unfinished answer.
     const idx = active.cells.indexOf(st.cur);
     const ahead = active.cells.slice(idx + 1).find(c => !L[c]) ?? active.cells.slice(0, idx).find(c => !L[c]);
@@ -83,7 +92,7 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
     else if (filled(active, L)) nav = jumpTo(nextSlot(active, 1, L), L);
     else nav = { cur: ahead ?? st.cur, dir: st.dir };
     ladder.close();
-    update({ ...st, letters: L, wrong, ...nav });
+    update({ ...st, letters: L, wrong, pencil, autoUsed, ...nav });
     if (!locked) finishCheck(L);
   };
   const back = () => {
@@ -95,7 +104,7 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
       if (idx > 0) cur = active.cells[idx - 1];
     }
     if (!st.revealed.includes(cur)) L[cur] = '';
-    update({ ...st, letters: L, cur, wrong: st.wrong.filter(c => c !== cur) });
+    update({ ...st, letters: L, cur, wrong: st.wrong.filter(c => c !== cur), pencil: (st.pencil ?? []).filter(c => c !== cur) });
   };
   const move = (dr: number, dc: number) => {
     const dir: Dir = dc ? 'across' : 'down';
@@ -159,14 +168,18 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
   }, [active.id]);
 
   const crossing = slotAt[active.dir === 'across' ? 'down' : 'across'].get(st.cur);
+  const themeCells = new Set(slots.filter(s => themeSlots.has(s.id)).flatMap(s => s.cells));
   const board = (
     <div className="xw-wrap">
+      {p.theme && <div className="xw-theme"><span className="eyebrow">Theme</span> {p.theme.name}</div>}
       {toast && <div className="hn-toast xw-toast" role="status">{toast}</div>}
       <div className={'xw-board' + (solved ? ' solved' : '')} style={{ ['--w' as any]: p.w, ['--h' as any]: p.h }} role="grid" aria-label="Crossword grid">
         {Array.from(p.grid, (ch, i) => {
           if (ch === '#') return <div key={i} className="xw-cell block" aria-hidden />;
           const num = numbers.get(i);
-          const cls = 'xw-cell' + (i === st.cur && !over ? ' cur' : activeSet.has(i) && !over ? ' word' : '') + (st.wrong.includes(i) ? ' wrong' : '') + (st.revealed.includes(i) ? ' revealed' : '') + hc(i);
+          const autoWrong = autoCheck && !!st.letters[i] && st.letters[i] !== p.solution[i];
+          const inTheme = solved && themeCells.has(i);
+          const cls = 'xw-cell' + (i === st.cur && !over ? ' cur' : activeSet.has(i) && !over ? ' word' : '') + (st.wrong.includes(i) || autoWrong ? ' wrong' : '') + (st.revealed.includes(i) ? ' revealed' : '') + ((st.pencil ?? []).includes(i) ? ' pencil' : '') + (inTheme ? ' theme' : '') + hc(i);
           return (
             <button key={i} type="button" className={cls} onClick={() => tapCell(i)} style={solved ? { animationDelay: `${(Math.floor(i / p.w) + (i % p.w)) * 45}ms` } : undefined}
               aria-label={`${num ? `${num}, ` : ''}${st.letters[i] ? st.letters[i].toUpperCase() : 'empty'}`}>
@@ -180,10 +193,11 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
         <button className="xw-bar-btn nav" onClick={() => pickSlot(nextSlot(active, -1, st.letters, false))} aria-label="Previous clue"><Icon.Back /></button>
         <button className="xw-bar-clue" onClick={() => tapCell(st.cur)} aria-label={crossing ? 'Switch direction' : undefined}>
           <span className="xw-bar-id">{active.num}{active.dir === 'across' ? 'A' : 'D'}</span>
-          <span className="xw-bar-text">{p.clues[active.id]}</span>
+          <span className="xw-bar-text">{p.clues[active.id]}{themeSlots.has(active.id) && <i className="xw-tag">theme</i>}</span>
         </button>
         <button className="xw-bar-btn nav next" onClick={() => pickSlot(nextSlot(active, 1, st.letters, false))} aria-label="Next clue"><Icon.Back /></button>
         <span className="xw-tools">
+          <button className={'xw-bar-btn' + (pencilMode ? ' on' : '')} onClick={() => setPencilMode(m => !m)} aria-pressed={pencilMode} aria-label="Pencil: mark letters you're unsure of"><Icon.Pencil /></button>
           <button className="xw-bar-btn" onClick={check} disabled={over || !session.hintsAllowed} aria-label="Check letters (counts as a hint)"><Icon.Check /></button>
           {session.hintsAllowed && <button className="xw-bar-btn coach" onClick={ladder.open} disabled={over} aria-label="Coach"><Icon.Bulb /></button>}
         </span>
@@ -194,6 +208,7 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
   const controls = (
     <>
       <div className="row xw-controls" style={{ justifyContent: 'center', marginTop: 12, gap: 8 }}>
+        <button className={'btn sm' + (pencilMode ? ' on' : '')} onClick={() => setPencilMode(m => !m)} aria-pressed={pencilMode} title="Pencil: letters you're unsure of show faded"><Icon.Pencil /> Pencil {pencilMode ? 'on' : 'off'}</button>
         <button className="btn sm" onClick={check} disabled={over || !session.hintsAllowed} title="Highlights wrong letters. Counts as a hint."><Icon.Check /> Check</button>
         {session.hintsAllowed && !over && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Coach</button>}
       </div>
@@ -208,7 +223,7 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
         {slots.filter(s => s.dir === dir).map(s => (
           <li key={s.id} data-slot={s.id} className={(s.id === active.id ? 'on' : crossing?.id === s.id ? 'cross' : '') + (filled(s) ? ' done' : '')}>
             <button type="button" onClick={() => pickSlot(s)}>
-              <b>{s.num}</b><span>{p.clues[s.id]}</span>
+              <b>{s.num}</b><span>{p.clues[s.id]}{themeSlots.has(s.id) && <i className="xw-tag">theme</i>}</span>
             </button>
           </li>
         ))}
@@ -219,7 +234,7 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
     <div className="card panel xw-lists" ref={listRef}>
       <List dir="across" />
       <List dir="down" />
-      <p className="faint mouse-only" style={{ fontSize: 12, margin: '10px 0 0' }}>Type to fill. Space switches direction, Tab jumps to the next clue.</p>
+      <p className="faint mouse-only" style={{ fontSize: 12, margin: '10px 0 0' }}>Type to fill. Space switches direction, Tab jumps to the next clue.{autoCheck ? ' Auto-check is on.' : ''}</p>
     </div>
   );
 

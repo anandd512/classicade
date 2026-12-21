@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { GameGlyph, Icon } from '../components/icons';
 import { openSignIn } from '../components/SignIn';
-import { api, useAuth } from '../lib/api';
+import { api, reportName, useAuth } from '../lib/api';
+import { useT } from '../lib/i18n';
 import { GAMES } from '../lib/registry';
 import { fmtTime } from '../lib/format';
 import { msUntilNextDaily } from '../lib/daily';
@@ -17,13 +18,21 @@ export default function Leaderboard() {
   const scope = params.get('scope') === 'all' ? 'all' : 'today';
   const game = LIVE.some(g => g.id === params.get('game')) ? params.get('game')! : 'all';
   const auth = useAuth();
+  const T = useT();
+  const friends = params.get('friends') === '1' && !!auth.me;
   const [board, setBoard] = useState<Board | null>(null);
   const [err, setErr] = useState('');
+  const [note, setNote] = useState('');
 
   useEffect(() => {
     setBoard(null); setErr('');
-    api<Board>(`/api/leaderboard?scope=${scope}&game=${game}`).then(setBoard).catch(e => setErr(e.message));
-  }, [scope, game, auth.me?.id]);
+    api<Board>(`/api/leaderboard?scope=${scope}&game=${game}${friends ? '&friends=1' : ''}`).then(setBoard).catch(e => setErr(e.message));
+  }, [scope, game, friends, auth.me?.id]);
+  const report = async (name: string) => {
+    if (!confirm(`Report the name "${name}" as inappropriate?`)) return;
+    try { await reportName(name, 'leaderboard'); setNote('Thanks. We\u2019ll review that name.'); } catch { setNote('Could not send the report. Please try again.'); }
+    setTimeout(() => setNote(''), 3000);
+  };
 
   const set = (k: string, v: string) => { const p = new URLSearchParams(params); p.set(k, v); setParams(p, { replace: true }); };
   const meta = GAMES.find(g => g.id === game);
@@ -40,7 +49,7 @@ export default function Leaderboard() {
     <div className={`lb-row${r.isMe ? ' me' : ''}${r.rank <= 3 ? ` top${r.rank}` : ''}`}>
       <span className="rk">{r.rank === 1 ? <Icon.Crown width={22} style={{ color: '#ffc94a', verticalAlign: 'middle' }} /> : r.rank ?? '—'}</span>
       <div style={{ minWidth: 0 }}><div className="nm">{r.name}{r.isMe && <span className="faint"> (you)</span>}</div><div className="sub">{sub(r)}</div></div>
-      <span />
+      {!r.isMe ? <button className="btn ghost sm icon report" onClick={() => report(r.name)} aria-label={`Report the name ${r.name}`} title="Report name"><Icon.Flag2 width={14} /></button> : <span />}
       <span className="val">{value(r)}</span>
     </div>
   );
@@ -58,11 +67,19 @@ export default function Leaderboard() {
       </section>
 
       <div className="lb-tabs">
-        <div className="seg">
-          <button className={scope === 'today' ? 'on' : ''} onClick={() => set('scope', 'today')}><Icon.Calendar /> Today</button>
-          <button className={scope === 'all' ? 'on' : ''} onClick={() => set('scope', 'all')}><Icon.Trophy /> All-time</button>
+        <div className="row wrap" style={{ gap: 8 }}>
+          <div className="seg">
+            <button className={scope === 'today' ? 'on' : ''} onClick={() => set('scope', 'today')}><Icon.Calendar /> {T('lb.today')}</button>
+            <button className={scope === 'all' ? 'on' : ''} onClick={() => set('scope', 'all')}><Icon.Trophy /> {T('lb.all')}</button>
+          </div>
+          {auth.me && (
+            <div className="seg">
+              <button className={!friends ? 'on' : ''} onClick={() => set('friends', '0')}><Icon.Globe /> {T('lb.everyone')}</button>
+              <button className={friends ? 'on' : ''} onClick={() => set('friends', '1')}><Icon.Users /> {T('lb.friends')}</button>
+            </div>
+          )}
         </div>
-        <div className="seg">
+        <div className="seg scroll-x" role="tablist" aria-label="Game">
           <button className={game === 'all' ? 'on' : ''} onClick={() => set('game', 'all')}><Icon.Grid /> All games</button>
           {LIVE.map(g => (
             <button key={g.id} className={game === g.id ? 'on' : ''} onClick={() => set('game', g.id)} style={{ ['--c' as any]: g.color }}>
@@ -83,8 +100,14 @@ export default function Leaderboard() {
         {err ? <p className="muted" style={{ padding: 16 }}>{auth.online ? err : 'Leaderboards need a connection to the Classicade server.'}</p>
           : !board ? <p className="faint" style={{ padding: 16 }}>Loading…</p>
           : !board.rows.length ? (
-            <div className="soon-panel"><Icon.Trophy width={28} /><h3 style={{ fontSize: 20 }}>{scope === 'today' ? 'No ranked solves yet today' : 'The board fills up as days end'}</h3>
-              <p className="muted" style={{ margin: 0, fontSize: 14 }}>{scope === 'today' ? 'Be the first. The top spot is wide open.' : 'Solve dailies while signed in, and your points land here after midnight India time.'}</p></div>
+            <div className="soon-panel">
+              {friends ? <Icon.Users width={28} /> : <Icon.Trophy width={28} />}
+              <h3 style={{ fontSize: 20 }}>{friends ? 'No friends on this board yet' : scope === 'today' ? 'No ranked solves yet today' : 'The board fills up as days end'}</h3>
+              <p className="muted" style={{ margin: 0, fontSize: 14 }}>{friends ? 'Share your friend link from your profile, then race each other on the daily.' : scope === 'today' ? 'Be the first. The top spot is wide open.' : 'Solve dailies while signed in, and your points land here after midnight India time.'}</p>
+              <div className="row" style={{ justifyContent: 'center', marginTop: 12 }}>
+                {friends ? <Link className="btn primary" to="/me"><Icon.Link /> Invite friends</Link> : <Link className="btn primary" to={meta ? `/play/${meta.id}/daily` : '/daily'}><Icon.Play /> Play today's {meta ? meta.name : 'set'}</Link>}
+              </div>
+            </div>
           ) : (
             <>
               {board.rows.map((r, i) => <RowView key={i} r={r} />)}
@@ -92,6 +115,7 @@ export default function Leaderboard() {
             </>
           )}
       </div>
+      {note && <div className="toast" role="status">{note}</div>}
       {board && board.total > board.rows.length && <p className="faint" style={{ fontSize: 12.5, textAlign: 'center' }}>Showing the top {board.rows.length} of {board.total}.</p>}
     </div>
   );

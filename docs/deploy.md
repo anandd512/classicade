@@ -111,6 +111,7 @@ You can reuse CardArena's app registration by adding Classicade's redirect URI t
 - **Opening today's daily asks the server for a signed start token.** A submission is ranked only if the board is correct and the claimed time is no longer than the time the server measured since the token was issued.
 - **Hints add 30 seconds each to the ranking time.**
 - **Past days in the calendar are practice.** They are never submitted, ranked or counted toward streaks.
+- **Every ranked solve carries a move trace.** Too few inputs for the puzzle, or a sustained pace beyond human typing, and the solve is kept but never ranked.
 - **Duels are timed entirely by the server.** It schedules the start and checks every finishing board.
 
 ## Settings reference
@@ -122,6 +123,10 @@ You can reuse CardArena's app registration by adding Classicade's redirect URI t
 | `COSMOS_DATABASE` | | defaults to `classicade` |
 | `ACS_CONNECTION_STRING`, `ACS_SENDER_ADDRESS` | email codes | |
 | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Microsoft | |
-| `PUBLIC_BASE_URL` | Microsoft | origin for the OAuth redirect; set it when adding a custom domain |
+| `PUBLIC_BASE_URL` | Microsoft, search previews | origin for the OAuth redirect, canonical URLs and the sitemap; set it when adding a custom domain |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | optional | forwards product events, client errors and server exceptions to Application Insights |
+| `ADMIN_EMAILS` | optional | comma-separated emails that may read `/api/admin/metrics` (daily event counts) |
+| `VITE_CONTACT_EMAIL` | before launch | build-time: the support address shown in the footer, privacy policy and terms |
+| `VITE_OPERATOR_NAME` | before launch | build-time: who runs the service, as named in the legal pages |
 
 Azure Managed Domain email has low, fixed sending limits. CardArena's guide covers moving to a custom email domain.

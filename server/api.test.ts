@@ -5,7 +5,10 @@ import type { AddressInfo } from 'node:net';
 import { createMemoryStore, type Store } from './store';
 import { createAuth, safeReturnTo } from './auth';
 import { createDailyRouter, finalizeThrough, pointsFor } from './daily';
-import { dailyEntry } from './bank';
+import { createBankRouter, dailyEntry } from './bank';
+import { createSocialRouter } from './social';
+import { createTelemetryRouter } from './telemetry';
+import { generatedName, isAcceptableName } from './auth/users';
 import { addDays, dateKey } from '../src/lib/daily';
 import { parseGrid } from '../src/engine/sudoku/sudoku';
 import { identityFromClaims } from './auth/oauth';
@@ -18,7 +21,9 @@ beforeAll(async () => {
   const auth = createAuth({ store, sendCode: async (email, code) => { codes.set(email, code); }, config: () => ({ enabled: true, email: true, microsoft: false }), limits: { emailStart: 100, emailVerify: 100 } });
   const app = express();
   app.use(auth.router);
-  app.use('/bank', auth.requireSignedIn, (_req, res) => { res.json([]); });
+  app.use(createBankRouter(auth));
+  app.use(createTelemetryRouter({ store, auth }));
+  app.use(createSocialRouter({ store, auth }));
   app.use(createDailyRouter({ store, auth }));
   server = http.createServer(app).listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -56,7 +61,7 @@ describe('accounts', () => {
     await c('/api/auth/email/start', { email: 'Ana@Example.com' });
     expect((await c('/api/auth/email/verify', { email: 'ana@example.com', code: '000000' === codes.get('ana@example.com') ? '111111' : '000000' })).status).toBe(401);
     const ok = await c('/api/auth/email/verify', { email: 'ana@example.com', code: codes.get('ana@example.com') });
-    expect(ok.json.user.displayName).toBe('Ana');
+    expect(ok.json.user.displayName).not.toMatch(/ana/i); // generated, never from the email
     expect((await c('/api/me')).json.user.email).toBe('ana@example.com');
   });
   it('never puts the code in the response when a real sender is in use', async () => {
@@ -99,16 +104,76 @@ describe('accounts', () => {
   });
 });
 
-describe('playing requires an account', () => {
-  it('serves puzzle banks only to signed-in players', async () => {
-    expect((await client()('/bank/sudoku.json')).status).toBe(401);
+describe('guests and accounts', () => {
+  it('serves levels 1-3 to guests and Expert levels only to signed-in players', async () => {
+    const guest = client();
+    const l1 = await guest('/bank/sudoku/1.json');
+    expect(l1.status).toBe(200);
+    expect(l1.json.length).toBeGreaterThan(10);
+    expect(l1.json.every((e: { level: number }) => e.level === 1)).toBe(true);
+    expect((await guest('/bank/sudoku/4.json')).status).toBe(401);
+    expect((await guest('/bank/sudoku.json')).status).toBe(401);
     const c = await signIn('player@example.com');
-    expect((await c('/bank/sudoku.json')).status).toBe(200);
+    expect((await c('/bank/sudoku/5.json')).status).toBe(200);
+    expect((await c('/bank/nope/1.json')).status).toBe(404);
   });
-  it('will not start a daily clock for a guest', async () => {
-    expect((await client()('/api/daily/start', { game: 'sudoku' })).status).toBe(401);
+  it('starts a daily clock for guests too, but only accounts can submit', async () => {
+    const r = await client()('/api/daily/start', { game: 'sudoku' });
+    expect(r.status).toBe(200);
+    expect(typeof r.json.token).toBe('string');
+  });
+  it('gives new accounts generated names, never the email', async () => {
+    const c = await signIn('jane.doe84@example.com');
+    const me = (await c('/api/me')).json.user;
+    expect(me.displayName).not.toMatch(/jane/i);
+    expect(me.displayName).toMatch(/^[A-Z][a-z]+ [A-Z][a-z]+ \d{2}$/);
+    expect(generatedName('x')).toBe(generatedName('x'));
+  });
+  it('refuses offensive display names, including disguised ones', async () => {
+    expect(isAcceptableName('Quiet Falcon 42')).toBe(true);
+    expect(isAcceptableName('sh1tlord')).toBe(false);
+    const c = await signIn('rename@example.com');
+    expect((await c('/api/me', { displayName: 'Wh0re' }, 'PATCH')).status).toBe(400);
+    const ok = await c('/api/me', { displayName: 'Puzzle Fan' }, 'PATCH');
+    expect(ok.json.user).toMatchObject({ displayName: 'Puzzle Fan', nameChosen: true });
   });
 });
+
+describe('friends', () => {
+  it('connects two players by friend code and shows them on a friends board', async () => {
+    const a = await signIn('amy@example.com');
+    const b = await signIn('bo@example.com');
+    const codeA = (await a('/api/friends')).json.code;
+    expect(codeA).toMatch(/^[A-Z2-9]{8}$/);
+    expect((await a('/api/friends', { code: codeA })).status).toBe(400); // yourself
+    expect((await b('/api/friends', { code: 'ZZZZZZZZ' })).status).toBe(404);
+    const added = await b('/api/friends', { code: codeA });
+    expect(added.status).toBe(200);
+    expect((await a('/api/friends')).json.friends).toHaveLength(1);
+    const lb = (await b('/api/leaderboard?scope=today&game=all&friends=1')).json;
+    expect(lb.rows.every((r: { name: string }) => typeof r.name === 'string')).toBe(true);
+  });
+  it('accepts name reports', async () => {
+    expect((await client()('/api/report', { name: 'Someone', where: 'leaderboard' })).status).toBe(200);
+  });
+});
+
+describe('telemetry', () => {
+  it('accepts known events and client errors, ignores unknown ones', async () => {
+    expect((await client()('/api/t/event', { name: 'app_open', props: { game: 'sudoku' } })).status).toBe(204);
+    expect((await client()('/api/t/event', { name: 'nonsense' })).status).toBe(204);
+    expect((await client()('/api/t/error', { message: 'boom', url: '/x' })).status).toBe(204);
+  });
+  it('keeps admin metrics for admins only', async () => {
+    const c = await signIn('notadmin@example.com');
+    expect((await c('/api/admin/metrics')).status).toBe(403);
+  });
+});
+
+/** A believable input trace for today's Sudoku daily: one input per empty cell, 110 ms apart. */
+const empties = () => parseGrid((dailyEntry('sudoku', dateKey()).puzzle as { givens: string }).givens).filter(v => !v).length;
+const trace = (n = empties(), gap = 110) => Array.from({ length: n }, (_, i) => i * gap);
+const PLAUSIBLE = () => empties() * 110;
 
 describe('daily leaderboard', () => {
   it('ranks verified solves, rejects unsolved boards and impossible times', async () => {
@@ -119,14 +184,14 @@ describe('daily leaderboard', () => {
     const tb = (await b('/api/daily/start', { game: 'sudoku' })).json;
     expect(ta.day).toBe(day);
 
-    const bad = await a('/api/daily/submit', { game: 'sudoku', day, token: ta.token, state: { values: new Array(81).fill(1) }, time: 5000, hints: 0, mistakes: 0 });
+    const bad = await a('/api/daily/submit', { game: 'sudoku', day, token: ta.token, state: { values: new Array(81).fill(1) }, time: 5000, hints: 0, mistakes: 0, trace: trace() });
     expect(bad.status).toBe(422);
 
     // A fast but plausible time (within the clock slack) is ranked.
-    const quick = await b('/api/daily/submit', { game: 'sudoku', day, token: tb.token, state: solvedSudoku(), time: 3_000, hints: 0, mistakes: 0 });
+    const quick = await b('/api/daily/submit', { game: 'sudoku', day, token: tb.token, state: solvedSudoku(), time: PLAUSIBLE(), hints: 0, mistakes: 0, trace: trace() });
     expect(quick.json.ranked).toBe(true);
     await new Promise(r => setTimeout(r, 50));
-    const res = await a('/api/daily/submit', { game: 'sudoku', day, token: ta.token, state: solvedSudoku(), time: 4_000, hints: 1, mistakes: 0 });
+    const res = await a('/api/daily/submit', { game: 'sudoku', day, token: ta.token, state: solvedSudoku(), time: PLAUSIBLE() + 200, hints: 1, mistakes: 0, trace: trace() });
     expect(res.json).toMatchObject({ ranked: true, rank: 2, of: 2 });
 
     const again = await a('/api/daily/submit', { game: 'sudoku', day, token: ta.token, state: solvedSudoku(), time: 3_500, hints: 0, mistakes: 0 });
@@ -142,7 +207,7 @@ describe('daily leaderboard', () => {
     const c = await signIn('liar@example.com');
     const day = dateKey();
     const t = (await c('/api/daily/start', { game: 'sudoku' })).json;
-    const r = await c('/api/daily/submit', { game: 'sudoku', day, token: t.token, state: solvedSudoku(), time: 3_600_000, hints: 0, mistakes: 0 });
+    const r = await c('/api/daily/submit', { game: 'sudoku', day, token: t.token, state: solvedSudoku(), time: 3_600_000, hints: 0, mistakes: 0, trace: trace() });
     expect(r.json.ranked).toBe(false);
     const noToken = await signIn('notoken@example.com');
     const r2 = await noToken('/api/daily/submit', { game: 'sudoku', day, state: solvedSudoku(), time: 9_000, hints: 0, mistakes: 0 });
@@ -153,8 +218,27 @@ describe('daily leaderboard', () => {
     const c = await signIn('frac@example.com');
     const t = (await c('/api/daily/start', { game: 'sudoku' })).json;
     await new Promise(r => setTimeout(r, 20));
-    const r = await c('/api/daily/submit', { game: 'sudoku', day: dateKey(), token: t.token, state: solvedSudoku(), time: 3004.37, hints: 0, mistakes: 0 });
+    const r = await c('/api/daily/submit', { game: 'sudoku', day: dateKey(), token: t.token, state: solvedSudoku(), time: PLAUSIBLE() + 0.37, hints: 0, mistakes: 0, trace: trace() });
     expect(r.status).toBe(200);
+    expect(r.json.ranked).toBe(true);
+  });
+
+  it('never ranks a solve whose inputs are missing or inhumanly fast', async () => {
+    const c = await signIn('bot@example.com');
+    const t = (await c('/api/daily/start', { game: 'sudoku' })).json;
+    const noTrace = await c('/api/daily/submit', { game: 'sudoku', day: dateKey(), token: t.token, state: solvedSudoku(), time: PLAUSIBLE(), hints: 0, mistakes: 0 });
+    expect(noTrace.json.ranked).toBe(false);
+    const d = await signIn('bot2@example.com');
+    const t2 = (await d('/api/daily/start', { game: 'sudoku' })).json;
+    const fast = await d('/api/daily/submit', { game: 'sudoku', day: dateKey(), token: t2.token, state: solvedSudoku(), time: PLAUSIBLE(), hints: 0, mistakes: 0, trace: trace(empties(), 5) });
+    expect(fast.json.ranked).toBe(false);
+  });
+
+  it('reports where today\'s solvers landed', async () => {
+    const r = await client()('/api/daily/distribution?game=sudoku');
+    expect(r.status).toBe(200);
+    expect(r.json.total).toBeGreaterThanOrEqual(2);
+    expect(r.json.buckets.reduce((a: number, b: { count: number }) => a + b.count, 0)).toBe(r.json.total);
   });
 
   it('requires sign-in to submit', async () => {

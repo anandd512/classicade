@@ -5,6 +5,7 @@
  */
 import express from 'express';
 import http from 'node:http';
+import fs from 'node:fs';
 import path from 'node:path';
 import { Server } from 'socket.io';
 import compression from 'compression';
@@ -13,6 +14,13 @@ import { createDefaultStore } from './store';
 import { createAuth } from './auth';
 import { createDailyRouter } from './daily';
 import { attachDuel } from './duel';
+import { createBankRouter } from './bank';
+import { createSocialRouter } from './social';
+import { createTelemetryRouter, log, reportServerError } from './telemetry';
+import { attachSeo, baseUrl, renderShell } from './seo';
+
+process.on('unhandledRejection', err => reportServerError(err, 'unhandledRejection'));
+process.on('uncaughtException', err => reportServerError(err, 'uncaughtException'));
 
 const app = express();
 const server = http.createServer(app);
@@ -32,27 +40,47 @@ const store = await createDefaultStore();
 const auth = createAuth({ store });
 app.get('/healthz', (_req, res) => { res.json({ ok: true }); });
 app.use(auth.router);
-// Puzzle banks are the games themselves: signed-in players only (checked before Vite/static).
-app.use('/bank', auth.requireSignedIn, (_req, res, next) => { res.set('Cache-Control', 'private, max-age=3600'); next(); });
+app.use(createBankRouter(auth));
+app.use(createTelemetryRouter({ store, auth }));
+app.use(createSocialRouter({ store, auth }));
 app.use(createDailyRouter({ store, auth }));
+attachSeo(app);
 attachDuel(io, app, { auth, store });
 app.use('/api', (_req, res) => { res.status(404).json({ error: 'Not found.' }); });
 
+// Every client-side route (/g/sudoku, /duel/ABC123 …) gets the app shell, with that route's
+// title, description and preview tags filled in for search engines and link unfurls.
+const isPage = (req: express.Request) => req.method === 'GET' && req.accepts(['html', 'json']) === 'html' && !path.extname(req.path);
 if (!isProduction) {
   const { createServer } = await import('vite');
-  const vite = await createServer({ server: { middlewareMode: true, hmr: { server } }, appType: 'spa' });
+  const vite = await createServer({ server: { middlewareMode: true, hmr: { server } }, appType: 'custom' });
   app.use(vite.middlewares);
+  app.use(async (req, res, next) => {
+    if (!isPage(req)) return next();
+    try {
+      const html = await vite.transformIndexHtml(req.originalUrl, fs.readFileSync(path.resolve('index.html'), 'utf8'));
+      res.set('Content-Type', 'text/html').send(renderShell(html, req.path, baseUrl(req)));
+    } catch (err) { next(err); }
+  });
 } else {
   const dist = path.resolve('dist');
+  const shell = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
   app.use('/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
+  // The service worker must always be fresh so updates reach installed copies.
+  app.get('/sw.js', (_req, res) => { res.set('Cache-Control', 'no-cache'); res.sendFile(path.join(dist, 'sw.js')); });
   app.use(express.static(dist, { index: false, maxAge: '1h' }));
-  // Client-side routes (/g/sudoku, /duel/ABC123 …) all get the app shell.
   app.use((req, res, next) => {
-    if (req.method !== 'GET' || !req.accepts('html')) return next();
+    if (!isPage(req)) return next();
     res.set('Cache-Control', 'no-cache');
-    res.sendFile(path.join(dist, 'index.html'));
+    res.type('html').send(renderShell(shell, req.path, baseUrl(req)));
   });
 }
+
+app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  reportServerError(err, `${req.method} ${req.path}`);
+  if (!res.headersSent) res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
+log('server_start', { production: isProduction });
 
 const PORT = Number(process.env.PORT) || 3000;
 server.listen(PORT, () => console.log(`\n  Classicade running at http://localhost:${PORT}\n`));
