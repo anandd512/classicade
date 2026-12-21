@@ -22,7 +22,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'perfect', name: 'Perfect day', detail: 'Solve every daily puzzle in one day.', icon: 'Calendar', test: d => perfectDays(d, live()).length >= 1 },
   { id: 'polymath', name: 'Polymath', detail: 'Solve at least one puzzle of every game.', icon: 'Grid', test: d => live().every(g => Object.keys(d.solves).some(k => k.startsWith(g + ':'))) },
   { id: 'worldclass', name: 'World-class', detail: 'Solve a World-Class puzzle.', icon: 'Crown', test: d => solves(d).some(r => r.level === 5) },
-  { id: 'speed', name: 'Lightning', detail: 'Solve a puzzle in under half its par time.', icon: 'Bolt', test: d => Object.entries(d.solves).some(([k, r]) => r.time < parMs(k.split(':')[0], r.level) / 2) },
+  { id: 'speed', name: 'Lightning', detail: 'Solve a puzzle without hints in under half its par time.', icon: 'Bolt', test: d => Object.entries(d.solves).some(([k, r]) => r.hints === 0 && r.time < parMs(k.split(':')[0], r.level) / 2) },
   { id: 'scholar', name: 'Scholar', detail: 'Master 10 Practice lessons.', icon: 'Book', test: d => Object.values(d.learn).filter(l => l.mastered).length >= 10 },
   { id: 'archivist', name: 'Archivist', detail: 'Replay 10 past dailies from the calendar.', icon: 'Calendar', test: d => Object.values(d.archive).reduce((a, g) => a + Object.keys(g ?? {}).length, 0) >= 10 },
 ];

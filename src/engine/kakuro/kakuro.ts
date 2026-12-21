@@ -558,7 +558,7 @@ export function kakuroHint(p: KakuroPuzzle, values: ArrayLike<number>): Hint<Kak
       return {
         technique: key.technique,
         nudge: chain.length ? `Try a ${key.technique} in the highlighted run. It unlocks the next digit.` : `Look at the highlighted run.`,
-        explain: [...chain.map(x => x.text), st.text].join(' '),
+        explain: relevantExplain(chain, st),
         area: key.area, focus: [st.place[0]], evidence: [...new Set(chain.flatMap(x => x.focus))],
         move: { cell: st.place[0], digit: st.place[1] },
       };
@@ -568,6 +568,22 @@ export function kakuroHint(p: KakuroPuzzle, values: ArrayLike<number>): Hint<Kak
   }
   const empty = geo.whites.find(c => !values[c])!;
   return { technique: 'Reveal', nudge: 'Here is a free digit.', explain: `${cellName(p.w, empty)} is ${p.solution[empty]}.`, area: [empty], focus: [empty], evidence: [], move: { cell: empty, digit: +p.solution[empty] } };
+}
+
+/**
+ * Explains only the deductions that feed this placement (walking back from it),
+ * instead of every step taken on the board since the start. At most the last two are spelled out.
+ */
+function relevantExplain(chain: KStep[], st: KStep): string {
+  const rel = new Set<number>([...st.area, ...(st.place ? [st.place[0]] : [])]);
+  const kept: KStep[] = [];
+  for (let k = chain.length - 1; k >= 0; k--) {
+    const x = chain[k];
+    if (x.focus.some(c => rel.has(c))) { kept.unshift(x); for (const c of x.area) rel.add(c); }
+  }
+  const shown = kept.slice(-2);
+  const skipped = kept.length - shown.length;
+  return [skipped ? `First, ${skipped} more run${skipped > 1 ? 's narrow' : ' narrows'} down the same way.` : '', ...shown.map(x => x.text), st.text].filter(Boolean).join(' ');
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

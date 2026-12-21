@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import express from 'express';
+import { isProduction } from './config';
 import type { Auth } from './auth';
 import path from 'node:path';
 import type { BankEntry, Level } from '../src/engine/types';
@@ -17,7 +18,9 @@ const cache = new Map<string, BankEntry<unknown>[]>();
 export function bank(game: PlayableGame): BankEntry<unknown>[] {
   let b = cache.get(game);
   if (!b) {
-    const candidates = [path.resolve('dist/bank', `${game}.json`), path.resolve('public/bank', `${game}.json`)];
+    // Production serves the built copy; development reads the source so a rebuilt bank shows up.
+    const built = path.resolve('dist/bank', `${game}.json`), source = path.resolve('public/bank', `${game}.json`);
+    const candidates = isProduction ? [built, source] : [source, built];
     const file = candidates.find(f => fs.existsSync(f));
     if (!file) throw new Error(`No puzzle bank for ${game}`);
     b = JSON.parse(fs.readFileSync(file, 'utf8')) as BankEntry<unknown>[];

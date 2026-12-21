@@ -39,7 +39,7 @@ its|Belonging to it|Possessive that's often misspelled with an apostrophe
 sit|Take a seat|Command to a dog
 sir|Polite address to a man|Knight's title
 tot|Small child|Little one, or a small measure of rum
-lit|Set alight|Illuminated
+lit|Set alight|Like a candle on a birthday cake
 rot|Decay|Nonsense, informally
 sat|Was seated|Took an exam, in Britain
 sin|Moral wrongdoing|Trig function, briefly
@@ -47,7 +47,7 @@ not|Negative word|Opposite of "is" in logic
 ton|Very heavy weight|A lot, informally
 nil|Zero in a football score|Nothing at all
 nor|"Neither here ___ there"|Partner of neither
-too|Also|Excessively
+too|Also|"Me ___!"
 oil|Liquid for frying|Crude, before refining
 die|One of a pair of dice|Cube with pips
 gee|Mild exclamation of surprise|"Golly!"
@@ -78,21 +78,21 @@ can|Tin container|Is able to
 bee|Honey maker|Spelling contest
 pen|Writing tool with ink|Pig's enclosure
 sue|Take to court|Seek damages
-use|Employ|Purpose
-met|Came across|Encountered
+use|Employ|What a gadget might have no end of
+met|Came across|Ran into
 aid|Help|Assistance in a crisis
 men|Adult males|Pieces in a board game
 sic|Thus, in quotations|"[___]" marks an error
-led|Was in front|Guided
+led|Was in front|Showed the way
 age|How old you are|Stone or Bronze period
 cot|Small bed for a baby|Camp bed
 rid|Free of|Get ___ of (discard)
-get|Obtain|Understand
+get|Obtain|Grasp, as a joke
 fee|Charge for a service|Cost of admission
 con|Swindle|Argument against
 the|Most common English word|Definite article
 yet|So far|Still, but
-tad|Small amount|Smidge
+tad|Small amount|A drop in the ocean, say
 her|Not him|She, as an object
 rye|Grain for bread or whiskey|Kind of bread
 din|Loud noise|Racket
@@ -101,15 +101,15 @@ tip|Pointed end|Gratuity
 pit|Stone in a cherry|Hole in the ground
 rip|Tear|Strong current
 coo|Pigeon's sound|Soft lovers' talk
-aim|Point at a target|Goal
+aim|Point at a target|What an archer takes
 hen|Female chicken|___ party
-yen|Japanese money|Longing
-and|"Rock ___ roll"|Plus
+yen|Japanese money|Strong craving
+and|"Rock ___ roll"|What a plus sign might mean in a list
 nut|Squirrel's snack|Fan, or a bolt's partner
 elm|Shade tree|Tree in the name of a nightmare street
 run|Move fast on foot|Series of wins, or a stocking flaw
 urn|Vase for ashes|Big coffee container
-apt|Suitable|Fitting
+apt|Suitable|Spot on
 pat|Gentle tap|Down ___ (memorised)
 tap|Faucet|Light knock
 nip|Small bite|Chill in the air
@@ -129,13 +129,13 @@ dis|Insult, in slang|Put down
 mat|Wipe your feet on it|Yoga surface
 arm|Limb with an elbow|Branch of a company
 ram|Male sheep|Batter into
-mar|Spoil|Blemish
+mar|Spoil|Scratch, as a finish
 dot|Small round spot|Point on an i
 lid|Cover for a jar|Top of a box
 rod|Fishing pole|Long thin bar
 she|Not he|Pronoun for a ship
-yes|Opposite of no|Agreement
-bet|Wager|Gamble
+yes|Opposite of no|Nod's meaning
+bet|Wager|Something you might hedge
 sad|Unhappy|Blue
 gel|Hair product|Set, like jelly
 leg|Limb with a knee|Stage of a journey
@@ -158,25 +158,25 @@ tag|Label|Playground chase game
 gin|Spirit made with juniper|___ and tonic
 rag|Cleaning cloth|Tabloid
 lap|One trip around a track|What a cat sits on
-pal|Friend|Buddy
+pal|Friend|One who's got your back
 hat|Head covering|Fedora or beret
 ray|Beam of light|Flat sea fish
 nag|Pester|Old horse
-due|Owed|Expected
+due|Owed|Like rent at month's end
 ref|Match official, briefly|Whistle blower on the pitch
-any|Whichever|Some
+any|Whichever|"___ questions?"
 sod|Turf|Patch of lawn
 try|Attempt|Rugby score
-old|Not new|Aged
+old|Not new|Like vintage clothes
 ago|In the past|Long ___
 ewe|Female sheep|Lamb's mother
 wee|Very small|Tiny, to a Scot
 moo|Cow's sound|Barnyard call
-baa|Sheep's sound|Bleat
+baa|Sheep's sound|Flock call
 his|Belonging to him|"___ and hers"
 bit|Small piece|Part of a bridle
-got|Obtained|Understood
-foe|Enemy|Adversary
+got|Obtained|Caught on to
+foe|Enemy|One on the other side
 rib|Curved chest bone|Tease
 cut|Slice|Share of the profits
 eke|Barely manage, with "out"|Stretch, as a living
@@ -185,10 +185,10 @@ gas|Fuel for a car|Air, for one
 sag|Droop|Sink in the middle
 hot|Very warm|Popular, or spicy
 toy|Plaything|Fiddle (with)
-vie|Compete|Contend
+vie|Compete|Go head to head
 ash|What's left after a fire|Tree with grey bark
-has|Owns|Possesses
-say|Speak|Opinion
+has|Owns|Holds on to
+say|Speak|One's two cents
 bat|Flying mammal|Cricket club
 tab|Bar bill|Browser feature
 bin|Rubbish container|Storage box
@@ -197,13 +197,13 @@ bra|Undergarment|Support item
 gal|Girl, informally|Woman, in Westerns
 lag|Delay|Fall behind
 lay|Put down|Not clergy
-cap|Peaked hat|Limit
+cap|Peaked hat|Upper limit, or something to tip
 med|___ school (doctor's training)|Like some students, briefly
-ban|Prohibit|Forbid
-nab|Catch|Arrest
-pep|Energy|Vim
+ban|Prohibit|Put a stop to
+nab|Catch|Collar
+pep|Energy|Get-up-and-go
 elf|Santa's helper|Small mischievous sprite
-goo|Sticky stuff|Gunk
+goo|Sticky stuff|What a toddler leaves on everything
 vet|Animal doctor|Check thoroughly
 rev|Race an engine|Turn over fast
 fit|Healthy|Seizure, or suit

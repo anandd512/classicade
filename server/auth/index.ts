@@ -89,6 +89,7 @@ export function createAuth({ store, sendCode = sendSignInCode, exchangeCode = oa
     if (!user) return;
     await store.deleteUserResults(user.id);
     await store.deleteStanding(user.id);
+    await store.deleteProgress(user.id);
     await store.deleteUser(user.id);
     session.clearSessionCookie(res);
     res.json({ ok: true });

@@ -15,28 +15,29 @@ function Privacy() {
       <ul>
         <li><b>Account details.</b> If you sign in, your email address (for email codes) or the ID and email Microsoft shares with us, and the display name you choose. New accounts get a generated name such as “Quiet Falcon 42”; we never derive it from your email.</li>
         <li><b>Daily results.</b> For each daily puzzle you submit: your time, hints, mistakes, a timing trace of your inputs (used only to keep leaderboards fair) and the finished board.</li>
+        <li><b>Game progress.</b> Classic solves, Practice lessons, achievements and games in progress, so they follow you between devices.</li>
         <li><b>Friends.</b> The accounts you connect with through a friend link.</li>
-        <li><b>Usage events.</b> Coarse, anonymous product events (for example “a Sudoku Beginner puzzle was solved”) and error reports, used to fix bugs and improve the games. They never contain your email or puzzle answers.</li>
+        <li><b>Usage events.</b> Coarse, anonymous product events (for example “a Sudoku Beginner puzzle was solved”) and error reports, used to fix bugs and improve the games. We store only daily totals of these events. They never contain your email or puzzle answers.</li>
         <li><b>Technical data.</b> Your IP address is used briefly to limit abuse (for example too many sign-in attempts) and appears in short-lived server logs.</li>
       </ul>
-      <p>Classic and practice progress, saved games and settings stay in your browser's storage on your device.</p>
+      <p>If you play without an account, your progress stays in your browser's storage on your device. Settings (theme, sound, language) always stay on the device.</p>
 
       <h2>Cookies</h2>
       <p>We set one essential cookie that keeps you signed in, plus a short-lived one during Microsoft sign-in. We don't use advertising or tracking cookies, and we don't sell or share your data with advertisers.</p>
 
       <h2>Who processes it</h2>
-      <p>The service runs on Microsoft Azure (App Service and Cosmos DB, hosted in Central India). Sign-in emails are sent with Azure Communication Services. Microsoft sign-in is handled by Microsoft under its own privacy statement.</p>
+      <p>The service runs on Microsoft Azure: App Service and Cosmos DB in the Central India region. Sign-in emails are sent with Azure Communication Services, with its data kept in India. Microsoft sign-in is handled by Microsoft under its own privacy statement.</p>
 
       <h2>What others see</h2>
       <p>Your display name, daily times and points appear on public leaderboards, and to opponents in duels. Your email is never shown.</p>
 
       <h2>How long we keep it</h2>
-      <p>Account data and results are kept while your account exists. Sign-in codes expire after 10 minutes. Server logs are kept for up to 30 days.</p>
+      <p>Account data, results and synced progress are kept while your account exists. Sign-in codes expire after 10 minutes. Server logs are not archived: they exist only briefly in the hosting platform's live log stream.</p>
 
       <h2>Your choices</h2>
       <ul>
         <li>Rename yourself at any time on your profile.</li>
-        <li>Delete your account from your profile: this removes your account, results and leaderboard standings straight away.</li>
+        <li>Delete your account from your profile: this removes your account, results, synced progress and leaderboard standings straight away.</li>
         <li>Play as a guest without an account; guest progress stays on your device.</li>
         <li>Ask us for a copy of your data, or for corrections, at {contact}.</li>
       </ul>

@@ -1,160 +1,160 @@
 # Classicade original crossword clues. Format: answer|easy clue|hard clue
 retiree|Pensioner|Former worker
-trainee|Apprentice|Learner
+trainee|Apprentice|Rookie
 terrier|Small dog breed|Scrappy pup
-retreat|Withdraw|Getaway
-release|Let go|Launch
-entreat|Beg|Implore
-restate|Say again|Repeat
+retreat|Withdraw|Back away, or a quiet getaway
+release|Let go|Set free
+entreat|Beg|Plead with
+restate|Say again|Say again in other words
 inertia|Sluggishness|Resistance to change
 entitle|Give a right to|Name a book
-intense|Extreme|Fierce
-earnest|Serious|Sincere
-eastern|From the east|Oriental
-lenient|Easygoing|Merciful
-eternal|Everlasting|Undying
+intense|Extreme|Extreme
+earnest|Serious|In dead seriousness
+eastern|From the east|From where the sun rises
+lenient|Easygoing|Soft-hearted
+eternal|Everlasting|Never-ending
 nitrate|Fertiliser salt|Chemical salt
-terrain|Land|Ground
-trainer|Coach|Sneaker
+terrain|Land|Lie of the land
+trainer|Coach|Running shoe, in Britain
 secrete|Ooze|Hide away
-sterile|Germ-free|Barren
+sterile|Germ-free|Germ-free
 narrate|Tell a story|Voice over
-restore|Fix up|Renovate
+restore|Fix up|Bring back to new
 reelect|Vote in again|Return to office
 airline|Carrier|Flight company
 detente|Easing of tension|Thaw in relations
-antenna|Insect feeler|Aerial
-caterer|Party food supplier|Feeder
-retrace|Go back over|Revisit
+antenna|Insect feeler|TV aerial, or an insect's feeler
+caterer|Party food supplier|Party food provider
+retrace|Go back over|Go back over, as one's steps
 terrace|Patio|Row of houses
-settler|Colonist|Pioneer
+settler|Colonist|Frontier family member
 trestle|Table support|Bridge frame
-entrant|Participant|Contestant
+entrant|Participant|One in the running
 retrial|New hearing|Second trial
-trailer|Movie preview|Caravan
-reenact|Act out again|Recreate
-arrears|Unpaid debts|Backlog
+trailer|Movie preview|Movie preview
+reenact|Act out again|Stage again, as a battle
+arrears|Unpaid debts|Bills behind schedule
 latrine|Camp toilet|Barrack facility
-reliant|Dependent|Trusting
+reliant|Dependent|Dependent
 canteen|Cafeteria|Water bottle
 starter|Appetiser|First course
-essence|Core|Extract
-rattler|Snake|Rattlesnake
-torrent|Flood|Downpour
-elitist|Snob|Snobbish
-toenail|Foot nail|Nail
-elation|Joy|Euphoria
-retinue|Entourage|Followers
-reunite|Bring together|Reconcile
-sincere|Genuine|Honest
+essence|Core|Heart of the matter
+rattler|Snake|Snake with a warning
+torrent|Flood|Raging stream
+elitist|Snob|Snob
+toenail|Foot nail|It may be painted at a pedicure
+elation|Joy|Over-the-moon feeling
+retinue|Entourage|Celebrity's entourage
+reunite|Bring together|Bring back together
+sincere|Genuine|Heartfelt
 retired|Pensioned|In bed
-teenage|Adolescent|Young
+teenage|Adolescent|Like a thirteen-year-old
 toaster|Bread browner|Kitchen gadget
 realist|Pragmatist|Practical person
 initial|First|Sign briefly
 recline|Lean back|Lie back
-referee|Umpire|Official
-lantern|Lamp|Light
-replete|Full|Stuffed
-incense|Fragrant smoke|Enrage
+referee|Umpire|Whistle-blower on the pitch
+lantern|Lamp|Camping light
+replete|Full|Full to the brim
+incense|Fragrant smoke|Burning stick, or anger
 literal|Exact|Word for word
 retread|Recycled tyre|Rehash
-salient|Notable|Prominent
-tension|Stress|Strain
-senator|Lawmaker|Politician
-treason|Betrayal|Disloyalty
-erratic|Unpredictable|Irregular
-cleaner|Janitor|Detergent
-carrier|Mail person|Airline
-emirate|Gulf state|Sheikhdom
+salient|Notable|Most noticeable
+tension|Stress|Suspense
+senator|Lawmaker|Member of an upper house
+treason|Betrayal|Betrayal of one's country
+erratic|Unpredictable|All over the place
+cleaner|Janitor|Window washer
+carrier|Mail person|Airline, or a pigeon's job
+emirate|Gulf state|Gulf state
 traitor|Betrayer|Turncoat
-lateral|Sideways|Side
-arsenal|Weapon store|Stockpile
-certain|Sure|Definite
-isolate|Separate|Seclude
-startle|Surprise|Shock
-erosion|Wearing away|Corrosion
-critter|Creature|Animal
+lateral|Sideways|Sideways, like a pass
+arsenal|Weapon store|Weapons stockpile
+certain|Sure|Positive
+isolate|Separate|Cut off
+startle|Surprise|Make jump
+erosion|Wearing away|What waves do to cliffs
+critter|Creature|Creature, informally
 matinee|Afternoon show|Day show
-lectern|Reading stand|Podium
-termite|Wood-eating insect|Pest
-element|Component|Part
-artisan|Craftsperson|Maker
-ancient|Very old|Antique
-retract|Take back|Withdraw
-emanate|Come from|Issue
-austere|Severe|Plain
-rooster|Male chicken|Cock
-airless|Stuffy|Breathless
-license|Permit|Freedom
-silence|Quiet|Hush
-transit|Travel|Passage
-steeple|Church tower|Spire
-sleeper|Train bed|Dozer
+lectern|Reading stand|Speaker's stand
+termite|Wood-eating insect|Wood-chomping pest
+element|Component|Gold or iron, say
+artisan|Craftsperson|Craftsperson
+ancient|Very old|From long ago
+retract|Take back|Pull back in, as claws
+emanate|Come from|Come from
+austere|Severe|Severely plain
+rooster|Male chicken|Dawn crier
+airless|Stuffy|Stuffy
+license|Permit|Permit
+silence|Quiet|Golden thing, they say
+transit|Travel|Getting from A to B
+steeple|Church tower|Church spire
+sleeper|Train bed|Surprise hit, or a train bed
 operate|Run|Perform surgery
-trustee|Guardian|Custodian
-eminent|Famous|Distinguished
-pioneer|Settler|Trailblazer
-radiate|Emit|Glow
-oration|Speech|Address
-instant|Moment|Immediate
-cleanse|Purify|Wash
-related|Linked|Kin
-respite|Break|Rest
-reprise|Repeat|Return
-recital|Performance|Concert
-article|Story|Item
-genteel|Refined|Polite
-prairie|Grassland|Plain
-creator|Maker|Author
-reactor|Nuclear unit|Responder
-trellis|Garden frame|Lattice
+trustee|Guardian|Guardian of a fund
+eminent|Famous|Highly respected
+pioneer|Settler|First to go there
+radiate|Emit|Give off, as warmth
+oration|Speech|Formal speech
+instant|Moment|Flash
+cleanse|Purify|Purify
+related|Linked|Kin to
+respite|Break|Breather
+reprise|Repeat|Repeat of a song
+recital|Performance|Solo performance
+article|Story|Newspaper piece, or "the"
+genteel|Refined|Refined
+prairie|Grassland|Grassland of the plains
+creator|Maker|Maker
+reactor|Nuclear unit|Nuclear power core
+trellis|Garden frame|Climbing-rose support
 treetop|Canopy|Leaf top
 reptile|Lizard or snake|Cold-blooded creature
-onetime|Former|Ex
-arsenic|Poison|Element
-disease|Illness|Sickness
-seaside|Beach|Shore
-learned|Scholarly|Educated
-station|Stop|Post
+onetime|Former|Former
+arsenic|Poison|Poison of mystery novels
+disease|Illness|Illness
+seaside|Beach|Coast for a holiday
+learned|Scholarly|Erudite
+station|Stop|Stop on the line
 rations|Supplies|Food allowance
-reissue|Release again|Reprint
-incline|Slope|Tend
-integer|Whole number|Number
-palette|Paint board|Colours
+reissue|Release again|Bring out again
+incline|Slope|Slope
+integer|Whole number|Whole number
+palette|Paint board|Painter's board
 stellar|Excellent|Of stars
-imitate|Copy|Mimic
-eyesore|Ugly sight|Blight
-aerosol|Spray can|Mist
-theater|Playhouse|Cinema
-tainted|Spoiled|Contaminated
+imitate|Copy|Copy
+eyesore|Ugly sight|Blot on the landscape
+aerosol|Spray can|Spray can
+theater|Playhouse|Broadway house
+tainted|Spoiled|Spoiled
 neither|Not either|Nor one
 therein|In that|In there
-leisure|Free time|Ease
-nominee|Candidate|Pick
-trained|Taught|Schooled
-scatter|Spread|Disperse
-cistern|Water tank|Reservoir
-session|Meeting|Sitting
-clatter|Noise|Rattle
+leisure|Free time|Free time
+nominee|Candidate|Oscar hopeful
+trained|Taught|Taught
+scatter|Spread|Spread about
+cistern|Water tank|Water tank
+session|Meeting|Meeting, or a recording stint
+clatter|Noise|Pots-and-pans noise
 beeline|Direct route|Straight line
 calorie|Energy unit|Diet number
-hearten|Encourage|Cheer
-edition|Version|Printing
-trident|Three-pronged spear|Fork
-present|Gift|Current
-serpent|Snake|Viper
-enclose|Shut in|Surround
+hearten|Encourage|Encourage
+edition|Version|Version of a book
+trident|Three-pronged spear|Neptune's spear
+present|Gift|Here and now, or a gift
+serpent|Snake|Snake
+enclose|Shut in|Fence in
 patient|Calm|Hospital person
-liaison|Link|Affair
-content|Satisfied|Material
-pertain|Relate|Concern
-painter|Artist|Decorator
-animate|Bring to life|Lively
-central|Middle|Core
-science|Lab work|Knowledge
-endorse|Support|Sign
-interim|Temporary|Meantime
-scanner|Copier|Reader
-heroine|Brave woman|Protagonist
-reentry|Return|Re-admission
+liaison|Link|Go-between
+content|Satisfied|Happy as is
+pertain|Relate|Relate
+painter|Artist|One with a brush
+animate|Bring to life|Bring to life
+central|Middle|In the middle
+science|Lab work|Physics or biology
+endorse|Support|Back
+interim|Temporary|Stopgap
+scanner|Copier|Document reader
+heroine|Brave woman|Female lead
+reentry|Return|Return to the atmosphere

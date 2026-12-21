@@ -3,19 +3,24 @@
  * on an 11×11 board. Build words crossword-style from a rack of seven tiles and reach the target
  * score within the turn limit.
  *
- * Board, bonus layout, letter values and tile mix are Classicade's own.
+ * Board, bonus layout, letter values and tile mix are Classicade's own. The Q tile is a QU tile:
+ * one square that spells two letters, so a Q is always playable.
  */
 import { type Rng, shuffle } from '../rng';
 import type { Grade, Hint, Level } from '../types';
 
 export const SIZE = 11;
 export const RACK = 7;
+/** The q tile spells QU. Board and rack hold single letters; words are spelled out with this. */
+export const spell = (letters: string) => letters.replace(/q/g, 'qu');
+/** A dictionary word as tiles: 'quiet' becomes 'qiet'; words with a Q not followed by U can't be played. */
+export const toTiles = (word: string) => (/q(?!u)/.test(word) ? null : word.replace(/qu/g, 'q'));
 export const FULL_RACK_BONUS = 40;
 
 /** Letter values, scaled to how hard each letter is to use. */
 export const VALUES: Record<string, number> = {
   a: 1, e: 1, i: 1, o: 1, n: 1, r: 1, s: 1, t: 1, l: 2, u: 2, d: 2, c: 3, g: 3, m: 3, p: 3,
-  b: 4, h: 4, y: 4, f: 5, w: 5, k: 6, v: 6, x: 9, j: 10, q: 12, z: 12,
+  b: 4, h: 4, y: 4, f: 5, w: 5, k: 6, v: 6, x: 9, j: 10, q: 10, z: 12,
 };
 /** 100-tile mix. */
 const MIX: Record<string, number> = {
@@ -80,10 +85,11 @@ export function scorePlacement(board: string[], placed: Placement[], isWord: (w:
   for (let c = sorted[0]; c <= sorted[sorted.length - 1]; c += step) if (!b[c]) return { ok: false, error: 'Leave no gaps between tiles' };
   const words: Scored['words'] = [];
   const main = wordAt(b, sorted[0], step);
+  main.word = spell(main.word);
   if (main.cells.length >= 2) words.push({ word: main.word, cells: main.cells, score: 0 });
   for (const c of cells) {
     const cross = wordAt(b, c, step === 1 ? SIZE : 1);
-    if (cross.cells.length >= 2) words.push({ word: cross.word, cells: cross.cells, score: 0 });
+    if (cross.cells.length >= 2) words.push({ word: spell(cross.word), cells: cross.cells, score: 0 });
   }
   if (!words.length) return { ok: false, error: 'Make a word of two or more letters' };
   if (words.every(w => w.cells.every(c => fresh.has(c)))) return { ok: false, error: 'Connect to the tiles on the board' };
@@ -172,8 +178,22 @@ export interface Candidate { placed: Placement[]; score: number; words: string[]
  * Every legal play whose main word comes from `main` (by length) and whose cross words are in
  * `valid`. Sorted best first.
  */
+const tileLists = new WeakMap<object, Map<number, string[]>>();
+/** Dictionary words regrouped by how many tiles they take (QU counts as one). */
+function byTiles(main: Record<number, string[]> | Map<number, string[]>) {
+  let m = tileLists.get(main);
+  if (!m) {
+    m = new Map();
+    const lists = main instanceof Map ? [...main.values()] : Object.values(main);
+    for (const list of lists) for (const w of list) { const t = toTiles(w); if (!t) continue; if (!m.has(t.length)) m.set(t.length, []); m.get(t.length)!.push(t); }
+    tileLists.set(main, m);
+  }
+  return m;
+}
+
 export function generateMoves(board: string[], rack: string[], main: Record<number, string[]> | Map<number, string[]>, valid: (w: string) => boolean): Candidate[] {
-  const get = (n: number) => (main instanceof Map ? main.get(n) : main[n]) ?? [];
+  const tiles = byTiles(main);
+  const get = (n: number) => tiles.get(n) ?? [];
   const rackCount = new Array(26).fill(0);
   for (const l of rack) rackCount[l.charCodeAt(0) - 97]++;
   const crossMemo = new Map<string, Set<string> | null>();
@@ -190,7 +210,7 @@ export function generateMoves(board: string[], rack: string[], main: Record<numb
     let out: Set<string> | null = null;
     if (before.length || after.length) {
       out = new Set();
-      for (let i = 0; i < 26; i++) { const ch = String.fromCharCode(97 + i); if (valid(before.join('') + ch + after.join(''))) out.add(ch); }
+      for (let i = 0; i < 26; i++) { const ch = String.fromCharCode(97 + i); if (valid(spell(before.join('') + ch + after.join('')))) out.add(ch); }
     }
     crossMemo.set(key, out);
     return out;
@@ -265,7 +285,8 @@ export function makeBag(rng: Rng): string {
 export function generateTiles(rng: Rng, level: Level, common: Record<number, string[]>, valid: (w: string) => boolean, starters: string[]): { puzzle: TilesPuzzle; grade: Grade } | null {
   const { turns, factor } = TILES_LEVELS[level];
   const bag = makeBag(rng);
-  const word = starters[Math.floor(rng() * starters.length)];
+  const usable = starters.filter(w => !w.includes('q'));
+  const word = usable[Math.floor(rng() * usable.length)];
   const mid = Math.floor(SIZE / 2);
   const offset = Math.floor(rng() * word.length);
   const startCol = Math.min(SIZE - word.length, Math.max(0, mid - offset));

@@ -131,7 +131,10 @@ export const WORD_COURSES: Course[] = [
             concept: ['On hard ladders, the direct path has no real words. You may need to change a letter that already matches the target, then change it back later.', 'Par already accounts for this; a detour is not a mistake.'],
             why: 'The word graph has gaps. Stepping sideways reaches a part of it where the route continues.',
             spot: ['When every useful change makes a non-word, try changing a matched letter.'],
-            example: [{ caption: 'SHIP to SOOT: the route steps through SHOP and SHOT, changing letters in an order that keeps every step a real word.', rows: [{ word: 'ship' }, { word: 'shop', marks: '..x.' }, { word: 'shot', marks: '...x' }, { word: 'soot', marks: '.x..' }] }],
+            example: [
+              { caption: 'GOLD to GONE: only two letters differ, but GOND and GOLE aren\u2019t words, so the direct route is blocked.', rows: [{ word: 'gold' }, { word: 'gone', marks: 'xx..' }] },
+              { caption: 'The detour: change the G away (BOLD), make the moves (BOND, BONE), then change it back (GONE). Four steps, and par.', rows: [{ word: 'gold' }, { word: 'bold', marks: 'x...' }, { word: 'bond', marks: '..x.' }, { word: 'bone', marks: '...x' }, { word: 'gone', marks: 'x...' }] },
+            ],
             quiz: [{ q: 'Is changing a letter that already matches ever right?', options: ['Never', 'Sometimes, as a detour'], answer: 1, why: 'Some routes need a sidestep through the word graph.' }],
           },
         ],
@@ -146,7 +149,7 @@ export const WORD_COURSES: Course[] = [
         title: 'Getting started', blurb: 'Every grid gives you a way in.',
         lessons: [
           {
-            technique: 'Straight Clues', title: 'Start with sure things', level: 1, task: 'guide',
+            technique: 'Straight Clues', title: 'Sure things first', level: 1, task: 'guide',
             summary: 'Answer the clues you’re certain of, then use the crossings.',
             concept: ['Read every clue once and fill the ones you’re sure of, especially short ones.', 'Each letter you place is a free letter for the crossing answer. Two or three crossings usually make a hard clue obvious.'],
             why: 'Crosswords are built so every square belongs to two answers. Progress compounds.',

@@ -53,7 +53,11 @@ export default function NonogramGame({ entry, mode, dailyKey }: { entry: BankEnt
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
   let cell = Math.floor((avail - 8) / (w + maxRowClue * 0.62));
   cell = Math.min(cell, Math.floor((vh - (avail < 700 ? 330 : 190)) / (h + maxColClue * 0.62)));
-  cell = Math.max(13, Math.min(36, cell));
+  cell = Math.max(10, Math.min(w <= 10 ? 46 : 36, cell));
+  // Phones: when the whole grid would mean tiny squares, zoom in by default; the clues stay pinned while you pan.
+  const zoomable = cell < 22;
+  const [zoom, setZoom] = useState(true);
+  if (zoomable && zoom) cell = 26;
   const clueFont = Math.max(9.5, Math.min(14, cell * 0.5));
 
   // ------------------------------------------------ tap to toggle, drag to paint a straight line
@@ -123,7 +127,7 @@ export default function NonogramGame({ entry, mode, dailyKey }: { entry: BankEnt
   const hc = hintClasses(ladder);
 
   const board = (
-    <div ref={wrapRef} className="ng-wrap">
+    <div ref={wrapRef} className={'ng-wrap' + (zoomable && zoom ? ' zoomed' : '')}>
       <div className={'ng' + (solved ? ' solved' : '')} style={{ ['--cell' as any]: `${cell}px`, ['--clue' as any]: `${clueFont}px`, ['--w' as any]: w, ['--h' as any]: h }}>
         <div className="ng-corner" />
         <div className="ng-cols" aria-hidden>
@@ -166,6 +170,7 @@ export default function NonogramGame({ entry, mode, dailyKey }: { entry: BankEnt
       </div>
       <button className="btn sm" onClick={undo} disabled={hist.i === 0}><Icon.Undo /> Undo</button>
       {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Hint</button>}
+      {zoomable && <button className="btn sm" onClick={() => setZoom(z => !z)} aria-pressed={zoom}><Icon.Grid /> {zoom ? 'Fit' : 'Zoom'}</button>}
     </div>
   );
 

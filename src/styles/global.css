@@ -726,9 +726,10 @@ h1 { line-height: 1.04; }
 .rules-list { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; color: var(--text); }
 
 /* Result extras */
-.result-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
-.result-actions .btn.primary { margin-left: auto; }
-@media (max-width: 460px) { .result-actions .btn { flex: 1 1 auto; } .result-actions .btn.primary { flex-basis: 100%; } }
+.result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 18px; }
+.result-actions .btn { justify-content: center; }
+.result-actions .btn.primary { grid-column: 1 / -1; }
+.star-why { text-align: center; font-size: 12.5px; color: var(--text-3); margin: 2px 0 0; }
 .challenge-result { display: flex; align-items: center; gap: 8px; justify-content: center; padding: 10px; border-radius: 12px; margin-bottom: 12px; font-size: 14px; }
 .challenge-result.won { background: color-mix(in srgb, var(--good) 16%, transparent); }
 .challenge-result.lost { background: var(--surface-2); }
@@ -745,7 +746,6 @@ h1 { line-height: 1.04; }
 .defs dl { margin: 6px 0 0; display: grid; gap: 8px; }
 .defs dt { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 13px; }
 .defs dd { margin: 2px 0 0; color: var(--text-2); font-size: 13px; }
-.toast.achievement { display: inline-flex; align-items: center; gap: 8px; background: #ffc94a; color: #1a1200; }
 
 /* App frame */
 .footer { border-top: 1px solid var(--line); padding: 22px 0 28px; font-size: 13px; }
@@ -940,4 +940,32 @@ html:root[data-board='winter'] {
 .quiz-opt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
 
 .save-cta .btn { white-space: nowrap; flex: none; }
-.toast.achievement { top: calc(16px + env(safe-area-inset-top)); bottom: auto; }
+
+/* Achievement toast: small, out of the way (under the top bar, right-aligned), gone after 3s. */
+.ach-toast {
+  position: fixed; top: calc(68px + env(safe-area-inset-top)); right: 16px; z-index: 140; max-width: min(320px, calc(100vw - 32px));
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #ffc94a; color: #1a1200; font: 600 13px var(--font-ui); box-shadow: 0 8px 24px rgba(0, 0, 0, .3);
+  animation: ach-in .3s var(--ease), ach-out .35s ease-in 2.65s forwards;
+}
+@keyframes ach-in { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes ach-out { to { opacity: 0; transform: translateY(-8px); } }
+
+/* Phones, coach open: the page gains room under the board so it can scroll clear of the sheet. */
+@media (max-width: 960px) {
+  html.coach-open main { padding-bottom: calc(var(--coach-h, 240px) + 24px); }
+  .mobile-coach .coach { max-height: 40vh; padding: 14px 16px; }
+  .mobile-coach .coach .tech { font-size: 21px; }
+  .mobile-coach .coach p { font-size: 14px; margin-bottom: 10px; }
+}
+.premium-chip { color: var(--text-2); }
+.beta-tag { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 1px 5px; border-radius: 99px; background: var(--surface-3); margin-left: 4px; vertical-align: 1px; }
+/* Archive day: a compact two-up grid of games on phones instead of nine full-width rows. */
+.cal-games { display: grid; gap: 8px; }
+@media (max-width: 720px) {
+  .cal-games { grid-template-columns: 1fr 1fr; }
+  .cal-games .cal-game { grid-template-columns: 30px minmax(0, 1fr); padding: 8px 10px; gap: 8px; }
+  .cal-games .cal-game .glyph { width: 30px; height: 30px; }
+  .cal-games .cal-game .chip { display: none; }
+  .cal-games .cal-game b { font-size: 13.5px; }
+}

@@ -45,6 +45,7 @@ var containers = [
   { name: 'results', pk: '/day', ttl: false } // one partition per daily
   { name: 'standings', pk: '/id', ttl: false }
   { name: 'meta', pk: '/id', ttl: false }
+  { name: 'progress', pk: '/id', ttl: false }
 ]
 
 resource containerResources 'Microsoft.DocumentDB/databaseAccounts/sqlDatabases/containers@2024-05-15' = [for c in containers: {

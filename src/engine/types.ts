@@ -2,10 +2,10 @@ export type Level = 1 | 2 | 3 | 4 | 5;
 
 export const LEVELS: { id: Level; name: string; blurb: string }[] = [
   { id: 1, name: 'Beginner', blurb: 'Learn the rules. Every step is a gentle one.' },
-  { id: 2, name: 'Casual', blurb: 'Comfortable logic with a little more searching.' },
+  { id: 2, name: 'Casual', blurb: 'Comfortable, with a little more to think about.' },
   { id: 3, name: 'Skilled', blurb: 'Intermediate techniques become necessary.' },
   { id: 4, name: 'Expert', blurb: 'Advanced patterns. Patience pays.' },
-  { id: 5, name: 'World-Class', blurb: 'The hardest logic-only puzzles we publish.' },
+  { id: 5, name: 'World-Class', blurb: 'The hardest puzzles we publish.' },
 ];
 
 /**

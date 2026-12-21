@@ -5,6 +5,7 @@
  *   results   /day  one doc per (day, game, user): a submitted daily solve
  *   standings /id   all-time points per user, folded in as each day is finalised
  *   meta      /id   bookkeeping (which days have been finalised)
+ *   progress  /id   one doc per user: Classic, Practice, achievements and saved games (cross-device sync)
  * Containers are created on first use if infra/main.bicep hasn't made them.
  *
  * Local development (no COSMOS_CONNECTION_STRING): an in-memory store with the same
@@ -35,6 +36,7 @@ export interface StandingDoc {
   solves: Record<string, number>; total: number; _etag?: string;
 }
 export interface MetaDoc { id: string; value?: string; at: number }
+export interface ProgressDoc { id: string; data: unknown; updatedAt: number; _etag?: string }
 
 export interface Store {
   getUser(id: string): Promise<UserDoc | null>;
@@ -60,6 +62,10 @@ export interface Store {
   claimMeta(id: string): Promise<boolean>;
   getMeta(id: string): Promise<MetaDoc | null>;
   putMeta(doc: MetaDoc): Promise<void>;
+  getProgress(userId: string): Promise<ProgressDoc | null>;
+  /** Read-modify-write with optimistic concurrency (two devices may sync at once). */
+  updateProgress(userId: string, mutate: (cur: ProgressDoc | null) => ProgressDoc): Promise<ProgressDoc>;
+  deleteProgress(userId: string): Promise<void>;
 }
 
 const MAX_UPDATE_RETRIES = 5;
@@ -77,7 +83,7 @@ export async function createCosmosStore(connectionString: string, databaseId = '
   const { CosmosClient } = await import('@azure/cosmos');
   const client = new CosmosClient(connectionString);
   type C = ReturnType<ReturnType<typeof client.database>['container']>;
-  let ready: Promise<Record<'users' | 'codes' | 'results' | 'standings' | 'meta', C>> | null = null;
+  let ready: Promise<Record<'users' | 'codes' | 'results' | 'standings' | 'meta' | 'progress', C>> | null = null;
 
   function containers() {
     if (!ready) {
@@ -85,10 +91,10 @@ export async function createCosmosStore(connectionString: string, databaseId = '
         const { database } = await client.databases.createIfNotExists({ id: databaseId });
         const make = (id: string, pk: string, extra: object = {}) =>
           database.containers.createIfNotExists({ id, partitionKey: { paths: [pk] }, ...extra }).then(r => r.container);
-        const [users, codes, results, standings, meta] = await Promise.all([
-          make('users', '/id'), make('codes', '/id', { defaultTtl: -1 }), make('results', '/day'), make('standings', '/id'), make('meta', '/id'),
+        const [users, codes, results, standings, meta, progress] = await Promise.all([
+          make('users', '/id'), make('codes', '/id', { defaultTtl: -1 }), make('results', '/day'), make('standings', '/id'), make('meta', '/id'), make('progress', '/id'),
         ]);
-        return { users, codes, results, standings, meta };
+        return { users, codes, results, standings, meta, progress };
       })().catch(err => { ready = null; throw err; });
     }
     return ready;
@@ -185,6 +191,12 @@ export async function createCosmosStore(connectionString: string, databaseId = '
     },
     async getMeta(id) { const { meta } = await containers(); return readItem<MetaDoc>(meta, id); },
     async putMeta(doc) { const { meta } = await containers(); await meta.items.upsert(doc); },
+    async getProgress(id) { const { progress } = await containers(); return readItem<ProgressDoc>(progress, id); },
+    async updateProgress(id, mutate) { const { progress } = await containers(); return (await updateWithEtag<ProgressDoc>(progress, id, mutate))!; },
+    async deleteProgress(id) {
+      const { progress } = await containers();
+      try { await progress.item(id, id).delete(); } catch (err) { if ((err as { code?: number }).code !== 404) throw err; }
+    },
   };
 }
 
@@ -194,6 +206,7 @@ export function createMemoryStore(): Store {
   const results = new Map<string, ResultDoc>();
   const standings = new Map<string, StandingDoc>();
   const meta = new Map<string, MetaDoc>();
+  const progress = new Map<string, ProgressDoc>();
   return {
     async getUser(id) { return clone(users.get(id) ?? null); },
     async findUserByIdentity(provider, subject) {
@@ -233,6 +246,9 @@ export function createMemoryStore(): Store {
     async claimMeta(id) { if (meta.has(id)) return false; meta.set(id, { id, at: Date.now() }); return true; },
     async getMeta(id) { return clone(meta.get(id) ?? null); },
     async putMeta(doc) { meta.set(doc.id, clone(doc)); },
+    async getProgress(id) { return clone(progress.get(id) ?? null); },
+    async updateProgress(id, mutate) { const next = mutate(clone(progress.get(id) ?? null)); progress.set(id, clone(next)); return clone(next); },
+    async deleteProgress(id) { progress.delete(id); },
   };
 }
 

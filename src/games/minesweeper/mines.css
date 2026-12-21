@@ -1,4 +1,4 @@
-.ms-wrap { position: relative; width: 100%; min-width: 0; overflow-x: auto; display: flex; justify-content: safe center; }
+.ms-wrap { position: relative; width: 100%; min-width: 0; overflow-x: auto; display: flex; justify-content: safe center; overscroll-behavior-x: contain; scrollbar-width: thin; }
 .ms-board {
   display: grid; gap: 2px; padding: 8px; border-radius: 16px; background: var(--ms-frame); box-shadow: var(--shadow);
   user-select: none; touch-action: manipulation; width: max-content;

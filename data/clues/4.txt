@@ -1,15 +1,15 @@
 # Classicade original crossword clues. Format: answer|easy clue|hard clue
 tree|Oak or maple|Family diagram
-teen|Person aged 13 to 19|Adolescent
+teen|Person aged 13 to 19|One no longer a tween
 ease|Comfort|Lessen, as pain
 reel|Fishing rod spool|Scottish dance, or stagger
-leer|Sly, nasty look|Ogle
-seen|Spotted|Noticed
-area|Length times width|Region
-rite|Ceremony|Ritual
+leer|Sly, nasty look|Look you'd rather not get
+seen|Spotted|Spotted, or what a ghost rarely is
+area|Length times width|Square footage
+rite|Ceremony|Passage ___
 tier|Layer of a wedding cake|Row in a stadium
 tire|Grow weary|Wheel's rubber, in the US
-tear|Drop from an eye|Rip
+tear|Drop from an eye|Run in a stocking, or one on a cheek
 rate|Speed|Price per unit
 rein|Strap to steer a horse|Hold back, with "in"
 rare|Uncommon|Lightly cooked, like a steak
@@ -17,8 +17,8 @@ rear|Back part|Bring up, as children
 ante|Poker stake|Up the ___ (raise the stakes)
 neat|Tidy|Undiluted, as whisky
 nine|Number of innings in baseball|Cloud number for bliss
-earn|Get paid|Deserve
-near|Close by|Approaching
+earn|Get paid|Bring home
+near|Close by|Not far off
 else|Otherwise|"Or ___!"
 tent|Camping shelter|Canvas home for a night
 rent|Monthly housing payment|Torn, or hired
@@ -29,53 +29,53 @@ tote|Carry|Big bag
 lite|Low-calorie, on labels|Diet, on a beer can
 tile|Square on a floor|Mahjong piece
 rote|Learning by repetition|Mechanical routine
-tore|Ripped|Rushed
+tore|Ripped|Raced, or ripped
 rile|Annoy|Get under the skin of
 east|Where the sun rises|Compass point
 seat|Chair|Place in parliament
-sear|Brown meat quickly|Scorch
+sear|Brown meat quickly|Brown on high heat
 aria|Opera solo|Song for a diva
 late|Not on time|Recently deceased
-tale|Story|Fable
+tale|Story|Story with a moral, perhaps
 note|Short letter|Musical tone
 tone|Sound quality|Muscle firmness
 lien|Legal claim on property|Creditor's hold
 line|Queue|Row of words
-real|Genuine|Actual
-sane|Of sound mind|Rational
-test|Exam|Trial
-rest|Relax|Remainder
+real|Genuine|"Get ___!"
+sane|Of sound mind|Thinking straight
+test|Exam|Something to cram for
+rest|Relax|What a musician counts in silence
 lane|Narrow road|Swimming pool division
-lean|Slim|Tilt
+lean|Slim|Like a good cut of beef
 neon|Gas in bright signs|Glowing sign gas
-none|Not one|Zero
+none|Not one|Not a single one
 nest|Bird's home|Cozy spot
-sent|Mailed|Dispatched
-rain|Water from clouds|Shower
+sent|Mailed|Off in the post
+rain|Water from clouds|It's often forecast
 lent|Loaned|Season before Easter
 isle|Small island|Land in the sea, poetically
 rose|Thorny flower|Got up
-sore|Aching|Upset
+sore|Aching|Like muscles after the gym
 tint|Light shade of colour|Window darkening
 iota|Tiny bit|Greek letter
-tart|Fruit pastry|Sour
+tart|Fruit pastry|Like a green apple
 lore|Traditional knowledge|Folk wisdom
-role|Part in a play|Function
+role|Part in a play|It's played on stage
 deer|Animal with antlers|Bambi, for one
 reed|Marsh plant|Clarinet part
-sale|Discount event|Transaction
+sale|Discount event|Event with a red tag, perhaps
 seal|Sea mammal|Stamp of approval
 iris|Coloured part of the eye|Flower named for a rainbow goddess
 nose|Body part for smelling|Front of a plane
 cite|Quote|Mention as an example
 rice|Grain in sushi|Staple of Asian meals
-rant|Angry speech|Tirade
+rant|Angry speech|Letting off steam at length
 riot|Violent disturbance|Very funny person
-trio|Group of three|Threesome
-lone|Single|Solitary
-need|Require|Poverty
-airs|Snobbish manner|Melodies
-nice|Pleasant|Kind
+trio|Group of three|Jazz combo, often
+lone|Single|Like a ranger of legend
+need|Require|It's greater than a want
+airs|Snobbish manners|Graces one puts on
+nice|Pleasant|"Have a ___ day!"
 acre|Unit of land area|Measure of a farm
 care|Concern|Look after
 race|Contest of speed|Marathon, e.g.
@@ -84,332 +84,332 @@ peer|Equal|Look closely
 into|Inside|Keen on
 lair|Den|Villain's hideout
 liar|Fibber|Person telling stories
-rail|Train track|Bar
+rail|Train track|It's held on a staircase
 iron|Metal in steel|Press clothes
 roar|Lion's sound|Loud laugh
 tell|Say|Give away
 acne|Skin problem|Teen worry
 cane|Walking stick|Sugar source
-stir|Mix|Commotion
+stir|Mix|What a spoon or a scandal causes
 lens|Glass in a camera|Point of view
 lain|Rested|Past participle of "lie"
 nail|Finger tip covering|Hammer's target
-tilt|Lean|Slant
+tilt|Lean|What a pinball machine hates
 meet|Encounter|Sports competition
-mete|Hand out, with "out"|Allot
-teem|Swarm|Overflow
+mete|Hand out, with "out"|Dish out, as justice
+teem|Swarm|Be crawling (with)
 mere|Only|Small lake, poetically
 stat|Number, briefly|Immediately, in the ER
-snit|Bad mood|Huff
+snit|Bad mood|Fit of pique
 arts|Music and painting|Liberal ___
 star|Twinkling light in the sky|Lead actor
 cent|Penny|Hundredth of a dollar
-lose|Fail to win|Misplace
-sole|Bottom of a shoe|Only
+lose|Fail to win|Mislay
+sole|Bottom of a shoe|Fish, or one's foundation
 seed|Plant starter|Tournament ranking
 lint|Fluff|Dryer screen stuff
-aide|Assistant|Helper
-idea|Thought|Concept
-torn|Ripped|Undecided
+aide|Assistant|Right-hand person
+idea|Thought|Light-bulb moment
+torn|Ripped|Of two minds
 lice|Head pests|Nits' parents
-core|Apple centre|Heart
-case|Box|Lawsuit
-toot|Short horn sound|Honk
-toil|Hard work|Labour
+core|Apple centre|What's left of an apple
+case|Box|Something a detective cracks
+toot|Short horn sound|Horn's sound
+toil|Hard work|Blood, sweat and tears
 diet|Food plan|Lose weight
 edit|Revise|Correct a draft
-tide|Ocean's rise and fall|Trend
+tide|Ocean's rise and fall|It waits for no one
 root|Plant's underground part|Cheer, with "for"
-less|Not as much|Minus
-dire|Terrible|Urgent
+less|Not as much|Not as much
+dire|Terrible|Like straits you'd rather avoid
 ride|Travel on a bike|Fair attraction
 seep|Ooze|Leak slowly
-oats|Porridge grain|Grains for horses
+oats|Porridge grains|Grains for horses
 sail|Boat's canvas|Travel by water
 soar|Fly high|Rise sharply
 lace|Shoestring|Delicate fabric
 cone|Ice cream holder|Pine fruit
-once|One time|Formerly
-sell|Trade for money|Persuade
-peel|Banana skin|Pare
+once|One time|"___ upon a time"
+sell|Trade for money|Pitch successfully
+peel|Banana skin|Zest source
 alto|Low female voice|Choir part
 date|Day on a calendar|Romantic meeting
 onto|Upon|Aware of
 lion|King of the jungle|Brave person
-here|In this place|Present
+here|In this place|"Present!"
 dine|Eat dinner|Have supper
 oral|Spoken|Kind of exam
-dare|Challenge|Risk
-dear|Beloved|Expensive
-read|Look at words|Interpret
-sect|Religious group|Faction
-true|Correct|Loyal
+dare|Challenge|Truth's partner in a party game
+dear|Beloved|Pricey, in Britain
+read|Look at words|Look through, or take as
+sect|Religious group|Splinter group
+true|Correct|Like a story you'd swear by
 alas|Sadly|"Woe is me"
 list|Things to do|Lean to one side
 silt|River sediment|Muddy deposit
 slit|Narrow cut|Narrow opening
 gene|Unit of heredity|DNA unit
 seem|Appear|Look like
-sort|Kind|Arrange
-ripe|Ready to eat|Mature
-pier|Jetty|Dock
-loan|Borrowed money|Lend
+sort|Kind|Kind, or put in order
+ripe|Ready to eat|Ready for picking
+pier|Jetty|Place to cast a line
+loan|Borrowed money|What a bank may approve
 dean|College official|Senior member
 noon|Midday|High ___
 tune|Melody|Adjust a radio
 lilt|Musical rhythm in speech|Cheerful cadence
-till|Cash register|Until
-last|Final|Endure
+till|Cash register|Shop drawer for cash
+last|Final|Hold up over time
 salt|Table seasoning|Sailor, old ___
 slat|Thin strip of wood|Blind part
 tons|Very heavy weights|Lots and lots
 pate|Meat spread|Top of the head
 peat|Bog fuel|Turf for burning
-tape|Sticky strip|Record
+tape|Sticky strip|What to cut at an opening
 pine|Evergreen tree|Long (for)
-pare|Peel|Trim
-reap|Harvest|Gather
+pare|Peel|Cut down, as costs
+reap|Harvest|Bring in, as a harvest
 pear|Fruit with a narrow top|Body shape
 mite|Tiny bug|Small child
-emit|Give off|Release
-item|Thing on a list|Couple
-time|Clock reading|Duration
+emit|Give off|Send out
+item|Thing on a list|Twosome in the gossip columns
+time|Clock reading|It flies when you're having fun
 tall|High|Hard to believe, as a tale
 dent|Small dip from a bump|Make an impact
 tend|Look after|Be inclined
 emir|Middle Eastern ruler|Gulf leader
-mire|Mud|Swamp
+mire|Mud|Bog, or a sticky situation
 nerd|Geek|Bookish type
-rend|Tear apart|Rip
+rend|Tear apart|Tear in two
 lieu|In ___ of (instead of)|Place, in a French loan phrase
-tact|Diplomacy|Sensitivity
+tact|Diplomacy|What a diplomat needs
 cart|Wagon|Shopping trolley
-nape|Back of the neck|Scruff
+nape|Back of the neck|Spot for a scarf's knot
 pane|Window glass|Sheet of glass
 soot|Chimney dirt|Black powder
 oils|Painting medium|Canvas paints
 silo|Grain storage tower|Missile shelter
-soil|Dirt|Stain
-side|Edge|Team
-pert|Lively|Saucy
-mate|Friend|Partner
-meat|Beef or pork|Substance
-tame|Domesticated|Dull
-team|Group of players|Crew
-cede|Give up land|Surrender
-mine|Belonging to me|Excavation
+soil|Dirt|Muddy, or what a gardener turns
+side|Edge|It's taken in an argument
+pert|Lively|Cheeky, perhaps
+mate|Friend|Partner in a pub
+meat|Beef or pork|Gist, or the main course
+tame|Domesticated|No longer wild
+team|Group of players|There's no "I" in it
+cede|Give up land|Hand over, as territory
+mine|Belonging to me|"That's ___!"
 mare|Female horse|Filly, grown up
 ream|500 sheets of paper|Lots of paper
-loot|Stolen goods|Plunder
-tool|Hammer or wrench|Instrument
+loot|Stolen goods|Pirate's haul
+tool|Hammer or wrench|Something in a box in the garage
 dote|Show love, with "on"|Be overly fond
 deli|Sandwich shop|Place for pastrami
-idle|Not working|Lazy
-redo|Do again|Makeover
+idle|Not working|Like a car at a red light
+redo|Do again|Second take
 rode|Travelled on horseback|Sat on a bike
 beet|Red root vegetable|Root for borscht
-also|Too|Besides
+also|Too|In addition
 soon|Shortly|Before long
-beer|Lager|Brew
-glee|Joy|Delight
-mean|Unkind|Average
+beer|Lager|Draught, perhaps
+glee|Joy|Unbridled joy
+mean|Unkind|Stingy, or the average
 amen|Prayer ending|"So be it"
 mane|Lion's hair|Horse's neck hair
-name|What you're called|Title
-sure|Certain|Confident
-ruse|Trick|Ploy
+name|What you're called|It goes on a badge at a conference
+sure|Certain|"You bet!"
+ruse|Trick|Bit of trickery
 user|Person on a computer|Account holder
 heel|Back of the foot|Shoe part
 toss|Throw|Coin flip
 term|Word|School period
 deal|Bargain|Hand out cards
 lead|Go first|Metal in old pipes
-done|Finished|Cooked
-node|Network point|Knot
-lure|Fishing bait|Tempt
-rule|Law|Govern
+done|Finished|Out of the oven and ready
+node|Network point|Junction in a network
+lure|Fishing bait|Bait
+rule|Law|It may be bent or broken
 sass|Cheek|Back talk
 coat|Outerwear|Layer of paint
 taco|Mexican shell dish|Folded tortilla
 been|Existed|Gone and come back
 coin|Piece of money|Invent, as a word
-icon|Symbol on a screen|Legend
-lost|Gone missing|Defeated
+icon|Symbol on a screen|Little picture on a screen
+lost|Gone missing|Like a puppy without a collar
 lots|Many|Parking areas
 slot|Coin opening|Time in a schedule
 sill|Window ledge|Window base
-poet|Writer of verses|Bard
-pile|Heap|Stack
+poet|Writer of verses|One who writes in lines
+pile|Heap|Laundry heap
 cell|Prison room|Mobile phone
 pore|Skin opening|Study closely
-rope|Thick cord|Lasso
-hire|Employ|Rent
-heir|Inheritor|Successor
+rope|Thick cord|What's skipped in a playground
+hire|Employ|Take on, as staff
+heir|Inheritor|One in line
 aura|Glow|Air of distinction
-arid|Dry|Desert-like
+arid|Dry|Like the Sahara
 raid|Attack|Sudden swoop
 toll|Road fee|Ring slowly, as a bell
-roll|Bread bun|Tumble
+roll|Bread bun|Drum ___
 gate|Garden entrance|Airport boarding area
 gear|Equipment|Bicycle setting
-rage|Anger|Fad
-send|Mail|Dispatch
-leap|Jump|Bound
-pale|Lacking colour|Wan
+rage|Anger|All the ___ (in fashion)
+send|Mail|Hit "Go" on, as an email
+leap|Jump|Year's extra day, or a jump
+pale|Lacking colour|As white as a sheet
 peal|Bell's ring|Burst of laughter
 plea|Appeal|Courtroom response
-hate|Loathe|Detest
+hate|Loathe|Opposite of love
 heat|Warmth|Race qualifying round
 nope|No, casually|"Not a chance"
-open|Not closed|Frank
+open|Not closed|"Come in, we're ___"
 data|Information|Facts and figures
 hare|Fast rabbit relative|Tortoise's rival
 hear|Listen|Try, as a case
 year|Twelve months|Annual span
-taut|Tight|Tense
+taut|Tight|Pulled tight
 cast|Actors in a play|Throw, as a line
-unit|Single thing|Department
+unit|Single thing|Single item in a set
 tome|Big book|Hefty volume
 scar|Healed wound mark|Lasting mark
 lime|Green citrus fruit|Bright green shade
 mile|Distance measure|5,280 feet
-dirt|Soil|Gossip
+dirt|Soil|Juicy gossip
 ruin|Destroy|Ancient remains
-more|Extra|Additional
-pest|Annoying bug|Nuisance
-step|Stair|Measure
+more|Extra|"Please, sir, I want some ___"
+pest|Annoying bug|Garden nuisance
+step|Stair|One of a flight
 lend|Loan|Give, as a hand
-same|Identical|Alike
+same|Identical|"___ old, ___ old"
 seam|Stitch line|Vein of ore
 feet|Toes are on them|Units of 12 inches
 fete|Outdoor fair|Honour with a party
-pair|Two|Couple
-free|No cost|Liberate
+pair|Two|Two of a kind
+free|No cost|On the house
 reef|Coral ridge|Sailor's knot
 corn|Maize|Old joke
 solo|Alone|Single performance
-does|Female deer|Performs
-dose|Medicine amount|Measure
+does|Female deer, in a herd|Performs, or more than one female deer
+dose|Medicine amount|Spoonful of medicine
 pelt|Animal skin|Throw things at
 aunt|Mother's sister|Uncle's wife
 tuna|Big fish in cans|Sandwich fish
 scan|Look over|Image a document
-lame|Weak|Unconvincing
+lame|Weak|Unconvincing, like an excuse
 male|Masculine|Like a stag
 meal|Breakfast or dinner|Coarse flour
-omen|Sign|Portent
-dart|Pub game missile|Dash
+omen|Sign|Black cat, to the superstitious
+dart|Pub game missile|Shoot across the room
 rind|Cheese skin|Lemon peel
 dole|Hand out|Benefit, in Britain
 deed|Action|Property paper
-pain|Hurt|Ache
-gent|Polite fellow|Fellow
-clan|Family group|Tribe
+pain|Hurt|Neck problem?
+gent|Polite fellow|Chap
+clan|Family group|Highland family
 stem|Flower stalk|Stop, as a flow
-trip|Journey|Stumble
-coil|Spiral|Wind
+trip|Journey|Holiday, or a stumble
+coil|Spiral|Spring's shape
 dice|Cubes for games|Chop finely
 iced|Chilled|Frosted, as a cake
 then|After that|At that time
 mini|Short skirt|Small car
 darn|Mend socks|Mild curse
 auto|Car|Self, as a prefix
-melt|Turn to liquid|Thaw
+melt|Turn to liquid|What snowmen eventually do
 turn|Rotate|Go, in a game
-loss|Defeat|Absence
+loss|Defeat|What a team hates to take
 pose|Position for a photo|Ask, as a question
-bite|Nip|Morsel
-said|Spoke|Mentioned
+bite|Nip|Snack, or a mosquito's mark
+said|Spoke|Put into words
 pint|Glass of beer|Half a quart
-part|Piece|Role
-rapt|Absorbed|Spellbound
+part|Piece|What actors audition for
+rapt|Absorbed|Hanging on every word
 tarp|Waterproof sheet|Canvas cover
 trap|Snare|Mouth, rudely
 suit|Business outfit|Clubs or hearts
 coal|Black fuel|Fire fuel
 cola|Fizzy brown drink|Soda flavour
-main|Chief|Principal
+main|Chief|Chief, or a pipe under the street
 gore|Blood|Pierce with a horn
-ogre|Fairy tale monster|Brute
-cute|Adorable|Sweet
-sled|Snow vehicle|Toboggan
-mitt|Baseball glove|Hand
-lope|Easy run|Gait
+ogre|Fairy tale monster|Monster under a bridge, sometimes
+cute|Adorable|Like puppies
+sled|Snow vehicle|It goes downhill in winter
+mitt|Baseball glove|Catcher's glove
+lope|Easy run|Long, easy stride
 pole|Long stick|North or South
-ages|A long time|Years
-sage|Wise person|Herb
-cure|Remedy|Heal
-deep|Not shallow|Profound
-trim|Cut a little|Slim
+ages|A long time|Simply forever
+sage|Wise person|Wise one, or Thanksgiving herb
+cure|Remedy|Remedy, or what bacon goes through
+deep|Not shallow|Like still waters
+trim|Cut a little|Barber's light work
 toad|Frog relative|Warty hopper
 dial|Phone face|Clock face
-laid|Put down|Placed
+laid|Put down|Set down, like a table
 hero|Brave person|Sandwich, in the US
 tout|Promote|Ticket seller
-road|Street|Route
-cost|Price|Charge
-rout|Crushing defeat|Thrashing
-tour|Trip|Visit
-easy|Not hard|Simple
-epic|Long heroic poem|Grand
-abet|Help a criminal|Assist
-beat|Defeat|Rhythm
+road|Street|It's paved, or taken less often
+cost|Price|Price tag figure
+rout|Crushing defeat|One-sided win
+tour|Trip|Band's road trip
+easy|Not hard|"As ___ as pie"
+epic|Long heroic poem|Very long tale, or totally awesome
+abet|Help a criminal|Help with a crime
+beat|Defeat|What a drummer keeps
 loll|Lounge|Hang loosely
-pant|Breathe hard|Gasp
-bear|Big furry animal|Tolerate
-bare|Naked|Expose
-gale|Strong wind|Storm
-gone|Departed|Away
-some|A few|Certain
+pant|Breathe hard|Breathe like a dog
+bear|Big furry animal|Stand, or a teddy
+bare|Naked|Uncovered
+gale|Strong wind|Gust that's more than a breeze
+gone|Departed|Out of sight
+some|A few|A few
 clot|Blood lump|Idiot, in Britain
 colt|Young horse|Revolver brand
 mint|Herb|Money factory
 heal|Cure|Get better
-hale|Healthy|Hearty
-mart|Market|Store
-hone|Sharpen|Refine
-mole|Burrowing animal|Spy
-cape|Cloak|Headland
-pace|Speed|Step
-deem|Judge|Regard
-trod|Walked|Stepped
-gait|Way of walking|Stride
-bane|Curse|Poison
+hale|Healthy|Hearty, as a senior
+mart|Market|Shop
+hone|Sharpen|Sharpen, as a skill
+mole|Burrowing animal|Double agent
+cape|Cloak|Superhero's flowing accessory
+pace|Speed|Walking speed
+deem|Judge|Judge to be
+trod|Walked|Walked on
+gait|Way of walking|How one walks
+bane|Curse|Curse of one's existence
 bean|Legume|Head, slangily
-peep|Chick's sound|Glance
+peep|Chick's sound|Quick look, or a chick's cheep
 hers|Belonging to her|Not his
-pail|Bucket|Container
-feel|Sense|Touch
-flee|Run away|Escape
+pail|Bucket|Sandcastle bucket
+feel|Sense|Get a sense of
+flee|Run away|Make a run for it
 mice|Small rodents|Computer devices
-call|Phone|Shout
-rust|Iron oxide|Corrosion
+call|Phone|Ring, or a referee's decision
+rust|Iron oxide|Old car's enemy
 hair|Growth on the head|Close margin
-airy|Light|Breezy
-omit|Leave out|Skip
+airy|Light|Light and spacious
+omit|Leave out|Leave out
 mess|Untidiness|Army canteen
 noun|Naming word|Person, place or thing
 rely|Depend|Count (on)
 spit|Saliva|Roasting rod
-lard|Pork fat|Fat
-gain|Profit|Increase
+lard|Pork fat|Pastry fat
+gain|Profit|What a dieter hates to see
 ever|Always|At any time
 veer|Swerve|Change direction
-bent|Not straight|Inclination
-sand|Beach material|Grains
-came|Arrived|Attended
+bent|Not straight|Crooked, or a natural talent
+sand|Beach material|Hourglass filler
+came|Arrived|Showed up
 grit|Determination|Fine gravel
-fire|Flames|Dismiss
-rife|Common|Widespread
-nuts|Squirrel food|Crazy
-stun|Amaze|Daze
+fire|Flames|Give the boot
+rife|Common|Running rampant
+nuts|Squirrel food|Bonkers
+stun|Amaze|Knock for six
 port|Harbour|Left on a ship
 atom|Smallest part of an element|Tiny bit
 moat|Castle ditch|Water barrier
-cool|Chilly|Calm
-code|Secret writing|Program
-mail|Post|Letters
-roam|Wander|Rove
-past|Gone by|History
+cool|Chilly|Chilled, or calm and collected
+code|Secret writing|Secret writing, or a programmer's work
+mail|Post|Post, or chain armour
+roam|Wander|Wander freely
+past|Gone by|History, or beyond
 spat|Quarrel|Spit out
 taps|Faucets|Bugle call at night

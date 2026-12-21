@@ -21,7 +21,8 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
     return m;
   }, [slots]);
   const fresh = (): S => ({ letters: Array.from(p.grid, () => ''), cur: slots[0].cells[0], dir: slots[0].dir, wrong: [], revealed: [] });
-  const [st, setSt] = useState<S>(() => session.saved ?? fresh());
+  // A save from an older version of this puzzle id (different grid) is ignored rather than trusted.
+  const [st, setSt] = useState<S>(() => (session.saved && session.saved.letters?.length === p.grid.length ? session.saved : fresh()));
   const [toast, setToast] = useState('');
   const settings = useSettings();
   const [pencilMode, setPencilMode] = useState(false);
@@ -154,6 +155,18 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
     say(wrong.length ? `${wrong.length} square${wrong.length === 1 ? '' : 's'} to fix` : 'Everything so far is right');
   };
   const hc = hintClasses(ladder);
+  /** Fills the current answer; each letter revealed counts as a hint. */
+  const revealWord = () => {
+    if (over) return;
+    const L = [...st.letters];
+    const revealed = new Set(st.revealed);
+    for (const c of active.cells) if (L[c] !== p.solution[c]) { L[c] = p.solution[c]; revealed.add(c); session.addHint(); }
+    ladder.close();
+    update({ ...st, letters: L, wrong: st.wrong.filter(c => !active.cells.includes(c)), revealed: [...revealed] });
+    finishCheck(L);
+  };
+  // Swipe the clue bar sideways to move between clues.
+  const swipe = useRef<number | null>(null);
 
   // ------------------------------------------------------------ clue list scroll-follow (list only, never the page)
   const listRef = useRef<HTMLDivElement>(null);
@@ -173,7 +186,7 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
     <div className="xw-wrap">
       {p.theme && <div className="xw-theme"><span className="eyebrow">Theme</span> {p.theme.name}</div>}
       {toast && <div className="hn-toast xw-toast" role="status">{toast}</div>}
-      <div className={'xw-board' + (solved ? ' solved' : '')} style={{ ['--w' as any]: p.w, ['--h' as any]: p.h }} role="grid" aria-label="Crossword grid">
+      <div className={'xw-board' + (p.w >= 11 ? ' big' : '') + (solved ? ' solved' : '')} style={{ ['--w' as any]: p.w, ['--h' as any]: p.h }} role="grid" aria-label="Crossword grid">
         {Array.from(p.grid, (ch, i) => {
           if (ch === '#') return <div key={i} className="xw-cell block" aria-hidden />;
           const num = numbers.get(i);
@@ -189,7 +202,9 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
           );
         })}
       </div>
-      <div className="xw-bar" aria-live="polite">
+      <div className="xw-bar" aria-live="polite"
+        onTouchStart={e => { swipe.current = e.touches[0].clientX; }}
+        onTouchEnd={e => { const x0 = swipe.current; swipe.current = null; if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) pickSlot(nextSlot(active, dx < 0 ? 1 : -1, st.letters, false)); }}>
         <button className="xw-bar-btn nav" onClick={() => pickSlot(nextSlot(active, -1, st.letters, false))} aria-label="Previous clue"><Icon.Back /></button>
         <button className="xw-bar-clue" onClick={() => tapCell(st.cur)} aria-label={crossing ? 'Switch direction' : undefined}>
           <span className="xw-bar-id">{active.num}{active.dir === 'across' ? 'A' : 'D'}</span>
@@ -240,6 +255,7 @@ export default function CrosswordGame({ entry, mode, dailyKey }: { entry: BankEn
 
   return (
     <PlayShell game="crossword" entry={entry} mode={mode} session={session} ladder={ladder} board={board} controls={controls} side={side}
+      menu={session.hintsAllowed && !over ? [{ label: 'Reveal this answer', icon: <Icon.Bulb />, onClick: revealWord }] : []}
       onRestart={() => { session.restart(); update(fresh()); ladder.close(); }} />
   );
 }

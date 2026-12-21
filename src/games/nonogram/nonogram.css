@@ -35,3 +35,9 @@
 .ng.solved .ng-cell.cross::after { opacity: 0; }
 .ng.solved .ng-cell { border-color: transparent; }
 .ng-swatch { width: 14px; height: 14px; border-radius: 3px; background: var(--ng-fill); display: inline-block; }
+
+/* Zoomed (phones, big grids): the grid pans inside the frame and the clues stay pinned. */
+.ng-wrap.zoomed { justify-content: flex-start; overflow: auto; max-height: calc(100dvh - 300px); overscroll-behavior: contain; border-radius: 12px; }
+.ng-wrap.zoomed .ng-cols { position: sticky; top: 0; z-index: 2; background: var(--bg); }
+.ng-wrap.zoomed .ng-rows { position: sticky; left: 0; z-index: 2; background: var(--bg); }
+.ng-wrap.zoomed .ng-corner { position: sticky; top: 0; left: 0; z-index: 3; background: var(--bg); }

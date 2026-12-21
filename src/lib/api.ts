@@ -42,6 +42,8 @@ const set = (patch: Partial<AuthState>) => {
 };
 
 export const useAuth = () => useSyncExternalStore(cb => { subs.add(cb); return () => subs.delete(cb); }, () => state);
+/** Runs cb whenever the auth state changes (sign-in, sign-out, offline). */
+export const onAuth = (cb: () => void) => { subs.add(cb); return () => subs.delete(cb); };
 export const getAuth = () => state;
 
 export async function refreshAuth() {

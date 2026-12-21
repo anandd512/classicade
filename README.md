@@ -33,4 +33,19 @@ No setup is needed locally. Accounts and leaderboards are kept in memory, and no
 
 Word lists: ENABLE and 12dicts (both public domain), see [data/words/CREDITS.md](data/words/CREDITS.md).
 
-Deployment: [docs/deploy.md](docs/deploy.md). Product plan: [docs/ROADMAP.md](docs/ROADMAP.md).
+Infrastructure is in `infra/main.bicep`, and every push to `main` deploys to the Azure Web App through `.github/workflows/deploy.yml`.
+
+## Server settings
+
+| Setting | Needed for | Notes |
+|---|---|---|
+| `AUTH_SIGNING_KEY` | any sign-in | 32+ random bytes, base64 |
+| `COSMOS_CONNECTION_STRING` | any sign-in, leaderboards | |
+| `COSMOS_DATABASE` | | defaults to `classicade` |
+| `ACS_CONNECTION_STRING`, `ACS_SENDER_ADDRESS` | email codes | |
+| `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET` | Microsoft | |
+| `PUBLIC_BASE_URL` | Microsoft, search previews | origin for the OAuth redirect, canonical URLs and the sitemap; set it when adding a custom domain |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | optional | forwards product events, client errors and server exceptions to Application Insights |
+| `ADMIN_EMAILS` | optional | comma-separated emails that may read `/api/admin/metrics` (daily event counts) |
+| `VITE_CONTACT_EMAIL` | before launch | build-time: the support address shown in the footer, privacy policy and terms |
+| `VITE_OPERATOR_NAME` | before launch | build-time: who runs the service, as named in the legal pages |

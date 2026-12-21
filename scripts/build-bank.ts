@@ -45,7 +45,14 @@ const PER_LEVEL = countArg >= 0 ? +args[countArg + 1] : 0;
 
 type Gen = (seed: string, level: Level) => { puzzle: unknown; grade: Grade } | null;
 
-const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; levelCounts?: Partial<Record<Level, number>> }> = {
+type Cand = { seed: string; puzzle: unknown; grade: Grade };
+/** Keeps the middle of a level's candidates by grade score, so puzzles within a level feel alike. */
+const middle = (lo: number, hi: number) => (cands: Cand[]) => {
+  const sorted = [...cands].sort((a, b) => a.grade.score - b.grade.score);
+  return sorted.slice(Math.floor(sorted.length * lo), Math.ceil(sorted.length * hi));
+};
+
+const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; levelCounts?: Partial<Record<Level, number>>; filter?: (c: Cand[]) => Cand[] }> = {
   sudoku: {
     perLevel: 150, oversample: 2,
     gen: (seed, level) => {
@@ -87,7 +94,8 @@ const GAMES: Record<string, { gen: Gen; perLevel: number; oversample: number; le
     },
   },
   tiles: {
-    perLevel: 150, oversample: 1.2, levelCounts: { 4: 100, 5: 100 },
+    // Targets follow the benchmark score, which swings with the tiles dealt: keep the middle 60%.
+    perLevel: 150, oversample: 1.7, levelCounts: { 4: 100, 5: 100 }, filter: middle(0.2, 0.8),
     gen: (seed, level) => generateTiles(makeRng(seed), level, TILES_COMMON, w => VALID.has(w), TILES_STARTERS),
   },
   nonogram: {
@@ -137,7 +145,7 @@ for (const [game, cfg] of Object.entries(GAMES)) {
       seen.add(sig);
       cands.push({ seed, ...r });
     }
-    const picked = curate(cands, perLevel);
+    const picked = curate(cfg.filter ? cfg.filter(cands) : cands, perLevel);
     picked.forEach((c, i) => bank.push({ id: `${PREFIX[game] ?? game[0]}${level}-${String(i + 1).padStart(3, '0')}`, level, grade: c.grade, puzzle: c.puzzle }));
     const mix: Record<string, number> = {};
     for (const p of picked) mix[p.grade.hardest] = (mix[p.grade.hardest] ?? 0) + 1;

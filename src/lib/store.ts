@@ -13,6 +13,7 @@ import { useSyncExternalStore } from 'react';
 import type { Level } from '../engine/types';
 import type { GameId } from './registry';
 import { addDays, dailyLevel, dateKey } from './daily';
+import { fingerprint, mergeProgress, type ProgressData } from './progressMerge';
 
 /** archive = a past day's daily, replayed as practice: never ranked, never part of a streak. */
 export type Mode = 'classic' | 'daily' | 'duel' | 'archive';
@@ -31,7 +32,9 @@ export interface Settings {
   boardTheme: BoardTheme;
   /** Patterns as well as colours (Crowns regions, Hunch marks). */
   colorblind: boolean;
+  /** UI language: English unless the player picks Hindi in settings. */
   lang: Lang;
+  langChosen?: boolean;
   /** Crossword: mark wrong letters as you type (Classic only, counts as one hint). */
   autoCheck: boolean;
 }
@@ -62,8 +65,7 @@ const DEFAULTS: Data = {
   v: 1,
   settings: {
     theme: 'dark', showMistakes: true, highlightPeers: true, autoCross: true, sound: true, haptics: true, hideTimer: false,
-    boardTheme: 'classic', colorblind: false, autoCheck: false,
-    lang: typeof navigator !== 'undefined' && /^hi\b/i.test(navigator.language || '') ? 'hi' : 'en',
+    boardTheme: 'classic', colorblind: false, autoCheck: false, lang: 'en',
   },
   solves: {}, daily: {}, archive: {}, saves: {}, learn: {}, ach: {},
 };
@@ -78,6 +80,8 @@ let userId: string = GUEST;
 function loadFor(id: string): Data {
   const device = read(DEVICE_KEY) ?? {};
   const base: Data = { ...structuredClone(DEFAULTS), settings: { ...DEFAULTS.settings, ...device.settings } };
+  // English by default; another language only once the player has picked it themselves.
+  if (!base.settings.langChosen) base.settings.lang = 'en';
   let mine = read(userKey(id));
   if (!mine && id !== GUEST && hasProgress(device)) {
     // First account on this device inherits progress from before sign-in was required.
@@ -141,13 +145,32 @@ export function update(fn: (d: Data) => void) {
 
 export const getData = () => data;
 const subscribe = (cb: () => void) => { subs.add(cb); return () => subs.delete(cb); };
+export const subscribeStore = subscribe;
+
+// ---------------------------------------------------------------- cross-device sync
+/** The part of the record that syncs to the account (settings stay per device). */
+export const progressPayload = (): ProgressData => ({
+  solves: data.solves, daily: data.daily as ProgressData['daily'], archive: data.archive as ProgressData['archive'],
+  learn: data.learn, ach: data.ach ?? {}, saves: data.saves,
+});
+/** Folds the account's synced progress into this device. Never loses local progress. */
+export function applyProgress(remote: Partial<ProgressData>) {
+  if (isGuest()) return;
+  const local = progressPayload();
+  const merged = mergeProgress(local, remote);
+  if (fingerprint(merged) === fingerprint(mergeProgress(local, {}))) return;
+  update(d => {
+    d.solves = merged.solves; d.daily = merged.daily as Data['daily']; d.archive = merged.archive as Data['archive'];
+    d.learn = merged.learn; d.ach = merged.ach; d.saves = merged.saves;
+  });
+}
 export function useStore<T>(sel: (d: Data) => T): T {
   return useSyncExternalStore(subscribe, () => sel(data));
 }
 
 // ---------------------------------------------------------------- settings
 export const useSettings = () => useStore(d => d.settings);
-export const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) => update(d => { d.settings[k] = v; });
+export const setSetting = <K extends keyof Settings>(k: K, v: Settings[K]) => update(d => { d.settings[k] = v; if (k === 'lang') d.settings.langChosen = true; });
 
 // ---------------------------------------------------------------- saves
 export const saveKey = (game: GameId, mode: Mode, id: string) => `${game}:${mode}:${id}`;

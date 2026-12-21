@@ -12,6 +12,7 @@ import { dailyLevel, dateKey } from '../lib/daily';
 import { useAuth } from '../lib/api';
 import { openSignIn } from '../components/SignIn';
 import { courseFor } from '../lib/course';
+import { ENFORCE } from '../lib/premium';
 
 export default function GameHub() {
   const { game } = useParams() as { game: GameId };
@@ -105,7 +106,7 @@ export default function GameHub() {
                 <button key={l.id} className={'card rung' + (isRec ? ' recommended' : '') + (locked ? ' locked' : '')} onClick={() => playLevel(l.id)} disabled={!locked && !bank} style={{ textAlign: 'left' }}>
                   <div className="lvl"><div className="pips">{[1, 2, 3, 4, 5].map(i => <i key={i} className={'pip' + (i <= l.id ? ' on' : '')} />)}</div></div>
                   <div>
-                    <h3>{l.name}{isRec && <span className="chip game rec-chip">{skill.games ? rec.why : 'Start here'}</span>}</h3>
+                    <h3>{l.name}{isRec && <span className="chip game rec-chip">{skill.games ? rec.why : 'Start here'}</span>}{l.id >= 4 && !ENFORCE && <span className="chip rec-chip premium-chip" title="Part of Premium after the beta">Premium · free in beta</span>}</h3>
                     <div className="meta">{meta.levels[l.id]}{best !== undefined && <> · Best <b>{fmtTime(best)}</b></>}</div>
                   </div>
                   <div className="progress">

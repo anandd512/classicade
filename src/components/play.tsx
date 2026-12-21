@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { BankEntry, Hint } from '../engine/types';
 import { LEVELS } from '../engine/types';
 import { Icon } from './icons';
-import { fmtTime } from '../lib/format';
+import { fmtTime, readable } from '../lib/format';
 import { GAMES, gameById, type GameId } from '../lib/registry';
 import { clearSave, getSave, recordSolve, saveKey, starsFor, writeSave, type Mode, type SaveSlot, type SolveOutcome } from '../lib/store';
 import { techniqueBlurb } from '../lib/techniques';
@@ -171,20 +171,41 @@ export function hintClasses(l: Ladder) {
 
 export function HintCoach({ ladder, game }: { ladder: Ladder; game: GameId }) {
   const { hint, rung } = ladder;
+  const ref = useRef<HTMLDivElement>(null);
+  // Phones: the coach is a bottom sheet. Make room for it, and bring what it points at into the
+  // visible area above it, so a hint never talks about cells hidden under the sheet.
+  useEffect(() => {
+    const el = ref.current;
+    if (!hint || !el || !el.offsetParent || window.innerWidth > 960) return;
+    const root = document.documentElement;
+    const sheet = el.getBoundingClientRect().height;
+    root.style.setProperty('--coach-h', `${Math.round(sheet)}px`);
+    root.classList.add('coach-open');
+    const t = window.setTimeout(() => {
+      const target = document.querySelector('.h-focus') ?? document.querySelector('.h-ev') ?? document.querySelector('.h-area');
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      const top = 70, bottom = window.innerHeight - sheet - 16;
+      if (r.top < top || r.bottom > bottom) window.scrollBy({ top: r.top + r.height / 2 - (top + (bottom - top) / 2), behavior: 'smooth' });
+    }, 60);
+    return () => { window.clearTimeout(t); };
+  }, [hint, rung]);
+  useEffect(() => () => document.documentElement.classList.remove('coach-open'), []);
+  useEffect(() => { if (!hint) document.documentElement.classList.remove('coach-open'); }, [hint]);
   if (!hint) return null;
   const titles = ['', 'Where to look', 'The technique', 'The move'];
   const isCheck = hint.technique.startsWith('Check') || hint.technique === 'Reveal' || hint.technique === 'Start';
   return (
-    <div className="card coach" role="dialog" aria-label="Hint">
+    <div ref={ref} className="card coach" role="dialog" aria-label="Hint">
       <div className="coach-steps">{[1, 2, 3].map(i => <i key={i} className={rung >= i ? 'on' : ''} />)}</div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <span className="eyebrow">{titles[rung]}</span>
         <button className="btn ghost sm icon" onClick={ladder.close} aria-label="Close hint"><Icon.X /></button>
       </div>
-      {rung === 1 && <p style={{ marginTop: 6, color: 'var(--text)' }}>{hint.nudge}</p>}
+      {rung === 1 && <p style={{ marginTop: 6, color: 'var(--text)' }}>{readable(hint.nudge)}</p>}
       {rung >= 2 && <div className="tech">{hint.technique}</div>}
-      {rung === 2 && <p>{isCheck ? hint.explain : techniqueBlurb(game, hint.technique) || hint.nudge}</p>}
-      {rung === 3 && <p>{hint.explain}</p>}
+      {rung === 2 && <p>{readable(isCheck ? hint.explain : techniqueBlurb(game, hint.technique) || hint.nudge)}</p>}
+      {rung === 3 && <p>{readable(hint.explain)}</p>}
       <div className="row">
         {rung < 3 && <button className="btn sm" onClick={ladder.more}>{rung === 1 ? 'Which technique?' : 'Show me'}</button>}
         {rung === 3 && <button className="btn sm primary" onClick={ladder.apply}><Icon.Check /> Apply</button>}
@@ -315,8 +336,8 @@ export function PlayShell(props: {
             <h4>This puzzle</h4>
             <div className="row wrap" style={{ gap: 6 }}>
               <span className="chip">#{entry.id}</span>
-              {session.hintsAllowed && <span className="chip"><Icon.Bulb /> {session.hints} {T('play.hints')}</span>}
-              <span className="chip"><Icon.X /> {session.mistakes} {T('play.mistakes')}</span>
+              {session.hintsAllowed && <span className="chip"><Icon.Bulb /> {session.hints} {T(session.hints === 1 ? 'play.hint1' : 'play.hints')}</span>}
+              <span className="chip"><Icon.X /> {session.mistakes} {T(session.mistakes === 1 ? 'play.mistake1' : 'play.mistakes')}</span>
             </div>
             <p className="muted" style={{ fontSize: 13, margin: '12px 0 0' }}>{lvl.blurb}</p>
           </div>
@@ -506,7 +527,8 @@ function ResultModal({ game, entry, mode, result, day, challenge }: { game: Game
         <div className="card modal" style={{ ['--game' as any]: meta.color }} role="dialog" aria-label="Puzzle solved">
           <div className="eyebrow">{mode === 'daily' || mode === 'archive' ? `Daily #${dayNumber(day ?? dateKey())}${mode === 'archive' ? ' (archive)' : ''} · ${meta.name}` : `${meta.name} · ${lvl.name}`}</div>
           <h2 style={{ marginTop: 6 }}>{title}</h2>
-          <div className="stars">{[1, 2, 3].map(i => <Icon.Star key={i} className={i <= result.stars ? 'on' : ''} />)}</div>
+          <div className="stars" aria-label={`${result.stars} of 3 stars`}>{[1, 2, 3].map(i => <Icon.Star key={i} className={i <= result.stars ? 'on' : ''} />)}</div>
+          {result.stars < 3 && <p className="star-why">{result.stars === 2 ? 'One star off for' : 'Two stars off for'} {[result.hints ? `${result.hints} hint${result.hints > 1 ? 's' : ''}` : '', result.mistakes ? `${result.mistakes} mistake${result.mistakes > 1 ? 's' : ''}` : ''].filter(Boolean).join(' and ')}. Three stars: no hints, no mistakes. Two: at most 1 hint and 2 mistakes.</p>}
           {result.outcome.isBest && result.hints === 0 && <div style={{ textAlign: 'center' }}><span className="badge-pb"><Icon.Trophy width={16} /> New personal best for {lvl.name}</span></div>}
           <div className="result-stats">
             <div><div className="v">{fmtTime(result.time)}</div><div className="k">{T('result.time')}</div></div>

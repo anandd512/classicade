@@ -16,6 +16,7 @@ import { createDailyRouter } from './daily';
 import { attachDuel } from './duel';
 import { createBankRouter } from './bank';
 import { createSocialRouter } from './social';
+import { createProgressRouter } from './progress';
 import { createTelemetryRouter, log, reportServerError } from './telemetry';
 import { attachSeo, baseUrl, renderShell } from './seo';
 
@@ -43,6 +44,7 @@ app.use(auth.router);
 app.use(createBankRouter(auth));
 app.use(createTelemetryRouter({ store, auth }));
 app.use(createSocialRouter({ store, auth }));
+app.use(createProgressRouter({ store, auth }));
 app.use(createDailyRouter({ store, auth }));
 attachSeo(app);
 attachDuel(io, app, { auth, store });

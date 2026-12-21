@@ -17,7 +17,12 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
   const safeTotal = w * h - p.mines.length;
   const session = usePlaySession<S>({ game: 'minesweeper', mode, entry, dailyKey });
   const fresh = (): S => ({ open: new Array(w * h).fill(0), flags: new Array(w * h).fill(0) });
-  const [st, setSt] = useState<S>(() => session.saved ?? fresh());
+  // A save from an older version of this puzzle id (other mines) is dropped rather than trusted.
+  const [st, setSt] = useState<S>(() => {
+    const s = session.saved;
+    const mines = new Set(p.mines);
+    return s && s.open?.length === w * h && !s.open.some((o, i) => o && mines.has(i)) ? s : fresh();
+  });
   const [boom, setBoom] = useState<number | null>(null);
   const [tool, setTool] = useState<'dig' | 'flag'>('dig');
   const [nudge, setNudge] = useState(false);
@@ -36,7 +41,12 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
   const transpose = w > h && avail < w * 24;
   const cols = transpose ? h : w, rows = transpose ? w : h;
   const pad = avail < 500 ? 6 : 8;
-  const cell = Math.max(20, Math.min(38, Math.floor((avail - 2 * pad - 2 * (cols - 1)) / cols)));
+  // Small boards may use bigger squares when there is room (a 9×9 board shouldn't look lost on a laptop).
+  const fit = Math.max(12, Math.min(cols <= 12 ? 52 : 38, Math.floor((avail - 2 * pad - 2 * (cols - 1)) / cols)));
+  // Phones: big boards default to comfortable squares you can pan around; Fit shows the whole board.
+  const zoomable = fit < 26;
+  const [zoom, setZoom] = useState(true);
+  const cell = zoomable && zoom ? 30 : fit;
   const idxAt = (r: number, c: number) => (transpose ? c * w + r : r * w + c);
 
   const commit = useCallback((next: S) => {
@@ -178,6 +188,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
         <button className={tool === 'flag' ? 'on' : ''} onClick={() => setTool('flag')} aria-pressed={tool === 'flag'}><Icon.Flag /> Flag</button>
       </div>
       {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Hint</button>}
+      {zoomable && <button className="btn sm" onClick={() => setZoom(z => !z)} aria-pressed={zoom}><Icon.Grid /> {zoom ? 'Fit board' : 'Zoom in'}</button>}
     </div>
     </>
   );

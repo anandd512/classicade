@@ -31,8 +31,9 @@ export const CROSSWORD_LEVELS: Record<Level, { size: number; blocks: [number, nu
   1: { size: 5, blocks: [0, 4], maxRun: 5, clue: 'easy' },
   2: { size: 7, blocks: [6, 12], maxRun: 7, clue: 'easy' },
   3: { size: 7, blocks: [6, 12], maxRun: 7, clue: 'hard' },
-  4: { size: 9, blocks: [14, 22], maxRun: 7, clue: 'easy' },
-  5: { size: 11, blocks: [24, 34], maxRun: 7, clue: 'hard' },
+  4: { size: 11, blocks: [24, 34], maxRun: 7, clue: 'easy' },
+  // 13×13: answers up to 6 letters keep it fillable from the 1,400-answer clue database.
+  5: { size: 13, blocks: [44, 56], maxRun: 6, clue: 'hard' },
 };
 
 // ---------------------------------------------------------------- geometry
@@ -244,6 +245,9 @@ export function generateCrossword(rng: Rng, level: Level, vocab: Vocab, clues: C
     if (!c) return null;
     out[slot.id] = cfg.clue === 'easy' ? c.e : c.h;
   }
+  // Two answers sharing the same clue text in one grid reads like a mistake: try another fill.
+  const texts = Object.values(out).map(c => c.toLowerCase());
+  if (new Set(texts).size !== texts.length) return null;
   const lens = answers.map(a => a.answer.length);
   const hardest = theme ? 'Themed Puzzle' : cfg.clue === 'hard' ? 'Tricky Clues' : 'Straight Clues';
   if (theme) theme.slots = answers.filter(a => a.slot.dir === 'across' && a.slot.cells.every(c => pre.has(c))).map(a => a.slot.id);

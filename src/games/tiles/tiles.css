@@ -71,3 +71,8 @@
 .tl-log li { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; counter-increment: t; }
 .tl-log li span::before { content: counter(t) '. '; color: var(--text-3); font-family: var(--font-mono); font-size: 12px; }
 @media (max-width: 960px) { .tl-board { --size: min(94vw, 560px, calc(100dvh - 372px)); } .tl-score { margin-top: -4px; } }
+
+.tl-tile.qu b { font-size: calc(var(--cell) * .38); letter-spacing: -.02em; }
+.tl-rack-tile { touch-action: none; }
+.tl-rack-tile.lifted { opacity: .25; }
+.tl-drag { position: fixed; z-index: 200; width: 52px; height: 52px; --cell: 52px; transform: translate(-50%, -70%) rotate(-4deg); pointer-events: none; filter: drop-shadow(0 10px 18px rgba(0,0,0,.4)); }

@@ -244,10 +244,10 @@ export default function Profile() {
           <div className="seg wrap">{BOARDS.map(([id, label]) => <button key={id} className={settings.boardTheme === id ? 'on' : ''} onClick={() => setSetting('boardTheme', id)}>{label}</button>)}</div>
         </div>
         <div className="toggle">
-          <div><div>{T('settings.language')}</div><div className="faint" style={{ fontSize: 12.5 }}>Menus and buttons. Puzzles and clues stay in English.</div></div>
+          <div><div>{T('settings.language')}</div><div className="faint" style={{ fontSize: 12.5 }}>Hindi is in beta: menus and buttons are translated; rules, hints, puzzles and clues stay in English for now.</div></div>
           <div className="seg">
             <button className={settings.lang === 'en' ? 'on' : ''} onClick={() => setSetting('lang', 'en')}>English</button>
-            <button className={settings.lang === 'hi' ? 'on' : ''} onClick={() => setSetting('lang', 'hi')} lang="hi">हिन्दी</button>
+            <button className={settings.lang === 'hi' ? 'on' : ''} onClick={() => setSetting('lang', 'hi')} lang="hi">हिन्दी <span className="beta-tag">Beta</span></button>
           </div>
         </div>
         {TOGGLES.map(([k, label, help]) => (

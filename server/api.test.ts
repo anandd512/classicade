@@ -8,6 +8,7 @@ import { createDailyRouter, finalizeThrough, pointsFor } from './daily';
 import { createBankRouter, dailyEntry } from './bank';
 import { createSocialRouter } from './social';
 import { createTelemetryRouter } from './telemetry';
+import { createProgressRouter } from './progress';
 import { generatedName, isAcceptableName } from './auth/users';
 import { addDays, dateKey } from '../src/lib/daily';
 import { parseGrid } from '../src/engine/sudoku/sudoku';
@@ -24,6 +25,7 @@ beforeAll(async () => {
   app.use(createBankRouter(auth));
   app.use(createTelemetryRouter({ store, auth }));
   app.use(createSocialRouter({ store, auth }));
+  app.use(createProgressRouter({ store, auth }));
   app.use(createDailyRouter({ store, auth }));
   server = http.createServer(app).listen(0);
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -155,6 +157,27 @@ describe('friends', () => {
   });
   it('accepts name reports', async () => {
     expect((await client()('/api/report', { name: 'Someone', where: 'leaderboard' })).status).toBe(200);
+  });
+});
+
+describe('progress sync', () => {
+  it('merges progress from two devices of the same account', async () => {
+    const phone = await signIn('sync@example.com');
+    const laptop = await signIn('sync@example.com');
+    const rec = (time: number) => ({ time, stars: 3, hints: 0, mistakes: 0, at: 1, level: 1, mode: 'classic' });
+    expect((await client()('/api/progress')).status).toBe(401);
+    await phone('/api/progress', { data: { solves: { 'sudoku:s1-001': rec(90_000) }, learn: { 'sudoku:Full House': { watched: true, mastered: true, drills: {}, at: 1 } } } }, 'PUT');
+    const r = await laptop('/api/progress', { data: { solves: { 'crowns:c1-001': rec(40_000) } } }, 'PUT');
+    expect(Object.keys(r.json.data.solves).sort()).toEqual(['crowns:c1-001', 'sudoku:s1-001']);
+    expect(r.json.data.learn['sudoku:Full House'].mastered).toBe(true);
+    const got = await phone('/api/progress');
+    expect(Object.keys(got.json.data.solves)).toHaveLength(2);
+  });
+  it('rejects cross-origin writes', async () => {
+    const c = await signIn('sync2@example.com');
+    const res = await fetch(base + '/api/progress', { method: 'PUT', headers: { 'Content-Type': 'text/plain' }, body: '{}' });
+    expect(res.status).toBe(415);
+    expect(c).toBeTruthy();
   });
 });
 

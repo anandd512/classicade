@@ -72,7 +72,7 @@ export default function Daily() {
 
       <div className="card panel" style={{ padding: 20 }}>
         <div className="streak-card">
-          <span className={'streak' + (streak.current ? '' : ' cold')} style={{ fontSize: 22, fontFamily: 'var(--font-display)' }}><Icon.Flame style={{ width: 26, height: 26 }} /> {streak.current}-{T('daily.streak')}</span>
+          <span className={'streak' + (streak.current ? '' : ' cold')} style={{ fontSize: 22, fontFamily: 'var(--font-display)' }}><Icon.Flame style={{ width: 26, height: 26 }} /> {streak.current ? T('daily.streakN').replace('{n}', String(streak.current)) : T('daily.streak0')}</span>
           <span className="faint" style={{ fontSize: 13 }}>Best: {streak.best} · {T('daily.next')} <span className="mono">{hh}:{String(mm).padStart(2, '0')}:{String(ss).padStart(2, '0')}</span></span>
         </div>
         <div className="week">
@@ -124,7 +124,7 @@ export default function Daily() {
                   {rec && <Icon.Check width={18} style={{ color: g.color }} />}
                 </div>
                 <div className="faint" style={{ fontSize: 12.5 }}>
-                  {rec ? <>Solved · {fmtTime(rec.time)} · <Stars n={rec.stars} /></> : <>{lvl.name} · <Icon.Flame width={12} height={12} style={{ color: '#ff8a3d', verticalAlign: -1 }} /> {gameStreak(d, g.id)}</>}
+                  {rec ? <>Solved · {fmtTime(rec.time)} · <Stars n={rec.stars} /></> : <>{lvl.name}{gameStreak(d, g.id) > 0 && <> · <Icon.Flame width={12} height={12} style={{ color: '#ff8a3d', verticalAlign: -1 }} /> {gameStreak(d, g.id)}</>}</>}
                 </div>
               </div>
             </Link>

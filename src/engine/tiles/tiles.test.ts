@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../rng';
 import { isSolved, ghostOf } from '../validate';
-import { applyMove, BONUS, generateMoves, generateTiles, initialState, replay, scorePlacement, SIZE, tilesHint, VALUES, type TilesMove, type TilesPuzzle } from './tiles';
+import { spell, toTiles, applyMove, BONUS, generateMoves, generateTiles, initialState, replay, scorePlacement, SIZE, tilesHint, VALUES, type TilesMove, type TilesPuzzle } from './tiles';
 
 const valid = new Set(readFileSync('public/words/valid.txt', 'utf8').split('\n'));
 const isWord = (w: string) => valid.has(w);
@@ -82,5 +82,16 @@ describe('tiles', () => {
     const h = tilesHint(p, s, common, isWord);
     expect(h.move.placed.length).toBeGreaterThan(0);
     expect(scorePlacement(s.board, h.move.placed, isWord).ok).toBe(true);
+  });
+
+  it('plays the Q tile as QU', () => {
+    expect(spell('qiet')).toBe('quiet');
+    expect(toTiles('quiet')).toBe('qiet');
+    expect(toTiles('qat')).toBeNull();
+    const board = Array.from({ length: SIZE * SIZE }, () => '');
+    const c = 60; board[c] = 'e';
+    const r = scorePlacement(board, [[c - 2 * SIZE, 'q'], [c - SIZE, 'i'], [c + SIZE, 't']], isWord);
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.words[0].word).toBe('quiet');
   });
 });

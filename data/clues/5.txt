@@ -5,22 +5,22 @@ eaten|Consumed|Swallowed up
 tenet|Belief|Principle held true
 enter|Go in|Key on a keyboard
 elite|Best of the best|Upper crust
-tease|Make fun of|Kid
-erase|Rub out|Delete
-terse|Brief and blunt|Curt
+tease|Make fun of|Pull someone's leg
+erase|Rub out|Wipe out
+terse|Brief and blunt|Short and not so sweet
 steer|Guide a car|Young ox
-irate|Angry|Fuming
+irate|Angry|Hot under the collar
 teens|Ages 13 to 19|Adolescent years
 tense|Nervous|Past or present, in grammar
 sneer|Scornful smile|Curled lip
-trite|Overused|Hackneyed
-inane|Silly|Pointless
+trite|Overused|Worn-out, like a cliché
+inane|Silly|Mindless
 arena|Stadium|Sphere of activity
 treat|Reward|Pay for someone's meal
 inert|Not moving|Chemically inactive
 inter|Bury|Lay to rest
 easel|Artist's stand|Painting support
-lease|Rental agreement|Let
+lease|Rental agreement|It's signed for a flat
 inner|Inside|Private, as thoughts
 arise|Come up|Get out of bed
 raise|Lift|Pay rise
@@ -28,57 +28,57 @@ niece|Brother's daughter|Aunt's relation
 sleet|Icy rain|Wintry mix
 steel|Strong alloy|Brace oneself
 tepee|Cone-shaped tent|Plains dwelling
-sense|Feeling|Wisdom
+sense|Feeling|Sight or touch, say
 riser|Early ___ (morning person)|Step height
-erect|Upright|Build
-alien|Being from another planet|Foreign
-title|Name of a book|Championship
+erect|Upright|Put up
+alien|Being from another planet|Little green visitor
+title|Name of a book|Book's name, or a champion's belt
 otter|Playful river mammal|Animal that floats on its back
 liter|Metric volume|About a quart
-state|Condition|Declare
-taste|Flavour|Style
-error|Mistake|Slip
-stare|Fixed look|Gaze
+state|Condition|Condition, or Texas
+taste|Flavour|It's in the mouth of the beholder?
+error|Mistake|What an umpire hates to make
+stare|Fixed look|Long, rude look
 resin|Tree sap|Sticky secretion
 rinse|Wash lightly|Hair colour treatment
 risen|Got up|Like bread dough
 siren|Ambulance alarm|Alluring woman
 tiara|Small crown|Pageant headwear
 inlet|Small bay|Narrow sea arm
-alert|Watchful|Warning
-alter|Change|Tailor
+alert|Watchful|Wide awake
+alter|Change|Take in, as a dress
 later|Afterwards|"See you ___"
 tenor|Male singing voice|General drift
 liner|Ocean ship|Eye makeup
 snare|Trap|Drum type
-trait|Characteristic|Feature
+trait|Characteristic|Inherited feature
 linen|Bed sheets|Flax fabric
 learn|Study|Find out
-cease|Stop|Halt
+cease|Stop|Desist's partner
 aisle|Supermarket passage|Wedding walk
-noise|Sound|Din
-stern|Back of a ship|Strict
-arose|Got up|Emerged
-taint|Spoil|Contaminate
-train|Railway vehicle|Coach
-store|Shop|Keep
-elect|Vote in|Choose
-asset|Valuable item|Plus
-ratio|Proportion|Fraction
-alone|By yourself|Solo
-scene|Part of a play|Fuss
-melee|Brawl|Scuffle
-deter|Discourage|Prevent
+noise|Sound|Racket
+stern|Back of a ship|Strict, or the back of the boat
+arose|Got up|Got up
+taint|Spoil|Spoil
+train|Railway vehicle|It's caught at a station
+store|Shop|Put away for later
+elect|Vote in|Choose at the polls
+asset|Valuable item|It's on the plus side of the ledger
+ratio|Proportion|Three to one, for one
+alone|By yourself|With no company
+scene|Part of a play|Unwanted fuss in public
+melee|Brawl|Free-for-all
+deter|Discourage|Put off
 slate|Roof tile|Candidate list
-stale|Not fresh|Old
+stale|Not fresh|Like yesterday's bread
 steal|Rob|Bargain
-least|Smallest|Minimum
+least|Smallest|Smallest amount
 notes|Memos|Musical tones
 stone|Rock|Fruit pit
-onset|Start|Beginning
+onset|Start|Start of something
 lines|Rows|Actor's words
-laser|Light beam|Pointer
-snore|Sleep sound|Bore
+laser|Light beam|Cat's favourite red dot
+snore|Sleep sound|Sound of deep sleep
 loner|Solitary person|Lone wolf
 stair|Step|Single step
 cater|Supply food|Provide (for)
@@ -88,310 +88,310 @@ trace|Track|Copy through paper
 peter|Dwindle, with "out"|Fizzle, with "out"
 tarot|Fortune-telling cards|Card reading
 trail|Path|Lag behind
-trial|Court case|Test
+trial|Court case|It's held before a jury
 oases|Desert springs|Green spots in a desert
-geese|Honking birds|Gaggle
+geese|Honking birds|Honking V formation
 saint|Holy person|Very patient person
 satin|Shiny fabric|Smooth cloth
-stain|Mark|Dye
-rains|Showers|Pours
-enact|Make law|Perform
-erode|Wear away|Corrode
+stain|Mark|Wine on a carpet, say
+rains|Showers|Comes down in buckets
+enact|Make law|Pass into law
+erode|Wear away|Wear away gradually
 crane|Lifting machine|Long-necked bird
 noose|Loop in a rope|Lasso loop
-preen|Groom feathers|Primp
+preen|Groom feathers|Fuss over one's feathers
 altar|Church table|Wedding spot
 meter|Gauge|Rhythm of a poem
-stint|Period of work|Spell
-start|Begin|Jump
+stint|Period of work|Spell of work
+start|Begin|Get going
 stole|Took|Fur wrap
-ensue|Follow|Result
-loser|Not a winner|Runner-up
-sales|Discount events|Revenue
+ensue|Follow|Follow as a result
+loser|Not a winner|One who comes second, in a two-horse race
+sales|Discount events|What a store hopes to boost
 alias|False name|Pen name
 elder|Older|Tree with berries
 canoe|Paddle boat|Kayak relative
 ocean|Atlantic or Pacific|Vast amount
-agree|Say yes|Concur
-eager|Keen|Enthusiastic
-dense|Thick|Slow-witted
-needs|Requires|Wants
+agree|Say yes|See eye to eye
+eager|Keen|Raring to go
+dense|Thick|Thick, as fog
+needs|Requires|Necessities
 emcee|Host|Master of ceremonies
-relic|Ancient object|Remnant
+relic|Ancient object|Leftover from the past
 onion|Bulb vegetable|Tear jerker
-caste|Social class|Rank
-unite|Join together|Bond
-untie|Undo knots|Loosen
-since|From then|Because
-scare|Frighten|Fright
-tired|Sleepy|Weary
-steep|Sharp slope|Soak
-rotor|Helicopter blade|Spinner
+caste|Social class|Social rank
+unite|Join together|Come together
+untie|Undo knots|Undo, as a knot
+since|From then|"Ever ___..."
+scare|Frighten|Boo! moment
+tired|Sleepy|Ready for bed
+steep|Sharp slope|Brew, as tea
+rotor|Helicopter blade|Helicopter part that spins
 drier|Less wet|Clothes machine
 rider|Cyclist|Contract clause
 toast|Crisp bread|Drink tribute
-tails|Coin side|Formal coat
-spree|Binge|Splurge
+tails|Heads or ___|Formal coat
+spree|Binge|Shopping binge
 roast|Cook in an oven|Comic tribute
 cleat|Sports shoe spike|Rope holder
-greet|Say hello|Welcome
-clear|Transparent|Obvious
-loose|Not tight|Free
+greet|Say hello|Say hello to
+clear|Transparent|Plain to see
+loose|Not tight|Like a wobbly tooth
 teeth|Biters|Gear cogs
-total|Sum|Wreck
-repel|Drive away|Disgust
-leper|Outcast|Pariah
+total|Sum|Bottom line
+repel|Drive away|Keep at bay
+leper|Outcast|Outcast
 ether|Upper air|Old anaesthetic
 three|Number of wishes|Crowd size
 there|In that place|Not here
-trade|Exchange|Craft
+trade|Exchange|Swap
 tread|Step|Tyre grip
-diner|Small restaurant|Eater
-utter|Speak|Complete
+diner|Small restaurant|Spot for a late-night breakfast
+utter|Speak|Say, or downright
 crest|Peak|Coat of arms
 atlas|Book of maps|Map collection
-attic|Room under the roof|Loft
-tacit|Unspoken|Implied
-slain|Killed|Murdered
-snail|Slow mover|Escargot
-arson|Fire setting|Torching
+attic|Room under the roof|Space under the eaves
+tacit|Unspoken|Understood without words
+slain|Killed|Killed in battle
+snail|Slow mover|One carrying its home
+arson|Fire setting|Crime that starts with a match
 stilt|Pole for walking tall|Long leg
-clean|Not dirty|Wash
-lance|Long spear|Pierce
-genre|Category|Kind
-green|Colour of grass|Eco-friendly
-tripe|Nonsense|Rubbish
+clean|Not dirty|Spotless
+lance|Long spear|Knight's weapon
+genre|Category|Mystery or romance, say
+green|Colour of grass|Envious, or inexperienced
+tripe|Nonsense|Nonsense
 talon|Claw|Hawk's grip
-oasis|Desert spring|Refuge
-scent|Smell|Perfume
+oasis|Desert spring|Desert stopover
+scent|Smell|Trail for a bloodhound
 siege|Blockade|Long attack
 tuner|Radio dial|Piano expert
 trill|Warble|Rolled r
-nasal|Of the nose|Twangy
-rerun|Repeat episode|Repeat
+nasal|Of the nose|Like a twangy voice
+rerun|Repeat episode|Old episode on again
 carat|Diamond weight|Gold purity
 aside|To one side|Stage whisper
-snort|Pig sound|Scoff
-inept|Clumsy|Incompetent
-taper|Thin candle|Narrow
+snort|Pig sound|Pig's noise, or a derisive laugh
+inept|Clumsy|All thumbs
+taper|Thin candle|Narrow toward the end
 suite|Hotel rooms|Musical set
-ripen|Mature|Age
-elope|Run off to wed|Abscond
-merit|Worth|Deserve
-remit|Payment|Scope
-timer|Kitchen clock|Stopwatch
-ideal|Perfect|Model
-trend|Fad|Tendency
-adore|Love|Worship
-slice|Cut|Portion
-route|Path|Way
-outer|External|Exterior
-slant|Slope|Bias
-score|Points|Twenty
+ripen|Mature|Turn from green to yellow, say
+elope|Run off to wed|Wed in secret
+merit|Worth|Earn
+remit|Payment|Scope of a job
+timer|Kitchen clock|It counts down in the kitchen
+ideal|Perfect|Perfect example
+trend|Fad|What goes viral
+adore|Love|Think the world of
+slice|Cut|Piece of the pie
+route|Path|Way to go
+outer|External|On the outside
+slant|Slope|Angle of a story
+score|Points|What a goal changes
 piece|Part|Chess figure
-tract|Area of land|Pamphlet
-snarl|Growl|Tangle
+tract|Area of land|Religious pamphlet
+snarl|Growl|Traffic tangle
 eagle|Large bird of prey|Two under par
-torso|Trunk of the body|Body
+torso|Trunk of the body|Statue part, perhaps headless
 roost|Perch|Rule the ___
-roots|Plant bases|Origins
+roots|Plant bases|What a family tree has
 matte|Not glossy|Flat finish
-creed|Belief|Faith
-radii|Circle lines|Spokes
-miner|Coal worker|Digger
-scale|Weighing machine|Climb
+creed|Belief|Statement of belief
+radii|Circle lines|Wheel's spokes, in geometry
+miner|Coal worker|Underground worker
+scale|Weighing machine|Musician's practice, or a fish's coat
 peace|Calm|No war
-sleep|Slumber|Doze
-sheet|Bed cover|Page
-these|Not those|Here
-order|Command|Sequence
-sheer|See-through|Steep
-snide|Mocking|Sarcastic
+sleep|Slumber|Forty winks
+sheet|Bed cover|Bed layer, or a page
+these|Not those|Not those
+order|Command|What a waiter takes
+sheer|See-through|Like silk stockings, or a cliff face
+snide|Mocking|Sneering
 beret|Flat cap|French hat
 solar|Of the sun|Panel type
-meant|Intended|Signified
+meant|Intended|Intended
 opera|Sung drama|Musical drama
-clone|Copy|Twin
+clone|Copy|Exact copy
 salsa|Spicy dip|Latin dance
-allot|Assign|Distribute
-dealt|Gave out|Handled
+allot|Assign|Parcel out
+dealt|Gave out|Handed out, as cards
 delta|River mouth|Greek letter
 noted|Famous|Written down
-leery|Wary|Suspicious
+leery|Wary|Wary
 spite|Malice|Ill will
-lined|Ruled|Wrinkled
-drone|Hum|Bee
+lined|Ruled|Like writing paper
+drone|Hum|Unmanned aircraft, or a worker bee
 spire|Steeple|Tower top
-sheen|Gloss|Shine
-salon|Hair shop|Gathering
-sedan|Car type|Saloon
-ruler|Measuring stick|Monarch
-creep|Crawl|Weirdo
-crepe|Thin pancake|Fabric
-tonic|Mixer|Pick-me-up
+sheen|Gloss|Glossy finish
+salon|Hair shop|Place to get a cut
+sedan|Car type|Four-door car
+ruler|Measuring stick|Monarch, or a measure
+creep|Crawl|Inch along
+crepe|Thin pancake|Thin French pancake
+tonic|Mixer|Gin's partner
 tiger|Striped big cat|Fierce person
-actor|Performer|Player
-still|Not moving|Yet
+actor|Performer|One playing a part
+still|Not moving|Even so
 nurse|Hospital worker|Hold a grudge
-peril|Danger|Risk
+peril|Danger|Grave danger
 their|Belonging to them|Not our
-paste|Glue|Spread
-spate|Flood|Rush
-laden|Loaded|Burdened
-snipe|Shoot from cover|Bird
+paste|Glue|What glue sticks are made of
+spate|Flood|Sudden flood
+laden|Loaded|Weighed down
+snipe|Shoot from cover|Take potshots
 spine|Backbone|Book back
 spare|Extra|Ten pins in two rolls
-spear|Weapon|Pierce
-issue|Problem|Edition
+spear|Weapon|Fisherman's weapon
+issue|Problem|Magazine number
 troll|Monster under a bridge|Online provoker
-oiled|Greased|Lubricated
+oiled|Greased|Like a squeaky hinge, once fixed
 oldie|Golden ___ (classic song)|Past hit
-tinge|Faint colour|Trace
+tinge|Faint colour|Hint of colour
 rodeo|Cowboy show|Bronco event
-grate|Fireplace grid|Shred
-great|Wonderful|Large
+grate|Fireplace grid|Fireplace grid, or shred
+great|Wonderful|Terrific
 times|Occasions|Multiplied by
-stall|Market booth|Delay
+stall|Market booth|Market booth, or stop running
 reign|Rule|Monarch's period
 acorn|Oak nut|Squirrel's find
-miser|Penny pincher|Scrooge
+miser|Penny pincher|Penny-pincher
 petal|Flower part|Bloom part
 plate|Dish|Licence ___
-leapt|Jumped|Sprang
+leapt|Jumped|Jumped
 pleat|Fold|Skirt fold
-belie|Contradict|Disguise
-pearl|Oyster gem|Gem
-earth|Our planet|Soil
-heart|Organ|Core
-prone|Lying flat|Inclined
-rouse|Wake up|Stir
-drain|Plug hole|Exhaust
-radar|Detection system|Scanner
-idiot|Fool|Dolt
-metro|Subway|City
-agent|Rep|Spy
-poise|Composure|Balance
-canal|Waterway|Channel
+belie|Contradict|Give a false idea of
+pearl|Oyster gem|Oyster's treasure
+earth|Our planet|Third rock from the sun
+heart|Organ|It's worn on a sleeve
+prone|Lying flat|Face down
+rouse|Wake up|Wake
+drain|Plug hole|Bathtub hole
+radar|Detection system|Detection system that pings
+idiot|Fool|Nitwit
+metro|Subway|Underground railway
+agent|Rep|Spy, or a sports star's rep
+poise|Composure|Grace under pressure
+canal|Waterway|Venice waterway
 steam|Vapour|Head of ___
-close|Near|Shut
+close|Near|Near, or shut
 anger|Rage|Ire
-range|Stove|Scope
-smear|Smudge|Slander
+range|Stove|Kitchen stove, or a mountain chain
+smear|Smudge|Slander, or smudge
 panel|Board|Group of experts
-penal|Of punishment|Prison-related
+penal|Of punishment|Relating to prison
 plane|Aircraft|Flat surface
-refer|Mention|Direct
-stool|Seat|Footrest
-sidle|Edge sideways|Creep
-slide|Playground ride|Slip
-yearn|Long|Crave
-taunt|Mock|Jeer
-scant|Scarce|Meagre
+refer|Mention|Direct elsewhere
+stool|Seat|Bar seat
+sidle|Edge sideways|Edge along sideways
+slide|Playground ride|Playground ride
+yearn|Long|Pine
+taunt|Mock|Jeer at
+scant|Scarce|Barely enough
 metal|Iron, e.g.|Heavy music
 cello|String instrument|Bow user
-beset|Trouble|Plague
-lasso|Rope loop|Lariat
-realm|Kingdom|Domain
-radio|Wireless|Broadcast
-stoic|Unemotional|Impassive
-spent|Used up|Exhausted
-means|Money|Way
-paint|Colour|Coat
-apart|Separated|Aside
-agile|Nimble|Quick
-mania|Craze|Obsession
+beset|Trouble|Trouble on all sides
+lasso|Rope loop|Cowboy's loop
+realm|Kingdom|Kingdom
+radio|Wireless|Car stereo staple
+stoic|Unemotional|Unflinching
+spent|Used up|Worn out
+means|Money|Way to an end
+paint|Colour|Colour in
+apart|Separated|Separated
+agile|Nimble|Nimble
+mania|Craze|Craze
 heels|Shoe backs|High shoes
-terms|Conditions|Words
+terms|Conditions|Conditions in a contract
 acute|Sharp|Angle under 90 degrees
-edict|Decree|Order
-tenth|One in ten|Fraction
-rebel|Rise up against authority|Mutineer
+edict|Decree|Royal decree
+tenth|One in ten|Rank after ninth
+rebel|Rise up against authority|Rise up
 cider|Apple drink|Fruit juice
 entry|Way in|Item in a list
-coast|Shoreline|Glide
+coast|Shoreline|Freewheel downhill
 puree|Blended food|Smooth sauce
-ditto|Same again|Likewise
+ditto|Same again|"Same here"
 sonic|Of sound|___ boom
-abate|Lessen|Subside
-ladle|Soup spoon|Dipper
+abate|Lessen|Die down
+ladle|Soup spoon|Soup spoon
 olden|Old|Days gone by
-spiel|Sales talk|Patter
-dress|Gown|Clothe
+spiel|Sales talk|Sales pitch
+dress|Gown|Get ready to go out
 heist|Robbery|Big theft
-algae|Pond scum|Seaweed
+algae|Pond scum|Pond scum
 levee|Embankment|River wall
-staid|Sedate|Serious
-prose|Writing|Text
+staid|Sedate|Sedate
+prose|Writing|Writing that isn't poetry
 patio|Paved terrace|Outdoor area
-tribe|Clan|Group
-legit|Lawful, slangily|Genuine
-cadet|Trainee officer|Junior
-print|Type|Publish
+tribe|Clan|Clan
+legit|Lawful, slangily|Above board
+cadet|Trainee officer|Officer in training
+print|Type|Make a hard copy
 lilac|Purple shrub|Pale purple
-cheer|Shout of support|Gladness
-carol|Christmas song|Hymn
+cheer|Shout of support|Rah-rah
+carol|Christmas song|Song sung at Christmas
 coral|Reef builder|Pinkish orange
 cedar|Fragrant tree|Wood for chests
-cadre|Core group|Unit
-croon|Sing softly|Hum
-stage|Platform|Phase
-truce|Ceasefire|Peace
-lithe|Supple|Graceful
+cadre|Core group|Core group
+croon|Sing softly|Sing softly
+stage|Platform|Phase, or where actors stand
+truce|Ceasefire|Ceasefire
+lithe|Supple|Supple
 singe|Scorch|Burn lightly
 tidal|Of tides|___ wave
 cacti|Desert plants|Spiny plants
-other|Different|Alternative
-recur|Happen again|Repeat
+other|Different|Not this one
+recur|Happen again|Come back again
 union|Joining|Labour group
-aural|Of hearing|Heard
-circa|Around, with dates|Approximately
-obese|Very overweight|Heavy
-lapse|Slip|Expire
-haste|Speed|Hurry
-trout|Freshwater fish|Fish
-tutor|Private teacher|Coach
-yeast|Bread riser|Fungus
-ardor|Passion|Zeal
-shine|Glow|Polish
+aural|Of hearing|Of the ear
+circa|Around, with dates|Approximately, before a date
+obese|Very overweight|Very overweight
+lapse|Slip|Slip of memory
+haste|Speed|Speed
+trout|Freshwater fish|Freshwater fish
+tutor|Private teacher|Private teacher
+yeast|Bread riser|What makes dough rise
+ardor|Passion|Passion
+shine|Glow|Polish, or glow
 sauna|Steam room|Hot room
-shear|Cut wool|Clip
-share|Portion|Divide
+shear|Cut wool|Clip, as a sheep
+share|Portion|Divide fairly
 years|Ages|Time spans
-price|Cost|Charge
+price|Cost|What's on the tag
 piano|Keyboard instrument|Soft, in music
-hence|Therefore|Thus
+hence|Therefore|Therefore
 brine|Salt water|Pickle juice
-dance|Move to music|Ball
-large|Big|Huge
-regal|Royal|Majestic
+dance|Move to music|Waltz or tango
+large|Big|Big, as a T-shirt size
+regal|Royal|Fit for a king
 glare|Harsh light|Angry stare
-crass|Crude|Tasteless
+crass|Crude|In poor taste
 miles|Distances|Long way
-slime|Goo|Sludge
-smile|Grin|Beam
+slime|Goo|Snail's trail
+smile|Grin|Say cheese!
 goner|Lost cause|Doomed one
-mores|Customs|Norms
-press|Push|Media
+mores|Customs|Customs of a society
+press|Push|Iron, or the media
 prior|Previous|Earlier
-louse|Pest|Rat
+louse|Pest|Nit's parent
 suede|Soft leather|Shoe fabric
-early|Before time|Premature
-layer|Level|Hen
+early|Before time|Like the bird that gets the worm
+layer|Level|Hen, on a farm
 relay|Team race|Pass on
 heron|Wading bird|Fish catcher
-adorn|Decorate|Embellish
-radon|Radioactive gas|Element
-again|Once more|Repeat
-until|Up to|Till
-motel|Roadside hotel|Inn
-ashen|Pale|Grey
-scorn|Contempt|Disdain
-rural|Countryside|Rustic
-recap|Summary|Overview
-caper|Prank|Heist
-slept|Dozed|Rested
-spelt|Wrote letters|Wheat
-testy|Irritable|Touchy
-angel|Heavenly being|Sweetie
-angle|Viewpoint|Corner
-glean|Gather|Collect
+adorn|Decorate|Decorate
+radon|Radioactive gas|Gas that might be in a basement
+again|Once more|One more time
+until|Up to|Up to the time that
+motel|Roadside hotel|Roadside stop for the night
+ashen|Pale|White as a ghost
+scorn|Contempt|Contempt
+rural|Countryside|Countryside
+recap|Summary|Quick summary
+caper|Prank|Heist, or a pickled flower bud
+slept|Dozed|Got some shut-eye
+spelt|Wrote letters|Ancient wheat, or wrote correctly in Britain
+testy|Irritable|Irritable
+angel|Heavenly being|Halo wearer
+angle|Viewpoint|What a protractor measures
+glean|Gather|Gather bit by bit

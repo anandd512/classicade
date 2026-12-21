@@ -39,8 +39,9 @@ describe('crossword', () => {
       expect(new Set(answers).size).toBe(answers.length);
       for (const a of answers) expect(db[a]).toBeTruthy();
       expect(Object.keys(p.clues).length).toBe(answers.length);
+      expect(new Set(Object.values(p.clues).map(c => c.toLowerCase())).size).toBe(answers.length);
     }
-  });
+  }, 120_000); // a 13×13 World-Class grid can take a while to fill
 
   it('validates solves and builds letter-free ghosts', () => {
     const bank = JSON.parse(readFileSync('public/bank/crossword.json', 'utf8')) as { puzzle: CrosswordPuzzle }[];

@@ -88,10 +88,14 @@ function AchievementToasts() {
     const name = id.startsWith('event:') ? EVENTS.find(e => `event:${e.id}` === id)?.name + ' badge' : ACHIEVEMENTS.find(a => a.id === id)?.name;
     setToast(`Achievement unlocked: ${name}`);
     sfx.achievement();
-    const t = setTimeout(() => setToast(null), 3500);
-    return () => clearTimeout(t);
   }, [d]);
-  return toast ? <div className="toast achievement" role="status"><Icon.Trophy width={16} /> {toast}</div> : null;
+  // Its own timer: recording the achievement re-renders the store, which must not cancel the hide.
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(t);
+  }, [toast]);
+  return toast ? <button type="button" className="ach-toast" role="status" onClick={() => setToast(null)} aria-label={`${toast}. Dismiss`}><Icon.Trophy width={15} /> {toast}</button> : null;
 }
 
 export default function App() {

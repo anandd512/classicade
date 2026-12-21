@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { readable } from '../lib/format';
 import { Icon } from '../components/icons';
 import { decodeRegions } from '../engine/crowns/crowns';
 import type { CourseGame, Lesson } from '../lib/course';
@@ -97,7 +98,7 @@ export function LessonPlayer({ game, lesson, demos, onWatched }: { game: CourseG
       <div className="player-stage" onClick={() => setPlaying(p => !p)}>
         <PositionView game={game} lesson={lesson} pos={pos} frame={frames[i]} />
       </div>
-      <p className="caption" aria-live="polite">{frames[i].caption}</p>
+      <p className="caption" aria-live="polite">{readable(frames[i].caption)}</p>
       <div className="player-controls">
         <button className="btn ghost icon" onClick={() => go(i - 1)} disabled={i === 0} aria-label="Previous step"><Icon.Back /></button>
         <button className="btn primary icon" onClick={() => (atEnd ? (go(0), setPlaying(true)) : setPlaying(p => !p))} aria-label={playing ? 'Pause' : 'Play'}>
@@ -140,7 +141,7 @@ export function Drill({ game, lesson, pos, onResult }: { game: CourseGame; lesso
 
   const finish = (ok: boolean, shown: boolean) => {
     setStatus(shown ? 'shown' : 'right');
-    setMsg(shown ? `Here's the answer. ${st.text}` : `Correct! ${st.text}`);
+    setMsg(readable(shown ? `Here's the answer. ${st.text}` : `Correct! ${st.text}`));
     onResult({ ok, mistakes, shown });
   };
   const miss = (why: string, key?: string) => {

@@ -438,7 +438,7 @@ export const COURSES: Course[] = [
   },
   {
     game: 'nonogram',
-    intro: 'Paint by logic. Five techniques, all line by line, take you from a 5×5 sketch to a 20×20 picture.',
+    intro: 'Paint by logic. Five techniques, all line by line, take you from an 8×8 sketch to a 20×20 picture.',
     modules: [
       {
         title: 'Foundations',

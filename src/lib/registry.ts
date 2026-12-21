@@ -69,7 +69,7 @@ export const GAMES: GameMeta[] = [
     tagline: 'Paint by logic and reveal a hidden picture.',
     rules: ['The numbers beside each row and above each column give its runs of filled cells, in order.', 'Runs are separated by at least one empty cell.', 'Fill every run to reveal the picture.'],
     levels: {
-      1: '5×5–8×8. Overlaps and finished lines.',
+      1: '8×8. Overlaps and finished lines.',
       2: '10×10. Reaching in from the edges.',
       3: '15×15. Longer lines, more reach.',
       4: '15×15. Full line logic.',
@@ -84,7 +84,7 @@ export const GAMES: GameMeta[] = [
       1: '4 letters. Friendly words.',
       2: '5 letters. Distinct, common letters.',
       3: '5 letters. Trap families and repeats.',
-      4: '6 letters.',
+      4: '6 letters. More room for traps, fewer obvious guesses.',
       5: '6 letters, hard mode: every clue must be used.',
     },
   },
@@ -108,8 +108,8 @@ export const GAMES: GameMeta[] = [
       1: '5×5 mini. Straightforward clues.',
       2: '7×7. Straightforward clues.',
       3: '7×7. Trickier clues.',
-      4: '9×9. Straightforward clues.',
-      5: '11×11. Tricky clues, the biggest grids.',
+      4: '11×11. Straightforward clues.',
+      5: '13×13. Tricky clues, full-size grids.',
     },
   },
   {
@@ -118,7 +118,7 @@ export const GAMES: GameMeta[] = [
     rules: ['Build words crossword-style from your rack of seven tiles. Every new word must connect to the board.', 'Rarer letters are worth more. Bonus squares multiply a letter (2L, 3L) or the whole word (2W, 3W). Using all seven tiles adds 40.', 'Reach the target score before you run out of turns.'],
     levels: {
       1: '4 turns. A friendly target.',
-      2: '5 turns.',
+      2: '5 turns. A target good everyday words will reach.',
       3: '5 turns. A target that needs bonus squares.',
       4: '6 turns. Hooks and parallel plays.',
       5: '6 turns. Near-perfect play.',

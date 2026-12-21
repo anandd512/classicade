@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import type { BankEntry } from '../../engine/types';
 import { applyMove, BONUS, replay, scorePlacement, SIZE, tilesHint, VALUES, type Placement, type TilesMove, type TilesMoveHint, type TilesPuzzle } from '../../engine/tiles/tiles';
@@ -18,7 +18,8 @@ const BONUS_LABEL: Record<string, string> = { l: '2L', L: '3L', w: '2W', W: '3W'
 const MID = Math.floor((SIZE * SIZE) / 2);
 
 function Tile({ letter, ghost }: { letter: string; ghost?: boolean }) {
-  return <span className={'tl-tile' + (ghost ? ' ghost' : '')}><b>{letter.toUpperCase()}</b><i>{VALUES[letter]}</i></span>;
+  // The q tile is a QU tile.
+  return <span className={'tl-tile' + (ghost ? ' ghost' : '') + (letter === 'q' ? ' qu' : '')}><b>{letter === 'q' ? 'Qu' : letter.toUpperCase()}</b><i>{VALUES[letter]}</i></span>;
 }
 
 export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<TilesPuzzle>; mode: Mode; dailyKey?: string }) {
@@ -29,7 +30,8 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
   const [err, setErr] = useState('');
   useEffect(() => { loadWordKit().then(setKit).catch(e => setErr(e.message)); }, []);
   const fresh = (): S => ({ moves: [], words: [], pending: [], cursor: p.start.cell + p.start.word.length, dir: 'across', order: [0, 1, 2, 3, 4, 5, 6] });
-  const [st, setSt] = useState<S>(() => session.saved ?? fresh());
+  // A save from an older version of this puzzle id (other tiles) no longer replays: start fresh.
+  const [st, setSt] = useState<S>(() => (session.saved && replay(p, session.saved.moves, () => true) ? session.saved : fresh()));
   const [toast, setToast] = useState('');
   const [shake, setShake] = useState(0);
   const say = (m: string, bad = false) => { setToast(m); if (bad) setShake(s => s + 1); window.setTimeout(() => setToast(''), 2000); };
@@ -89,6 +91,40 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
     ladder.close();
     update({ ...st, pending, cursor: nextCursor });
   };
+  /** Drops a rack tile on a chosen empty square (drag and drop). */
+  const placeAt = (cell: number, idx: number) => {
+    if (over || !base || usedIdx.has(idx) || occupied(cell)) return;
+    ladder.close();
+    update({ ...st, pending: [...st.pending, { cell, idx }], cursor: stepFrom(cell, st.dir) >= 0 ? stepFrom(cell, st.dir) : cell });
+  };
+  const drag = useRef<{ idx: number; x: number; y: number; moved: boolean } | null>(null);
+  const [ghost, setGhost] = useState<{ idx: number; x: number; y: number } | null>(null);
+  const onRackDown = (e: React.PointerEvent, idx: number) => {
+    if (over || usedIdx.has(idx)) return;
+    drag.current = { idx, x: e.clientX, y: e.clientY, moved: false };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onRackMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) d.moved = true;
+    if (d.moved) setGhost({ idx: d.idx, x: e.clientX, y: e.clientY });
+  };
+  const onRackUp = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    setGhost(null);
+    if (!d) return;
+    if (!d.moved) return placeIdx(d.idx);
+    const target = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[data-cell]');
+    if (target) placeAt(Number(target.dataset.cell), d.idx);
+  };
+  const undoTurn = () => {
+    if (!st.moves.length || won || session.result) return;
+    ladder.close();
+    update({ ...st, moves: st.moves.slice(0, -1), words: st.words.slice(0, -1), pending: [], order: [0, 1, 2, 3, 4, 5, 6] });
+  };
+
   const tapCell = (c: number) => {
     if (over || !base) return;
     if (pendingAt.has(c)) { ladder.close(); return update({ ...st, pending: st.pending.filter(x => x.cell !== c), cursor: c }); }
@@ -183,7 +219,7 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
           const cls = 'tl-cell' + (b !== '.' ? ` b-${b === b.toUpperCase() ? 'big' : 'small'}-${b.toLowerCase()}` : '') + (ch ? ' has' : '') + (pend ? ' pending' : '')
             + (i === st.cursor && !over && !ch && !pend ? ` cursor ${st.dir}` : '') + (lastCells.has(i) ? ' last' : '') + (i === MID && !ch ? ' mid' : '') + hc(i);
           return (
-            <button key={i} type="button" className={cls} onClick={() => tapCell(i)}
+            <button key={i} type="button" data-cell={i} className={cls} onClick={() => tapCell(i)}
               aria-label={ch ? `${ch.toUpperCase()}, ${VALUES[ch]} points` : pend ? `${pend.toUpperCase()}, placed this turn` : b !== '.' ? `Empty, ${BONUS_LABEL[b]} bonus` : 'Empty'}>
               {ch ? <Tile letter={ch} /> : pend ? <Tile letter={pend} ghost /> : b !== '.' ? <span className="tl-bonus">{BONUS_LABEL[b]}</span> : null}
             </button>
@@ -194,7 +230,7 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
         <div className="card hn-lost tl-out">
           <span className="eyebrow">Out of turns</span>
           <div style={{ fontFamily: 'var(--font-display)', fontSize: 28 }}>{base.total} of {p.target}</div>
-          <p className="muted" style={{ margin: 0, fontSize: 14 }}>So close. Try again: the tiles come out of the bag in the same order.</p>
+          <p className="muted" style={{ margin: 0, fontSize: 14 }}>Our computer player scored {entry.grade.score} with these tiles. Try again: they come out of the bag in the same order.</p>
           <div className="row" style={{ justifyContent: 'center' }}>
             <button className="btn primary" onClick={() => { session.restart(); update(fresh()); ladder.close(); }}><Icon.Refresh /> Try again</button>
             {mode === 'classic' ? <button className="btn" onClick={nextPuzzle}>Next puzzle <Icon.Next /></button> : <Link className="btn" to="/daily">Back to Daily</Link>}
@@ -208,7 +244,9 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
     <div className="tl-controls">
       <div className="tl-rack" role="group" aria-label="Your rack">
         {st.order.filter(i => i < rack.length).map(i => (
-          <button key={i} className={'tl-rack-tile' + (usedIdx.has(i) ? ' used' : '')} onClick={() => placeIdx(i)} disabled={usedIdx.has(i) || over} aria-label={`${rack[i].toUpperCase()}, ${VALUES[rack[i]]} points`}>
+          <button key={i} className={'tl-rack-tile' + (usedIdx.has(i) ? ' used' : '') + (ghost?.idx === i ? ' lifted' : '')}
+            onPointerDown={e => onRackDown(e, i)} onPointerMove={onRackMove} onPointerUp={onRackUp} onPointerCancel={() => { drag.current = null; setGhost(null); }}
+            onClick={e => { if (e.detail === 0) placeIdx(i); }} disabled={usedIdx.has(i) || over} aria-label={`${rack[i] === 'q' ? 'QU' : rack[i].toUpperCase()}, ${VALUES[rack[i]]} points`}>
             <Tile letter={rack[i]} />
           </button>
         ))}
@@ -216,6 +254,7 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
       <div className="tl-actions">
         <button className="btn sm" onClick={shuffleRack} disabled={over} aria-label="Shuffle rack"><Icon.Refresh /> <span className="hide-sm">Shuffle</span></button>
         <button className="btn sm" onClick={recall} disabled={over || !st.pending.length} aria-label="Recall tiles"><Icon.Undo /> <span className="hide-sm">Recall</span></button>
+        {mode === 'classic' && st.moves.length > 0 && !over && <button className="btn sm" onClick={undoTurn} aria-label="Undo last turn"><Icon.Undo /> <span className="hide-sm">Undo turn</span></button>}
         <button className="btn sm" onClick={swap} disabled={over || base.bagPos + 7 > p.bag.length} aria-label="Swap tiles"><Icon.Shovel /> <span className="hide-sm">Swap</span></button>
         {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} disabled={over} style={{ color: 'var(--game-text)' }} aria-label="Coach"><Icon.Bulb /> <span className="hide-sm">Coach</span></button>}
         <button className="btn primary tl-play" onClick={play} disabled={over || !st.pending.length}>
@@ -223,6 +262,7 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
         </button>
       </div>
       {preview && !preview.ok && <p className="faint tl-why">{preview.error}</p>}
+      {ghost && <span className="tl-drag" style={{ left: ghost.x, top: ghost.y }} aria-hidden><Tile letter={rack[ghost.idx]} /></span>}
     </div>
   );
 
@@ -234,7 +274,8 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
           {st.moves.map((m, i) => <li key={i}><span>{'swap' in m ? <i className="faint">swapped</i> : (st.words[i] ?? '').toUpperCase()}</span><b className="mono">+{base.scores[i]}</b></li>)}
         </ol>
       ) : <p className="faint" style={{ fontSize: 13, margin: 0 }}>Tap a square, then tap tiles (or type) to lay a word. Tap the square again to switch between across and down.</p>}
-      <p className="faint" style={{ fontSize: 12, margin: '12px 0 0' }}>2L/3L multiply a letter, 2W/3W the whole word. All seven tiles in one turn: +40.</p>
+      <p className="faint" style={{ fontSize: 12, margin: '12px 0 0' }}>2L/3L multiply a letter, 2W/3W the whole word. All seven tiles in one turn: +40. The Q tile spells QU.</p>
+      <p className="faint" style={{ fontSize: 12, margin: '8px 0 0' }}>Benchmark: our computer player scored <b>{entry.grade.score}</b> with these tiles using only everyday words. Your target is {Math.round((p.target / Math.max(1, entry.grade.score)) * 100)}% of that.</p>
     </div>
   );
 

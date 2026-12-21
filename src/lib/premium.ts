@@ -7,7 +7,7 @@ export const ENFORCE = false;
 export interface PlanFeature { id: string; label: string; free: string; premium: string }
 export const FEATURES: PlanFeature[] = [
   { id: 'daily', label: 'Daily set, streaks and leaderboards', free: 'Included', premium: 'Included' },
-  { id: 'levels', label: 'Classic levels', free: 'Beginner to Skilled', premium: 'All five, to World-Class' },
+  { id: 'levels', label: 'Classic levels', free: 'Beginner to Skilled (guests: Beginner and Casual)', premium: 'All five, to World-Class' },
   { id: 'archive', label: 'Daily archive', free: 'Last 7 days', premium: 'Every day since launch' },
   { id: 'coach', label: 'Hint coach', free: '3 hints a day', premium: 'Unlimited' },
   { id: 'practice', label: 'Practice courses', free: 'First lessons of each course', premium: 'Every lesson and drill' },

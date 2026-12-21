@@ -48,7 +48,7 @@ export function LearnHub() {
         <div className="eyebrow">Practice</div>
         <h1 style={{ fontSize: 'clamp(30px, 4.6vw, 46px)', marginTop: 6 }}>From beginner to world-class, one technique at a time.</h1>
         <p className="muted" style={{ maxWidth: 680, fontSize: 16 }}>
-          Every lesson teaches one technique: what it is, why it always works, a step-by-step demonstration on a real puzzle, then drills until it's second nature.
+          Every lesson teaches one technique: what it is and why it always works. Logic lessons then show it step by step on a real puzzle and drill it; word-game lessons work through an example and finish with a short quiz.
         </p>
       </section>
       <div className="games-grid">
@@ -56,7 +56,7 @@ export function LearnHub() {
       </div>
       <div className="section-head"><h2>How a lesson works</h2></div>
       <div className="rules">
-        {[['Learn', 'The idea in plain words, and why it is always right.'], ['Watch', 'A narrated demonstration on a real position. Pause, step and replay.'], ['Practice', 'Drills where this technique is the next move. Instant feedback.'], ['Apply', 'Full puzzles from the bank that need it.']].map(([t, d], i) => (
+        {[['Learn', 'The idea in plain words, and why it is always right.'], ['Watch', 'A narrated demonstration on a real position (logic games), or a worked example (word games).'], ['Practice', 'Drills where this technique is the next move, or a short quiz. Instant feedback.'], ['Apply', 'Full puzzles from the bank that need it.']].map(([t, d], i) => (
           <div key={t} className="card rule"><b>{i + 1}</b><span><strong>{t}.</strong> {d}</span></div>
         ))}
       </div>

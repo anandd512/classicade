@@ -21,9 +21,14 @@ export default function Premium() {
 
       <div className="plans">
         <div className="card plan">
-          <div className="eyebrow">Free</div>
+          <div className="eyebrow">Guest</div>
+          <div className="price">No account</div>
+          <p className="muted">The Daily set and the archive, plus Beginner and Casual in every game. Progress stays on this device.</p>
+        </div>
+        <div className="card plan">
+          <div className="eyebrow">Free account</div>
           <div className="price">₹0</div>
-          <p className="muted">Daily puzzles and the first three levels of every game.</p>
+          <p className="muted">Beginner to Skilled in every game, streaks, leaderboards, friends and duels, on every device.</p>
         </div>
         <div className="card plan featured">
           <div className="eyebrow">Premium</div>
@@ -34,7 +39,7 @@ export default function Premium() {
       </div>
 
       <div className="card compare" role="table" aria-label="Free and Premium compared">
-        <div className="compare-row head" role="row"><span role="columnheader" /><span role="columnheader">Free</span><span role="columnheader">Premium</span></div>
+        <div className="compare-row head" role="row"><span role="columnheader" /><span role="columnheader">Free account</span><span role="columnheader">Premium</span></div>
         {FEATURES.map(f => (
           <div key={f.id} className="compare-row" role="row">
             <span role="rowheader">{f.label}</span>

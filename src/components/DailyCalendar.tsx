@@ -74,7 +74,7 @@ export default function DailyCalendar() {
         <p className="muted" style={{ fontSize: 13.5, margin: '0 0 12px' }}>
           {selLive ? 'Counts toward the leaderboard and your streak.' : 'Practice run: past dailies never count toward leaderboards or your streak.'}
         </p>
-        {selLive ? <p className="faint" style={{ fontSize: 13, margin: 0 }}>Today's puzzles are listed above. Pick an earlier day to replay it.</p> : <div className="grid" style={{ gap: 8 }}>
+        {selLive ? <p className="faint" style={{ fontSize: 13, margin: 0 }}>Today's puzzles are listed above. Pick an earlier day to replay it.</p> : <div className="cal-games">
           {LIVE.map(g => {
             const rec = solvedOn(sel, g.id as GameId);
             const to = selLive ? `/play/${g.id}/daily` : `/play/${g.id}/archive/${sel}`;
