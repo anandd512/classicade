@@ -29,7 +29,9 @@ export default function TilesGame({ entry, mode, dailyKey }: { entry: BankEntry<
   const [kit, setKit] = useState<WordKit | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => { loadWordKit().then(setKit).catch(e => setErr(e.message)); }, []);
-  const fresh = (): S => ({ moves: [], words: [], pending: [], cursor: p.start.cell + p.start.word.length, dir: 'across', order: [0, 1, 2, 3, 4, 5, 6] });
+  // Start the cursor just after the starter word, or just before it when the word reaches the edge.
+  const startCursor = (() => { const c = p.start.cell % SIZE; return c + p.start.word.length < SIZE ? p.start.cell + p.start.word.length : c > 0 ? p.start.cell - 1 : p.start.cell + SIZE; })();
+  const fresh = (): S => ({ moves: [], words: [], pending: [], cursor: startCursor, dir: 'across', order: [0, 1, 2, 3, 4, 5, 6] });
   // A save from an older version of this puzzle id (other tiles) no longer replays: start fresh.
   const [st, setSt] = useState<S>(() => (session.saved && replay(p, session.saved.moves, () => true) ? session.saved : fresh()));
   const [toast, setToast] = useState('');

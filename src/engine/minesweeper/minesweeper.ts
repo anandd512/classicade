@@ -263,7 +263,7 @@ const ACCEPT: Record<Level, (t: number, c: Record<string, number>) => boolean> =
   // The big boards must be hard because of the reasoning they need, not just their size:
   // Expert sits in the top quarter for patterns, World-Class adds several frontier deductions.
   4: (t, c) => t <= 4 && (c.Pattern ?? 0) >= 13,
-  5: (t, c) => t >= 3 && (c.Pattern ?? 0) >= 18 && (c['Frontier Logic'] ?? 0) + (c['Mine Count'] ?? 0) >= 4,
+  5: (t, c) => t >= 3 && (c.Pattern ?? 0) >= 18 && (c['Frontier Logic'] ?? 0) + (c['Mine Count'] ?? 0) >= 3,
 };
 
 export function generateMines(rng: Rng, level: Level): { puzzle: MinesPuzzle; grade: Grade } | null {
