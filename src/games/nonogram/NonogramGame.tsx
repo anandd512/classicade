@@ -56,7 +56,9 @@ export default function NonogramGame({ entry, mode, dailyKey }: { entry: BankEnt
   cell = Math.max(10, Math.min(w <= 10 ? 46 : 36, cell));
   // Phones: when the whole grid would mean tiny squares, zoom in by default; the clues stay pinned while you pan.
   const zoomable = cell < 22;
-  const [zoom, setZoom] = useState(true);
+  // null = automatic (on only where squares would be tiny), until the player picks.
+  const [zoomPick, setZoom] = useState<boolean | null>(null);
+  const zoom = zoomPick ?? cell < 16;
   if (zoomable && zoom) cell = 26;
   const clueFont = Math.max(9.5, Math.min(14, cell * 0.5));
 
@@ -170,7 +172,7 @@ export default function NonogramGame({ entry, mode, dailyKey }: { entry: BankEnt
       </div>
       <button className="btn sm" onClick={undo} disabled={hist.i === 0}><Icon.Undo /> Undo</button>
       {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Hint</button>}
-      {zoomable && <button className="btn sm" onClick={() => setZoom(z => !z)} aria-pressed={zoom}><Icon.Grid /> {zoom ? 'Fit' : 'Zoom'}</button>}
+      {zoomable && <button className="btn sm" onClick={() => setZoom(!zoom)} aria-pressed={zoom}><Icon.Grid /> {zoom ? 'Fit' : 'Zoom'}</button>}
     </div>
   );
 

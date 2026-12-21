@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { makeRng } from '../rng';
 import { isSolved, ghostOf } from '../validate';
-import { spell, toTiles, applyMove, BONUS, generateMoves, generateTiles, initialState, replay, scorePlacement, SIZE, tilesHint, VALUES, type TilesMove, type TilesPuzzle } from './tiles';
+import { spell, toTiles, applyMove, BONUS, generateMoves, generateTiles, initialState, replay, scorePlacement, SIZE, strongestPlayed, playKind, KIND_ORDER, tilesHint, VALUES, type TilesMove, type TilesPuzzle } from './tiles';
 
 const valid = new Set(readFileSync('public/words/valid.txt', 'utf8').split('\n'));
 const isWord = (w: string) => valid.has(w);
@@ -16,6 +16,26 @@ function puzzle(level: 1 | 3 | 5 = 1, seed = 'tiles-test') {
 }
 
 describe('tiles', () => {
+  it('names the strongest kind of play the player made, not the computer', () => {
+    const { puzzle: p } = puzzle(3);
+    let s = initialState(p);
+    const moves: TilesMove[] = [];
+    const kinds: string[] = [];
+    for (let t = 0; t < 2; t++) {
+      // Play the weakest legal move each turn.
+      const cands = generateMoves(s.board, s.rack, common, isWord);
+      const pick = cands[cands.length - 1];
+      kinds.push(playKind(pick));
+      moves.push({ p: pick.placed });
+      const r = applyMove(p, s, { p: pick.placed }, isWord);
+      if ('error' in r) throw new Error(r.error);
+      s = r.state;
+    }
+    const strongest = KIND_ORDER[Math.max(...kinds.map(k => KIND_ORDER.indexOf(k)))];
+    expect(strongestPlayed(p, moves)).toBe(strongest);
+    expect(strongestPlayed(p, [{ swap: true }])).toBeNull();
+  });
+
   it('has an eight-fold symmetric bonus layout with a plain centre', () => {
     const at = (r: number, c: number) => BONUS[r * SIZE + c];
     for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {

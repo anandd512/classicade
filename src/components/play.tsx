@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { strongestPlayed, type TilesMove, type TilesPuzzle } from '../engine/tiles/tiles';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import type { BankEntry, Hint } from '../engine/types';
 import { LEVELS } from '../engine/types';
@@ -169,9 +170,14 @@ export function hintClasses(l: Ladder) {
   return (i: number) => (focus.has(i) ? ' h-focus' : ev.has(i) ? ' h-ev' : area.has(i) ? ' h-area' : '');
 }
 
-export function HintCoach({ ladder, game }: { ladder: Ladder; game: GameId }) {
+// Word games type on an on-screen keyboard under the board: there the coach sits in the page between
+// board and keyboard (the board shrinks to make room) instead of rising over the keys as a sheet.
+export const INLINE_COACH: ReadonlySet<GameId> = new Set<GameId>(['hunch', 'morph', 'crossword']);
+
+export function HintCoach({ ladder, game, mobile }: { ladder: Ladder; game: GameId; mobile?: boolean }) {
   const { hint, rung } = ladder;
   const ref = useRef<HTMLDivElement>(null);
+  const inline = !!mobile && INLINE_COACH.has(game);
   // Phones: the coach is a bottom sheet. Make room for it, and bring what it points at into the
   // visible area above it, so a hint never talks about cells hidden under the sheet.
   useEffect(() => {
@@ -179,37 +185,68 @@ export function HintCoach({ ladder, game }: { ladder: Ladder; game: GameId }) {
     if (!hint || !el || !el.offsetParent || window.innerWidth > 960) return;
     const root = document.documentElement;
     const sheet = el.getBoundingClientRect().height;
+    if (inline) {
+      root.style.setProperty('--coach-room', `${Math.round(sheet + 10)}px`);
+      root.classList.add('coach-inline');
+      // Scroll the keyboard into view, but never so far that the highlighted cell (or the coach itself)
+      // slides under the sticky top bar.
+      const t = window.setTimeout(() => {
+        const kb = document.querySelector('.kb') ?? el;
+        const anchor = document.querySelector('.h-focus') ?? document.querySelector('.h-ev') ?? document.querySelector('.h-area') ?? el;
+        const barBottom = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+        const over = kb.getBoundingClientRect().bottom - (window.innerHeight - 8);
+        const room = anchor.getBoundingClientRect().top - (barBottom + 8);
+        const by = Math.min(over, room);
+        if (Math.abs(by) > 2 && (over > 0 || room < 0)) window.scrollBy({ top: by, behavior: 'smooth' });
+      }, 80);
+      return () => { window.clearTimeout(t); };
+    }
     root.style.setProperty('--coach-h', `${Math.round(sheet)}px`);
     root.classList.add('coach-open');
     const t = window.setTimeout(() => {
       const target = document.querySelector('.h-focus') ?? document.querySelector('.h-ev') ?? document.querySelector('.h-area');
       if (!target) return;
+      // Boards that pan sideways (zoomed Minesweeper, Nonogram): centre the target horizontally first.
+      for (let c = target.parentElement; c; c = c.parentElement) {
+        if (c.scrollWidth > c.clientWidth + 2 && /(auto|scroll)/.test(getComputedStyle(c).overflowX)) {
+          const tr = target.getBoundingClientRect(), cr = c.getBoundingClientRect();
+          c.scrollLeft += tr.left + tr.width / 2 - (cr.left + cr.width / 2);
+          break;
+        }
+      }
       const r = target.getBoundingClientRect();
       const top = 70, bottom = window.innerHeight - sheet - 16;
       if (r.top < top || r.bottom > bottom) window.scrollBy({ top: r.top + r.height / 2 - (top + (bottom - top) / 2), behavior: 'smooth' });
     }, 60);
     return () => { window.clearTimeout(t); };
   }, [hint, rung]);
-  useEffect(() => () => document.documentElement.classList.remove('coach-open'), []);
-  useEffect(() => { if (!hint) document.documentElement.classList.remove('coach-open'); }, [hint]);
+  useEffect(() => {
+    const clear = () => { document.documentElement.classList.remove('coach-open', 'coach-inline'); document.documentElement.style.removeProperty('--coach-room'); };
+    if (!hint) clear();
+    return hint ? undefined : clear;
+  }, [hint]);
+  useEffect(() => () => { document.documentElement.classList.remove('coach-open', 'coach-inline'); document.documentElement.style.removeProperty('--coach-room'); }, []);
   if (!hint) return null;
   const titles = ['', 'Where to look', 'The technique', 'The move'];
   const isCheck = hint.technique.startsWith('Check') || hint.technique === 'Reveal' || hint.technique === 'Start';
+  const action = rung < 3
+    ? <button className="btn sm coach-next" onClick={ladder.more}>{rung === 1 ? 'Which technique?' : 'Show me'}</button>
+    : <button className="btn sm primary coach-next" onClick={ladder.apply}><Icon.Check /> Apply</button>;
+  // The compact in-page coach puts this in its header row, to stay short.
   return (
-    <div ref={ref} className="card coach" role="dialog" aria-label="Hint">
+    <div ref={ref} className={'card coach' + (inline ? ' inline' : '')} role="dialog" aria-label="Hint">
       <div className="coach-steps">{[1, 2, 3].map(i => <i key={i} className={rung >= i ? 'on' : ''} />)}</div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
         <span className="eyebrow">{titles[rung]}</span>
+        {inline && <span className="spacer" />}
+        {inline && action}
         <button className="btn ghost sm icon" onClick={ladder.close} aria-label="Close hint"><Icon.X /></button>
       </div>
       {rung === 1 && <p style={{ marginTop: 6, color: 'var(--text)' }}>{readable(hint.nudge)}</p>}
       {rung >= 2 && <div className="tech">{hint.technique}</div>}
       {rung === 2 && <p>{readable(isCheck ? hint.explain : techniqueBlurb(game, hint.technique) || hint.nudge)}</p>}
       {rung === 3 && <p>{readable(hint.explain)}</p>}
-      <div className="row">
-        {rung < 3 && <button className="btn sm" onClick={ladder.more}>{rung === 1 ? 'Which technique?' : 'Show me'}</button>}
-        {rung === 3 && <button className="btn sm primary" onClick={ladder.apply}><Icon.Check /> Apply</button>}
-      </div>
+      {!inline && <div className="row">{action}</div>}
     </div>
   );
 }
@@ -325,8 +362,10 @@ export function PlayShell(props: {
               </div>
             )}
           </div>
+          {/* Word games: the coach goes between the board (with Crossword's clue bar) and the keyboard. */}
+          {INLINE_COACH.has(game) && <div className="mobile-coach"><HintCoach ladder={ladder} game={game} mobile /></div>}
           {props.controls}
-          <div className="mobile-coach">{<HintCoach ladder={ladder} game={game} />}</div>
+          {!INLINE_COACH.has(game) && <div className="mobile-coach"><HintCoach ladder={ladder} game={game} mobile /></div>}
           {duel && <div className="mobile-coach">{duel.panel}</div>}
         </div>
         <aside className="side">
@@ -486,7 +525,9 @@ function ResultModal({ game, entry, mode, result, day, challenge }: { game: Game
   const d = useStore(s => s);
   const [toast, setToast] = useState('');
   const lvl = LEVELS[entry.level - 1];
-  const key = entry.grade.hardest;
+  // Tiles is graded by the computer's best line; the result card describes the player's own play instead.
+  const tilesMoves = (result.finalState as { moves?: TilesMove[] } | undefined)?.moves;
+  const key = game === 'tiles' ? (tilesMoves ? strongestPlayed(entry.puzzle as TilesPuzzle, tilesMoves) : null) : entry.grade.hardest;
   const title = result.stars === 3 ? T('result.flawless') : result.stars === 2 ? T('result.well') : T('result.solved');
   const guest = auth.ready && auth.config.enabled && !auth.me;
   const streak = streakInfo(d);
@@ -565,11 +606,11 @@ function ResultModal({ game, entry, mode, result, day, challenge }: { game: Game
               {day && <SetProgress day={day} />}
             </div>
           )}
-          <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none' }}>
-            <div className="eyebrow">Key technique</div>
+          {key && <div className="card panel" style={{ background: 'var(--surface-2)', boxShadow: 'none' }}>
+            <div className="eyebrow">{game === 'tiles' ? 'Your strongest play' : 'Key technique'}</div>
             <div style={{ fontFamily: 'var(--font-display)', fontSize: 19, fontWeight: 400, margin: '4px 0' }}>{key}</div>
             <div className="muted" style={{ fontSize: 13 }}>{techniqueBlurb(game, key)}</div>
-          </div>
+          </div>}
           <Definitions words={words} />
           <div className="result-actions">
             <button className="btn" onClick={share}><Icon.Share /> {T('result.share')}</button>

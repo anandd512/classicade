@@ -45,7 +45,9 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
   const fit = Math.max(12, Math.min(cols <= 12 ? 52 : 38, Math.floor((avail - 2 * pad - 2 * (cols - 1)) / cols)));
   // Phones: big boards default to comfortable squares you can pan around; Fit shows the whole board.
   const zoomable = fit < 26;
-  const [zoom, setZoom] = useState(true);
+  // null = automatic (on only where squares would be tiny), until the player picks.
+  const [zoomPick, setZoom] = useState<boolean | null>(null);
+  const zoom = zoomPick ?? fit < 18;
   const cell = zoomable && zoom ? 30 : fit;
   const idxAt = (r: number, c: number) => (transpose ? c * w + r : r * w + c);
 
@@ -188,7 +190,7 @@ export default function MinesGame({ entry, mode, dailyKey }: { entry: BankEntry<
         <button className={tool === 'flag' ? 'on' : ''} onClick={() => setTool('flag')} aria-pressed={tool === 'flag'}><Icon.Flag /> Flag</button>
       </div>
       {session.hintsAllowed && <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Hint</button>}
-      {zoomable && <button className="btn sm" onClick={() => setZoom(z => !z)} aria-pressed={zoom}><Icon.Grid /> {zoom ? 'Fit board' : 'Zoom in'}</button>}
+      {zoomable && <button className="btn sm" onClick={() => setZoom(!zoom)} aria-pressed={zoom}><Icon.Grid /> {zoom ? 'Fit board' : 'Zoom in'}</button>}
     </div>
     </>
   );

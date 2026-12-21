@@ -266,6 +266,25 @@ export function playKind(c: Candidate): string {
   return 'Simple Play';
 }
 
+/** Kinds of play, weakest to strongest. */
+export const KIND_ORDER = ['Simple Play', 'Hook', 'Letter Bonus', 'Word Bonus', 'Parallel Play', 'Full Rack'];
+
+/** The strongest kind of play among a player's own moves (null if they never placed a word). */
+export function strongestPlayed(p: TilesPuzzle, moves: TilesMove[]): string | null {
+  let s = initialState(p), best = -1;
+  const any = () => true; // the moves were checked against the dictionary when they were played
+  for (const m of moves) {
+    if ('p' in m) {
+      const r = scorePlacement(s.board, m.p, any);
+      if (r.ok) best = Math.max(best, KIND_ORDER.indexOf(playKind({ placed: m.p, score: r.score, words: r.words.map(x => x.word), bonusSquares: 0, crosses: r.words.length - 1 })));
+    }
+    const n = applyMove(p, s, m, any);
+    if ('error' in n) break;
+    s = n.state;
+  }
+  return best >= 0 ? KIND_ORDER[best] : null;
+}
+
 // ---------------------------------------------------------------- generation
 export function makeBag(rng: Rng): string {
   const all = Object.entries(MIX).flatMap(([l, n]) => Array.from({ length: n }, () => l));
@@ -303,8 +322,7 @@ export function generateTiles(rng: Rng, level: Level, common: Record<number, str
     s = r.state;
   }
   const target = Math.max(20, Math.round((s.total * factor) / 5) * 5);
-  const order = ['Simple Play', 'Hook', 'Letter Bonus', 'Word Bonus', 'Parallel Play', 'Full Rack'];
-  const hardest = order.filter(k => kinds[k]).pop() ?? 'Simple Play';
+  const hardest = KIND_ORDER.filter(k => kinds[k]).pop() ?? 'Simple Play';
   return { puzzle: { ...p, target }, grade: { level, score: s.total, techniques: kinds, hardest } };
 }
 

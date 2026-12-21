@@ -123,7 +123,7 @@ export default function HunchGame({ entry, mode, dailyKey }: { entry: BankEntry<
   const controls = err ? <p className="muted">{err}</p> : !kit ? <p className="faint" style={{ textAlign: 'center' }}>Loading words…</p> : (
     <>
       {session.hintsAllowed && !over && (
-        <div className="row" style={{ justifyContent: 'center', marginTop: 14 }}>
+        <div className="row hn-coach-row" style={{ justifyContent: 'center', marginTop: 14 }}>
           <button className="btn sm" onClick={ladder.open} style={{ color: 'var(--game-text)' }}><Icon.Bulb /> Coach</button>
         </div>
       )}

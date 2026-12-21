@@ -81,6 +81,13 @@ export function bestGuess(cands: string[], extra: string[] = []): { word: string
 // ---------------------------------------------------------------- pools & generation
 /** Answer pools per length: clean, common, and not obviously inflected. */
 /** Answer pools per length, from the common list only. `all` is used to spot inflections. */
+/** Grammar words (THAN, UPON, WHOSE…) are valid guesses but make dull, unfair answers. */
+export const FUNCTION_WORDS = new Set((
+  'this that than then thus when what whom whose which where while with from into onto unto upon amid amidst also each such some none many much very only just even ever both else your yours ours they them their theirs there these those were been have does done shall would could should might must ' +
+  'about above after again along among around before below beside besides between beyond during except inside outside since through toward towards under until unless within without whether either neither though although because ' +
+  'itself myself herself himself yourself whoever whatever whilst hence whence wherein thereby hereby therein thereof whereby'
+).split(' '));
+
 export function answerPools(common: string[], broad: string[]) {
   const all = new Set([...common, ...broad]);
   // Inflected only if the base word exists too: "bonus" and "focus" stay, "boats" goes.
@@ -89,7 +96,7 @@ export function answerPools(common: string[], broad: string[]) {
     (w.endsWith('es') && all.has(w.slice(0, -2))) ||
     (w.endsWith('ed') && (all.has(w.slice(0, -2)) || all.has(w.slice(0, -1)))) ||
     (w.endsWith('ing') && (all.has(w.slice(0, -3)) || all.has(w.slice(0, -3) + 'e')));
-  const ok = (w: string) => isClean(w) && !inflected(w);
+  const ok = (w: string) => isClean(w) && !inflected(w) && !FUNCTION_WORDS.has(w);
   const by = (list: string[], n: number) => [...new Set(list.filter(w => w.length === n && ok(w)))].sort();
   const out: Record<string, string[]> = {};
   for (const n of [4, 5, 6]) out[n] = by(common, n);

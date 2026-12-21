@@ -1,7 +1,7 @@
 /* Hunch: original feedback language that doesn't rely on colour alone.
    solid fill = right place · ring = elsewhere in the word · faded = not in the word */
 .hn-wrap { position: relative; display: grid; justify-items: center; width: 100%; }
-.hn-board { --tile: min(15vw, 62px, calc((100dvh - 470px) / 6)); display: grid; gap: 7px; }
+.hn-board { --tile: max(32px, min(15vw, 62px, calc((100dvh - 470px - var(--coach-room, 0px)) / 6))); display: grid; gap: 7px; }
 @media (min-width: 961px) { .hn-board { --tile: min(62px, calc((100dvh - 330px) / 6)); } }
 .hn-row { display: grid; grid-template-columns: repeat(var(--len), var(--tile)); gap: 7px; }
 .hn-row.shake { animation: hn-shake .4s; }

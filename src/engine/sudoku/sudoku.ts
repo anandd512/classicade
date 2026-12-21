@@ -566,6 +566,22 @@ export function generatePuzzle(rng: Rng, level: Level): { puzzle: string; soluti
 export interface SudokuMove { cell: number; digit: number } // digit 0 = erase
 
 /** Coach-quality hint for the player's current grid. */
+/**
+ * Explains only the eliminations that feed this placement (walking back from it), spelling out
+ * at most the last two, instead of every deduction made on the board since the start.
+ */
+function relevantExplain(chain: Step[], st: Step): string {
+  const rel = new Set<number>([...st.area, ...st.focus, ...st.evidence, ...(st.place ? [st.place[0]] : [])]);
+  const kept: Step[] = [];
+  for (let k = chain.length - 1; k >= 0; k--) {
+    const x = chain[k];
+    if (x.elims.some(([c]) => rel.has(c))) { kept.unshift(x); for (const c of x.focus) rel.add(c); }
+  }
+  const shown = kept.slice(-2);
+  const skipped = kept.length - shown.length;
+  return [skipped ? `First, ${skipped} other deduction${skipped > 1 ? 's clear' : ' clears'} candidates the same way.` : '', ...shown.map(x => x.text), st.text].filter(Boolean).join(' ');
+}
+
 export function sudokuHint(current: ArrayLike<number>, solution: ArrayLike<number>): Hint<SudokuMove> {
   const cur = Array.from(current);
   const wrong = cur.findIndex((v, c) => v && v !== solution[c]);
@@ -585,7 +601,7 @@ export function sudokuHint(current: ArrayLike<number>, solution: ArrayLike<numbe
     if (st.place) {
       const [c, d] = st.place;
       const key = chain.length ? chain.reduce((a, b) => (tierOf(b.technique) > tierOf(a.technique) ? b : a)) : st;
-      const explain = [...chain.map(x => x.text), st.text].join(' ');
+      const explain = relevantExplain(chain, st);
       return {
         technique: key.technique,
         nudge: chain.length

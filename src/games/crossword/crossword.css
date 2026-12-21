@@ -12,14 +12,14 @@
 
 .xw-wrap { position: relative; display: grid; justify-items: center; width: 100%; gap: 12px; }
 .xw-board {
-  --size: min(92vw, 540px, calc(100dvh - 420px));
-  --cell: calc(max(280px, var(--size)) / var(--w));
-  width: max(280px, var(--size)); aspect-ratio: var(--w) / var(--h); display: grid; gap: 1.5px;
+  --size: min(92vw, 540px, calc(100dvh - 420px - var(--coach-room, 0px)));
+  --cell: calc(max(var(--xw-min, 280px), var(--size)) / var(--w));
+  width: max(var(--xw-min, 280px), var(--size)); aspect-ratio: var(--w) / var(--h); display: grid; gap: 1.5px;
   grid-template-columns: repeat(var(--w), minmax(0, 1fr)); grid-template-rows: repeat(var(--h), minmax(0, 1fr));
   background: var(--xw-line); border: 2px solid var(--xw-line); border-radius: 12px; overflow: hidden;
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation;
 }
-@media (min-width: 961px) { .xw-board { --size: min(540px, calc(100dvh - 250px)); } }
+@media (min-width: 961px) { .xw-board { --size: min(540px, calc(100dvh - 250px - var(--coach-room, 0px))); } }
 
 .xw-cell {
   position: relative; min-width: 0; min-height: 0; border: 0; padding: 0; border-radius: 0;
@@ -58,7 +58,7 @@
   width: max(280px, min(92vw, 540px)); display: grid; grid-template-columns: 40px 1fr 40px; align-items: stretch;
   background: var(--surface); border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; min-height: 54px;
 }
-@media (min-width: 961px) { .xw-bar { width: min(540px, calc(100dvh - 250px)); } }
+@media (min-width: 961px) { .xw-bar { width: min(540px, calc(100dvh - 250px - var(--coach-room, 0px))); } }
 .xw-bar-btn { border: 0; background: transparent; color: var(--text-2); display: grid; place-items: center; cursor: pointer; }
 .xw-bar-btn:hover { color: var(--text); background: var(--surface-2); }
 .xw-bar-btn.next svg { transform: rotate(180deg); }
@@ -70,7 +70,7 @@
 /* Phones: the clue bar carries Check and Coach (Enter on the keyboard moves to the next clue),
    and the keys get a little shorter, so grid, clue and keyboard all fit on one screen. */
 @media (hover: none) and (pointer: coarse) {
-  .xw-board { --size: min(94vw, 540px, calc(100dvh - 390px)); }
+  .xw-board { --size: min(94vw, 540px, calc(100dvh - 390px - var(--coach-room, 0px))); }
   .xw-bar { grid-template-columns: 1fr auto; width: min(94vw, 540px); }
   .xw-bar-btn.nav { display: none; }
   .xw-bar-clue { padding-left: 14px; }
@@ -114,6 +114,9 @@
 .xw-tag { font-style: normal; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; margin-left: 6px; padding: 1px 6px; border-radius: 99px; background: color-mix(in srgb, #ffc94a 30%, transparent); color: var(--text); vertical-align: 1px; }
 .xw-bar-btn.on { color: var(--game-text); background: color-mix(in srgb, var(--game) 16%, transparent); }
 .btn.on { border-color: color-mix(in srgb, var(--game) 50%, transparent); color: var(--game-text); }
-@media (hover: none) and (pointer: coarse) { .xw-tools .xw-bar-btn { width: 42px; } .xw-board { --size: min(94vw, 540px, calc(100dvh - 410px)); } }
+@media (hover: none) and (pointer: coarse) { .xw-tools .xw-bar-btn { width: 42px; } .xw-board { --size: min(94vw, 540px, calc(100dvh - 410px - var(--coach-room, 0px))); } }
 /* 11×11 and 13×13 on phones: trade the meta line for a few more pixels per square. */
-@media (hover: none) and (pointer: coarse) { .xw-board.big { --size: min(96vw, 540px, calc(100dvh - 365px)); } }
+@media (hover: none) and (pointer: coarse) { .xw-board.big { --size: min(96vw, 540px, calc(100dvh - 365px - var(--coach-room, 0px))); } }
+
+/* Phones, coach open: the grid may shrink further so clue bar, coach and keyboard still fit. */
+@media (max-width: 960px) { html.coach-inline .xw-board { --xw-min: 210px; } }

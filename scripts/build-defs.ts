@@ -70,6 +70,18 @@ for (const w of [...words].sort()) {
   const short = g.length > 140 ? g.slice(0, 137).replace(/\s+\S*$/, '') + '…' : g;
   out[w] = `${senses[0].pos} · ${l.note ? `(form of ${l.note}) ` : ''}${short}`;
 }
+// Words that WordNet lacks but that can appear as answers: short definitions written for Classicade.
+const EXTRA: Record<string, string> = {
+  ouch: 'interj · said when something hurts',
+  shrub: 'n · a woody plant smaller than a tree, usually with several stems',
+  artsy: 'adj · showily or self-consciously artistic',
+  hyper: 'adj · overexcited and unable to keep still',
+  circa: 'prep · about; used before dates and numbers',
+  promo: 'n · a short advertisement or promotional item',
+  kiddie: 'n · a young child, informally',
+  amoral: 'adj · without any sense of right and wrong',
+};
+for (const [w, d] of Object.entries(EXTRA)) if (!out[w]) out[w] = d;
 for (const fd of Object.values(fds)) closeSync(fd);
 writeFileSync('public/words/defs.json', JSON.stringify(out));
 console.log(`${Object.keys(out).length} of ${words.size} words defined`);

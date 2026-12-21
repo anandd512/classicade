@@ -969,3 +969,21 @@ html:root[data-board='winter'] {
   .cal-games .cal-game .chip { display: none; }
   .cal-games .cal-game b { font-size: 13.5px; }
 }
+@media (max-width: 720px) { .games-grid.compact-mobile .game-card { min-height: 0; } }
+
+/* Phones, word games: the coach is a compact card in the page, between the board and the keyboard,
+   so the clue bar and keys stay usable while it is open. */
+@media (max-width: 960px) {
+  .mobile-coach .coach.inline {
+    position: static; max-height: none; overflow: visible; box-shadow: none; animation: rise .25s var(--ease);
+    max-width: 540px; margin: 0 auto; padding: 10px 14px;
+  }
+  .mobile-coach .coach.inline .coach-steps { margin-bottom: 4px; }
+  .mobile-coach .coach.inline .tech { font-size: 18px; margin: 0 0 2px; }
+  .mobile-coach .coach.inline p { font-size: 13.5px; margin: 2px 0 4px; line-height: 1.4; }
+  .mobile-coach .coach.inline .row { flex-wrap: nowrap; gap: 6px; }
+  .mobile-coach .coach.inline .coach-next { white-space: nowrap; }
+  .mobile-coach .coach.inline .eyebrow { white-space: nowrap; }
+  /* Hunch's Coach button is redundant while the coach is open. */
+  html.coach-inline .hn-coach-row { display: none !important; }
+}
